@@ -1,0 +1,312 @@
+package com.hoolai.access.open.fastaccess.channel;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.content.res.Resources;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.text.SpannableStringBuilder;
+import android.text.TextPaint;
+import android.text.style.ClickableSpan;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.View;
+
+import androidx.annotation.NonNull;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
+import com.access.platform.library.AccessPayMgr;
+import com.access.platform.library.model.GoodsType;
+import com.hoolai.access.open.fastaccess.channel.request.EventType;
+import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
+import com.hoolai.access.open.fastaccess.channel.request.PayParams;
+import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
+import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
+import com.hoolai.access.open.fastaccess.channel.test.TestActivity;
+import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
+import com.hoolai.access.open.fastaccess.utils.Logger;
+import com.hoolai.access.open.fastaccess.utils.SPUtils;
+import com.hoolai.access.open.fastaccess.view.AgreementDialog;
+import com.hoolai.access.open.fastaccess.view.WebViewDialog;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * @author: zhengyingbing
+ * @desc: 渠道实现类（默认）
+ * @date: 2021/10/20 17:20
+ */
+public class ChannelInterfaceProxyDefault implements ChannelInterface{
+
+    private Activity mTopActivity;//最顶层的Activity
+    private boolean isShowedSplash;
+
+    @Override
+    public void onCreate(Activity activity) {
+        mTopActivity = activity;
+        if (isShowedSplash){
+            TestActivity.start(activity, 0);
+        }else{
+            isShowedSplash = true;
+            Intent intent = new Intent(activity, HLSplashActivity.class);
+            intent.putExtra(HLSplashActivity.IS_LANDSCAPE, false);
+            intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, android.R.color.white);
+            activity.startActivityForResult(intent, 1001);
+        }
+    }
+
+    @Override
+    public void onStart(Activity activity) {
+        Logger.i("default.onStart");
+    }
+
+    @Override
+    public void onResume(Activity activity) {
+        Logger.i("default.onResume");
+    }
+
+    @Override
+    public void onRestart(Activity activity) {
+        Logger.i("default.onRestart");
+    }
+
+    @Override
+    public void onPause(Activity activity) {
+        Logger.i("default.onPause");
+    }
+
+    @Override
+    public void onStop(Activity activity) {
+        Logger.i("default.onStop");
+    }
+
+    @Override
+    public void onDestroy(Activity activity) {
+        Logger.i("default.onDestroy");
+    }
+
+    @Override
+    public void onActivityResult(Activity activity, int requestCode, int resultCode, Intent data) {
+        Logger.i("default.onActivityResult");
+        if (!SPUtils.getInstance().getStatus("showAgreement")){
+            showAgreementDialog(activity, "https://www.baidu.com", "https://www.baidu.com",
+                    "充分理解《用户服务协议》和《隐私政策》各条款。。。。。", new ChannelInterfaceProxy.OnAgreementListener() {
+                        @Override
+                        public void agree() {
+                            SPUtils.getInstance().setStatus("showAgreement", true);
+                            TestActivity.start(activity, 0);
+                        }
+                    });
+        }else{
+            TestActivity.start(activity, 0);
+        }
+    }
+
+    @Override
+    public void onNewIntent(Intent intent) {
+        Logger.i("default.onNewIntent");
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        Logger.i("default.onSaveInstanceState");
+    }
+
+    @Override
+    public void onBackPressed() {
+        Logger.i("default.onBackPressed");
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        Logger.i("default.onRequestPermissionsResult");
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        Logger.i("default.dispatchKeyEvent");
+        return false;
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        Logger.i("default.dispatchTouchEvent");
+        return false;
+    }
+
+    @Override
+    public void login() {
+        Logger.i("default.login");
+        TestActivity.start(mTopActivity, 1);
+    }
+
+    @Override
+    public void logout() {
+        Logger.i("default.logout");
+        FastSdk.hlAccountListener.onLogout();
+    }
+
+    @Override
+    public void exit() {
+        Logger.i("default.exit");
+        FastSdk.hlSystemListener.onCustomExit();
+    }
+
+    @Override
+    public void pay(PayParams payParams) {
+        Logger.i("default.pay:"+payParams.toString());
+        TestActivity.start(mTopActivity, 2);
+    }
+
+    @Override
+    public void report(EventType eventType, PlayerInfo playerInfo) {
+        Logger.i("default.report.PlayerInfo:" + playerInfo.toString());
+    }
+
+    @Override
+    public void onConfigurationChanged(Activity activity, Configuration newConfig, Resources res) {
+        Logger.i("default.onConfigurationChanged");
+        if (newConfig.fontScale != 1)//非默认值
+            getResources(res);
+    }
+
+    @Override
+    public void getChannelInterface() {
+
+    }
+
+    @Override
+    public void checkPermission(Activity activity, String permission) {
+        if (activity == null){
+            Logger.i("default.checkPermission: Activity can not be null!");
+            return;
+        }
+        SPUtils.getInstance().setStatus(permission, true);
+        int permissionCheck = ContextCompat.checkSelfPermission(activity, permission);
+        if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
+            int code = permission.hashCode();
+            ActivityCompat.requestPermissions(activity, new String[]{permission}, code > 0 ? code : -code);
+        }
+    }
+
+    private void update(Activity activity){
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+            }
+        });
+    }
+
+    @Override
+    public Resources getResources(Resources res) {
+//        Resources res = super.getResources();
+        if (res.getConfiguration().fontScale != 1) {//非默认值
+            Configuration newConfig = new Configuration();
+            newConfig.setToDefaults();//设置默认
+            res.updateConfiguration(newConfig, res.getDisplayMetrics());
+        }
+        return res;
+    }
+
+    @Override
+    public void queryGoodsInfo() {
+        List<GoodsInfo> list = new ArrayList<>();
+        for (int i=0; i<6; i++){
+            GoodsInfo info = new GoodsInfo();
+            info.setItemName("商品" + i);
+            info.setItemId("item_" + i);
+            info.setItemPrice(i + "00");
+            list.add(info);
+        }
+        FastSdk.hlPaymentListener.onQuerySuccess(list);
+    }
+
+    @Override
+    public void setRpc(String pwd, String host) {
+
+    }
+
+    @Override
+    public void setProxy(String pwd, String host, String port) {
+
+    }
+
+    @Override
+    public void setOutputLevel() {
+
+    }
+
+    protected static void showAgreementDialog(final Context context, final String privacyUrl,
+                                              final String userPrivacyUrl, final String str, final ChannelInterfaceProxy.OnAgreementListener onAgreementListener) {
+        SpannableStringBuilder ssb = new SpannableStringBuilder();
+        ssb.append(str);
+        ssb.setSpan(new ClickableSpan() {
+            @Override
+            public void onClick(View widget) {
+                Logger.i("default.点击了用户协议");
+                showWebViewDialog(context, "《用户服务协议》", userPrivacyUrl);
+            }
+            @Override
+            public void updateDrawState(@NonNull TextPaint ds) {
+                super.updateDrawState(ds);
+                ds.setColor(Color.parseColor("#1992CF"));
+                ds.setUnderlineText(false);
+                ds.clearShadowLayer();
+            }
+        }, str.indexOf("《"), str.indexOf("》") + 1, 0);
+        ssb.setSpan(new ClickableSpan() {
+            @Override
+            public void onClick(View widget) {
+                Logger.i("default.点击了隐私协议");
+                showWebViewDialog(context, "《隐私政策》", privacyUrl);
+            }
+            @Override
+            public void updateDrawState(@NonNull TextPaint ds) {
+                super.updateDrawState(ds);
+                ds.setColor(Color.parseColor("#1992CF"));
+                ds.setUnderlineText(false);
+                ds.clearShadowLayer();
+            }
+        }, str.lastIndexOf("《"), str.lastIndexOf("》") + 1, 0);
+
+        //隐私协议弹框的建造器
+        AgreementDialog.Builder builder = new AgreementDialog.Builder(context);
+        builder.setMessage(ssb);
+        builder.setTitle("用户协议和隐私政策");
+        builder.setPositiveButton(new DialogInterface.OnClickListener() {
+            public void onClick(DialogInterface dialog, int which) {
+                dialog.dismiss();
+                onAgreementListener.agree();
+            }
+        });
+        builder.setNegativeButton(new android.content.DialogInterface.OnClickListener() {
+            public void onClick(DialogInterface dialog, int which) {
+                dialog.dismiss();
+                Intent intent = new Intent(Intent.ACTION_MAIN);
+                intent.addCategory(Intent.CATEGORY_HOME);
+                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                context.startActivity(intent);
+                android.os.Process.killProcess(android.os.Process.myPid());
+            }
+        });
+        builder.create();
+
+    }
+
+    public interface OnAgreementListener {
+        void agree();
+    }
+
+    private static void showWebViewDialog(final Context context, final String title, final String url) {
+        WebViewDialog.Builder builder = new WebViewDialog.Builder(context);
+        builder.setMessage(url);
+        builder.setTitle(title);
+        builder.create();
+    }
+}

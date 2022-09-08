@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/hl_account_main_layout"
+    android:layout_width="330dp"
+    android:layout_height="200dp"
+    android:paddingBottom="30dp"
+    android:background="@drawable/hl_shape_dialog_bg"
+    android:orientation="horizontal"
+    android:layout_gravity="center"
+    android:gravity="bottom|center_horizontal">
+    <Button
+        android:id="@+id/test_btn1"
+        android:layout_width="120dp"
+        android:layout_height="48dp"
+        android:background="@drawable/hl_shape_dialog_btn"
+        android:text="登录成功"
+        android:textColor="#fff"
+        android:onClick="leftClick"/>
+    <Button
+        android:id="@+id/test_btn2"
+        android:layout_width="120dp"
+        android:layout_height="48dp"
+        android:background="@drawable/hl_shape_dialog_btn"
+        android:text="登录失败"
+        android:textColor="#fff"
+        android:layout_marginLeft="30dp"
+        android:onClick="rightClick"/>
+</LinearLayout>
