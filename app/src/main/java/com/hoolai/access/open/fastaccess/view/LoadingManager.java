@@ -19,23 +19,22 @@ public class LoadingManager {
             if (activity==null){
                 return;
             }
-            Logger.i("刷新中");
+            WindowManager.LayoutParams params = new WindowManager.LayoutParams(
+                    dp2px(activity, 80), dp2px(activity, 80),
+                    WindowManager.LayoutParams.TYPE_APPLICATION,
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                    PixelFormat.TRANSLUCENT);
+            params.gravity = Gravity.CENTER;
+
             if (mLoadingView == null){
-                Logger.i("刷新中...");
                 mWindowManager = (WindowManager) activity.getSystemService(Context.WINDOW_SERVICE);
                 mLoadingView = new HLLoadingView(activity.getApplicationContext());
-                mLoadingView.setVisibility(true);
                 mLoadingView.setFitsSystemWindows(true);
                 mLoadingView.setText(message);
-                WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-                        dp2px(activity, 80), dp2px(activity, 80),
-                        WindowManager.LayoutParams.TYPE_APPLICATION,
-                        WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-                        PixelFormat.TRANSLUCENT);
-                params.gravity = Gravity.CENTER;
-                mWindowManager.addView(mLoadingView, params);
                 mLoadingView.invalidate();
             }
+            mLoadingView.setVisibility(true);
+            mWindowManager.addView(mLoadingView, params);
         }catch (Exception e){
             Logger.e("loading异常:"+e.getMessage());
         }

@@ -27,11 +27,11 @@ android {
 
 dependencies {
     implementation 'com.alibaba:fastjson:1.2.78'
+    implementation 'androidx.appcompat:appcompat:1.2.0'
     implementation 'androidx.annotation:annotation:1.1.0'
     implementation 'com.hoolai.access.crash:hoolai-crash:4.2.11@aar'
-    implementation 'androidx.appcompat:appcompat:1.2.0'
     implementation 'com.hoolai.access.oaid:hoolai-oaid:1.0.0.0'
-    implementation 'com.hoolai.access.platform:access-native:0.1.2.1345'
+    implementation 'com.hoolai.access.platform:access-native:0.1.2.1346'
 }
 
 //上传到nexus
@@ -40,7 +40,7 @@ uploadArchives {
         repository(url: PROJ_UPLOADE_URL) {
             authentication(userName: PROJ_UPLOADE_USERNAME, password: PROJ_UPLOADE_PASSWORD)
         }
-        pom.version = '1.0.1.6'
+        pom.version = '1.0.1.7'
         pom.artifactId = 'hoolai-core'
         pom.groupId = 'com.hoolai.access.open'
     }

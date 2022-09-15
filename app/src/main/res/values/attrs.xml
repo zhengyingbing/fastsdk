@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <declare-styleable name="HLTextView">
+        <attr name="titleText" format="string" />
+        <attr name="titleTextColor" format="color" />
+        <attr name="titleTextSize" format="float" />
+        <attr name="icon_left" format="reference" />
+        <attr name="icon_right" format="reference" />
+    </declare-styleable>
+
+    <declare-styleable name="HLPwdView">
+        <attr name="pwdHintText" format="string" />
+    </declare-styleable>
+
+    <declare-styleable name="LoadingView">
+        <!--线条个数-->
+        <attr name="lineCount" format="integer" />
+        <!--菊花开始颜色-->
+        <attr name="startColor" format="reference|color" />
+        <!--菊花结束颜色-->
+        <attr name="endColor" format="reference|color" />
+        <!--文字描述-->
+        <attr name="text" format="reference|string" />
+    </declare-styleable>
+
+
+    <declare-styleable name="HLImageButton">
+        <attr name="icon" format="reference" />
+    </declare-styleable>
+</resources>
