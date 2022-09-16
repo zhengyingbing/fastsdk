@@ -57,7 +57,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             Intent intent = new Intent(activity, HLSplashActivity.class);
             intent.putExtra(HLSplashActivity.IS_LANDSCAPE, false);
             intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, android.R.color.white);
-            activity.startActivityForResult(intent, 1001);
+            activity.startActivityForResult(intent, AbstractChannelInterfaceImpl.SPLASH_REQUEST_CODE);
         }
     }
 

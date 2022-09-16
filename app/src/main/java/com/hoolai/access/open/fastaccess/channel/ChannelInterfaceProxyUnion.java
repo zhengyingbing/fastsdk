@@ -386,6 +386,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     @Override
     public void onDestroy(Activity activity) {
         Logger.i("onDestroy");
+        LoadingManager.hide();
         mImpl.onDestroy();
     }
 

@@ -127,8 +127,10 @@ public abstract class AbstractChannelInterfaceImpl {
     protected abstract void logout();
 
     protected void onCreate(Activity activity) {
-        mActivity = activity;
-
+        if (null == mActivity){
+            mActivity = activity;
+            showSplash();
+        }
     }
 
     protected void exit() {

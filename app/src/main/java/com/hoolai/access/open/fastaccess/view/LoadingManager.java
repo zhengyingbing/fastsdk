@@ -43,9 +43,13 @@ public class LoadingManager {
     public static void hide() {
         try{
             if (null != mLoadingView) {
+                Logger.i("mLoadingView设置隐藏");
                 mLoadingView.setVisibility(false);
                 mWindowManager.removeViewImmediate(mLoadingView);
                 mLoadingView = null;
+                mWindowManager = null;
+            }else{
+                Logger.i("mLoadingView为空了");
             }
         }catch (Exception e){
             Logger.e("Loading hide异常 e:"+e.getMessage());
