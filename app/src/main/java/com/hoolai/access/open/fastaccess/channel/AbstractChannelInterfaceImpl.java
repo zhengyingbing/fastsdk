@@ -7,28 +7,31 @@ import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 
-import androidx.annotation.NonNull;
-
 import com.access.platform.library.AccessDataMgr;
+import com.access.platform.library.AccessDynamicMgr;
+import com.access.platform.library.AccessUserMgr;
+import com.access.platform.library.model.AppStatus;
 import com.access.platform.library.model.DataFlag;
 import com.access.platform.library.model.DataType;
-import com.access.platform.library.model.InitInfo;
+import com.access.platform.library.model.MethodInvoke;
 import com.access.platform.library.model.OrderInfo;
 import com.access.platform.library.model.PayType;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
+import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
-import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
-import com.hoolai.access.open.fastaccess.interf.HLAccountListener;
-import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
-import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
+import com.hoolai.access.open.fastaccess.channel.test.TestActivity;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 
 import java.lang.reflect.Constructor;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,12 +45,11 @@ public abstract class AbstractChannelInterfaceImpl {
 
     public static final int SPLASH_REQUEST_CODE = 1001;
     private static ChannelInterface singleton;
-    protected HLSystemListener hlSystemListener;
-    protected HLAccountListener hlAccountListener;
-    public HLPaymentListener hlPaymentListener;
+    protected ChannelSystemListener hlSystemListener;
+    protected ChannelAccountListener hlAccountListener;
+    public ChannelPaymentListener hlPaymentListener;
     protected Activity mActivity;
     public String mOaid;
-    public InitInfo initInfo;
 
     private static String CHANNEL_IMPL_ClASS_NAME = "com.hoolai.access.channel.impl.AccessChannelImpl";
 
@@ -63,7 +65,54 @@ public abstract class AbstractChannelInterfaceImpl {
             singleton = new ChannelInterfaceProxyUnion(impl);
             return singleton;
         } catch (Exception e) {
-            singleton = new ChannelInterfaceProxyDefault();
+            singleton = new ChannelInterfaceProxyDefault(new AbstractChannelInterfaceImpl() {
+                @Override
+                protected void applicationInit(Activity activity) {
+                    hlSystemListener.onInitSuccess();
+                }
+
+                @Override
+                protected void login(SdkViewFlag sdkViewFlag) {
+                    Logger.i("default.login");
+                    AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_LOGIN);
+                    AccessUserMgr.userInstance().UsernamePwdAuth("wushaojie", "123456");
+                }
+
+                @Override
+                protected void pay(PayParams payParams) {
+                    Logger.i("default.pay:"+payParams.toString());
+                    TestActivity.start(mActivity, 2);
+//                    AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_PAY);
+//                    PayInfo mPayInfo = new PayInfo();
+//                    mPayInfo.setPrice(1);
+//                    mPayInfo.setCurrency("CNY");
+//                    AccessPayMgr.payInstance().CheckPay(mPayInfo);
+                }
+
+                @Override
+                protected void logout() {
+
+                }
+
+                @Override
+                public void checkOkStartPay(List<PayType> payTypeList) {
+                    super.checkOkStartPay(payTypeList);
+                }
+
+                @Override
+                public void queryGoodsInfo() {
+                    super.queryGoodsInfo();
+                    List<GoodsInfo> list = new ArrayList<>();
+                    for (int i=0; i<6; i++){
+                        GoodsInfo info = new GoodsInfo();
+                        info.setItemName("商品" + i);
+                        info.setItemId("item_" + i);
+                        info.setItemPrice(i + "00");
+                        list.add(info);
+                    }
+                    hlPaymentListener.onQuerySuccess(list);
+                }
+            });
             Logger.e("AbstractChannelInterfaceImpl.getCurrentSingleton: " + e.getMessage());
         }
         return singleton;
@@ -77,25 +126,18 @@ public abstract class AbstractChannelInterfaceImpl {
     protected abstract void applicationInit(Activity activity);
 
     protected void initFinish(){
-        InitResult initResult = new InitResult();
-        initResult.setChannelId(initInfo.getChannelId());
-        initResult.setGameId(initInfo.getGameId());
-        initResult.setChannel(initInfo.getChannel());
-        hlSystemListener.onInitSuccess(initResult);
+
+        hlSystemListener.onInitSuccess();
     }
 
-    protected void showSplash(){
-        showSplash(-1);
-    }
-
-    protected void showSplash(int color){
+    private void showSplash(){
         try {
             Configuration mConfiguration = mActivity.getResources().getConfiguration();
             int ori = mConfiguration.orientation;
             boolean isLandscape = ori == Configuration.ORIENTATION_LANDSCAPE;
             Intent intent = new Intent(mActivity, HLSplashActivity.class);
             intent.putExtra(HLSplashActivity.IS_LANDSCAPE, isLandscape);
-            intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, color == -1 ? android.R.color.white : color);
+            intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, android.R.color.white);
             mActivity.startActivityForResult(intent, SPLASH_REQUEST_CODE);
         }catch (Exception e){
             Logger.i("闪屏页异常");
@@ -122,7 +164,7 @@ public abstract class AbstractChannelInterfaceImpl {
         return loginResult;
     }
 
-    protected abstract void pay(PayParams payParams, HLPaymentListener hlPayListener);
+    protected abstract void pay(PayParams payParams);
 
     protected abstract void logout();
 
@@ -135,6 +177,8 @@ public abstract class AbstractChannelInterfaceImpl {
 
     protected void exit() {
         FastSdk.hlSystemListener.onExitSuccess("");
+        Logger.i("程序终止");
+        AccessDynamicMgr.dynamicInstance().AppStatus(AppStatus.TERMINATE);
     }
 
     protected void report(EventType eventType, PlayerInfo playerInfo) {

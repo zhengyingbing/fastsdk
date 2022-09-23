@@ -1,32 +1,44 @@
 package com.hoolai.access.open.fastaccess.channel;
 
 import android.app.Activity;
-import android.app.Application;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.res.AssetManager;
+import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.graphics.Color;
+import android.os.Bundle;
 import android.os.Handler;
 import android.os.LocaleList;
 import android.text.SpannableStringBuilder;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.text.style.ClickableSpan;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 
 import androidx.annotation.NonNull;
 
 import com.access.platform.library.AccessConfigMgr;
 import com.access.platform.library.AccessDynamicMgr;
+import com.access.platform.library.AccessFetchMgr;
+import com.access.platform.library.model.AppStatus;
 import com.access.platform.library.model.DynamicType;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.hoolai.access.open.fastaccess.channel.request.EventType;
+import com.hoolai.access.open.fastaccess.channel.request.PayParams;
+import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.interf.OaidHandler;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.SysUtil;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.view.AgreementDialog;
+import com.hoolai.access.open.fastaccess.view.LoadingManager;
 import com.hoolai.access.open.fastaccess.view.WebViewDialog;
 
 import java.io.BufferedReader;
@@ -40,6 +52,8 @@ import java.lang.reflect.Proxy;
 import java.net.NetworkInterface;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 
 /**
  * @author: zhengyingbing
@@ -50,6 +64,8 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
 
     AbstractChannelInterfaceImpl mImpl;
     private boolean isOaidCallback;
+    private volatile boolean stop;
+    private volatile int sendStopMaxNum = 1;
 
     public ChannelInterfaceProxy(AbstractChannelInterfaceImpl abstractChannelInterfaceImpl) {
         mImpl = abstractChannelInterfaceImpl;
@@ -59,11 +75,10 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     @Override
     public void onCreate(Activity activity) {
         Logger.i("ChannelInterfaceProxy onCreate");
-        mImpl.hlSystemListener = FastSdk.hlSystemListener;
-        mImpl.hlAccountListener = FastSdk.hlAccountListener;
-        mImpl.hlPaymentListener = FastSdk.hlPaymentListener;
         mImpl.onCreate(activity);
-
+//        activity.getApplicationContext().registerReceiver(mHomeKeyEventReceiver, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
+        HomeKeyReceiver receiver = new HomeKeyReceiver();
+        activity.getApplicationContext().registerReceiver(receiver, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
         Logger.i("开始获取oaid");
         long startTime = System.currentTimeMillis();
         try {
@@ -109,6 +124,136 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         }
     }
 
+    @Override
+    public void onStart(Activity activity) {
+        Logger.i("onStart");
+        mImpl.onStart();
+        stop = false;
+    }
+
+
+    @Override
+    public void onRestart(Activity activity) {
+        Logger.i("onRestart");
+        sendStopMaxNum = 1;
+        mImpl.onRestart();
+    }
+
+    @Override
+    public void onResume(Activity activity) {
+
+    }
+
+    @Override
+    public void onPause(Activity activity) {
+        Logger.i("onPause");
+        mImpl.onPause();
+        stop = true;
+    }
+
+    @Override
+    public void onStop(Activity activity) {
+        Logger.i("onStop");
+        mImpl.onStop();
+    }
+
+    @Override
+    public void onDestroy(Activity activity) {
+        Logger.i("onDestroy");
+        Logger.i("程序终止");
+        AccessDynamicMgr.dynamicInstance().AppStatus(AppStatus.TERMINATE);
+        LoadingManager.hide();
+        mImpl.onDestroy();
+    }
+
+
+    @Override
+    public void onActivityResult(Activity activity, int requestCode, int resultCode, Intent data) {
+        Logger.i("onActivityResult");
+        mImpl.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    public void onNewIntent(Intent intent) {
+        Logger.i("onNewIntent");
+        mImpl.onNewIntent(intent);
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        Logger.i("onSaveInstanceState");
+        mImpl.onSaveInstanceState(outState);
+    }
+
+    @Override
+    public void onBackPressed() {
+        Logger.i("onBackPressed");
+        mImpl.onBackPressed();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        Logger.i("onRequestPermissionsResult");
+        mImpl.onRequestPermissionsResult(requestCode, permissions, grantResults);
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        Logger.i("dispatchKeyEvent");
+        mImpl.dispatchKeyEvent(event);
+        return false;
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        Logger.i("dispatchTouchEvent");
+        mImpl.dispatchTouchEvent(ev);
+        return false;
+    }
+
+    @Override
+    public void onConfigurationChanged(Activity activity, Configuration newConfig, Resources res) {
+        Logger.i("onConfigurationChanged");
+        if (newConfig.fontScale != 1)//非默认值
+            getResources(res);
+        mImpl.onConfigurationChanged(activity, newConfig);
+    }
+
+    @Override
+    public Resources getResources(Resources res) {
+//        Resources res = super.getResources();
+        if (res.getConfiguration().fontScale != 1) {//非默认值
+            Configuration newConfig = new Configuration();
+            newConfig.setToDefaults();//设置默认
+            res.updateConfiguration(newConfig, res.getDisplayMetrics());
+        }
+        return res;
+    }
+
+    @Override
+    public void logout() {
+        Logger.i("logout");
+        mImpl.logout();
+    }
+
+    @Override
+    public void exit() {
+        Logger.i("exit");
+        mImpl.exit();
+    }
+
+    @Override
+    public void pay(PayParams payParams) {
+        Logger.i("pay:"+payParams.toString());
+        mImpl.pay(payParams);
+    }
+
+    @Override
+    public void report(EventType eventType, PlayerInfo playerInfo) {
+        Logger.i("PlayerInfo:"+playerInfo.toString());
+        mImpl.report(eventType, playerInfo);
+    }
+
     //第三方统计报送的初始化时机
     protected abstract void register(Activity activity);
 
@@ -135,49 +280,36 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Language, toLanguageTags);
     }
 
-
-
-    protected static void showAgreementDialog(final Context context, final String privacyUrl,
-        final String userPrivacyUrl, final String str, final OnAgreementListener onAgreementListener) {
-//        String str = "在您使用我们的服务前，请您务必审慎阅读、充分理解《用户协议》和《隐私政策》各条款。同时，您应当" +
-//                "特别注意前述协议中免除或者减轻责任的条款、对您权利进行限制的条款、争议解决和司法管辖的条款。如您已" +
-//                "经详细阅读并接受前述协议，请点击“同意”开始使用我们的服务。如您拒绝，将无法进入游戏。";
+    protected static void showAgreementDialog(final Context context, Map<String, String> map,
+        final OnAgreementListener onAgreementListener) {
+        String message = map.get("message");
         SpannableStringBuilder ssb = new SpannableStringBuilder();
-        ssb.append(str);
-        ssb.setSpan(new ClickableSpan() {
-            @Override
-            public void onClick(View widget) {
-                Logger.i("点击了用户协议");
-                showWebViewDialog(context, "《用户服务协议》", userPrivacyUrl);
+        ssb.append(message);
+        String[] temp = message.split("《");
+        for(int i = 0; i < temp.length; i++){
+            if (i > 0 && i < temp.length){
+                String url = map.get(String.valueOf(i - 1));
+                String str = temp[i].split("》")[0];
+                ssb.setSpan(new ClickableSpan() {
+                    @Override
+                    public void onClick(View widget) {
+                        showWebViewDialog(context, "《" + str + "》", url);
+                    }
+                    @Override
+                    public void updateDrawState(@NonNull TextPaint ds) {
+                        super.updateDrawState(ds);
+                        ds.setColor(Color.parseColor("#1992CF"));
+                        ds.setUnderlineText(false);
+                        ds.clearShadowLayer();
+                    }
+                },  message.indexOf(str) - 1, message.indexOf(str) + str.length() + 1,0);
             }
-            @Override
-            public void updateDrawState(@NonNull TextPaint ds) {
-                super.updateDrawState(ds);
-                ds.setColor(Color.parseColor("#1992CF"));
-                ds.setUnderlineText(false);
-                ds.clearShadowLayer();
-            }
-        }, str.indexOf("《"), str.indexOf("》") + 1, 0);
-        //最后一个出现的位置
-        ssb.setSpan(new ClickableSpan() {
-            @Override
-            public void onClick(View widget) {
-                Logger.i("点击了隐私协议");
-                showWebViewDialog(context, "《隐私政策》", privacyUrl);
-            }
-            @Override
-            public void updateDrawState(@NonNull TextPaint ds) {
-                super.updateDrawState(ds);
-                ds.setColor(Color.parseColor("#1992CF"));
-                ds.setUnderlineText(false);
-                ds.clearShadowLayer();
-            }
-        }, str.lastIndexOf("《"), str.lastIndexOf("》") + 1, 0);
+        }
 
         //隐私协议弹框的建造器
         AgreementDialog.Builder builder = new AgreementDialog.Builder(context);
         builder.setMessage(ssb);
-        builder.setTitle("用户协议和隐私政策");
+        builder.setTitle(AccessFetchMgr.fetchInstance().LocalizationDes("tip"));
         builder.setPositiveButton(new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface dialog, int which) {
                 dialog.dismiss();
@@ -320,6 +452,40 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
 
         return false;
     }
-
-
+    public volatile boolean pressHomekey = false;
+    private BroadcastReceiver mHomeKeyEventReceiver = new BroadcastReceiver() {
+        String SYSTEM_REASON = "reason";
+        String SYSTEM_HOME_KEY = "homekey";
+        String SYSTEM_LOCK = "lock";
+        private List<String> keylist = new ArrayList<String>() {
+            {
+                add(SYSTEM_HOME_KEY);
+                add(SYSTEM_LOCK);
+            }
+        };
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            String action = intent.getAction();
+            String reason = intent.getStringExtra(SYSTEM_REASON);
+            if (action.equals(Intent.ACTION_CLOSE_SYSTEM_DIALOGS)) {
+                //if(!TextUtils.equals(reason, SYSTEM_HOME_KEY_LONG)){
+                pressHomekey = true;
+                Logger.i("pressHomekey backgroup");
+                //按home键是立即到后台，其他键需要多等待一些时间
+                //SYSTEM_HOME_KEY如果能用到系统的常量应该是兼容性最好得，暂时没有发现
+                Long sleepTime = SYSTEM_HOME_KEY.equals(reason) ? 2 * 1000l : 20 * 1000l;
+                ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (pressHomekey && stop && sendStopMaxNum > 0) {
+                            sendStopMaxNum--;
+                            AccessDynamicMgr.dynamicInstance().AppStatus(AppStatus.BACKGROUND);
+                            Logger.i("程序进入后台");
+                            return;
+                        }
+                    }
+                });
+            }
+        }
+    };
 }

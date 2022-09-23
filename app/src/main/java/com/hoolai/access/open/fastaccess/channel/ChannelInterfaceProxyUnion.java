@@ -5,23 +5,20 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
-import android.content.res.Configuration;
-import android.content.res.Resources;
-import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.KeyEvent;
-import android.view.MotionEvent;
 import android.widget.Toast;
 
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
+import com.access.platform.library.AccessChannelMgr;
 import com.access.platform.library.AccessConfigMgr;
 import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessFetchMgr;
 import com.access.platform.library.AccessPayMgr;
 import com.access.platform.library.AccessUserMgr;
 import com.access.platform.library.SystemConfig;
+import com.access.platform.library.model.AppInfoType;
 import com.access.platform.library.model.ChildAccount;
 import com.access.platform.library.model.Dialog;
 import com.access.platform.library.model.DialogService;
@@ -39,10 +36,11 @@ import com.access.platform.library.model.notify.CoreUINotify;
 import com.access.platform.library.model.notify.CoreUserNotify;
 import com.alibaba.fastjson.JSON;
 import com.hoolai.access.open.crash.CrashSightUtils;
-import com.hoolai.access.open.fastaccess.channel.request.EventType;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
-import com.hoolai.access.open.fastaccess.channel.request.PayParams;
-import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
+import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
@@ -53,6 +51,7 @@ import com.hoolai.access.open.fastaccess.view.LoadingManager;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author: zhengyingbing
@@ -63,17 +62,101 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
     private volatile String message = "";//来自JNI层的消息通知
     private Activity mTopActivity;//最顶层的Activity
+    public InitInfo mInitInfo;
+    public static boolean isRefresh = false;
 
     public ChannelInterfaceProxyUnion(AbstractChannelInterfaceImpl abstractChannelInterfaceImpl) {
         super(abstractChannelInterfaceImpl);
     }
 
     @Override
+    public void onCreate(Activity activity) {
+        super.onCreate(activity);
+        mImpl.hlSystemListener = systemListener;
+        mImpl.hlAccountListener = accountListener;
+        mImpl.hlPaymentListener = paymentListener;
+    }
+
+    protected ChannelSystemListener systemListener = new ChannelSystemListener() {
+        @Override
+        public void onInitSuccess() {
+            InitResult initResult = new InitResult();
+            initResult.setChannelId(mInitInfo.getChannelId());
+            initResult.setGameId(mInitInfo.getGameId());
+            initResult.setChannel(mInitInfo.getChannel());
+            FastSdk.hlSystemListener.onInitSuccess(initResult);
+        }
+
+        @Override
+        public void onInitFailed(String reason) {
+            FastSdk.hlSystemListener.onInitFailed(reason);
+        }
+
+        @Override
+        public void onCustomExit() {
+            FastSdk.hlSystemListener.onCustomExit();
+        }
+
+        @Override
+        public void onExitSuccess(String result) {
+            FastSdk.hlSystemListener.onExitSuccess(result);
+        }
+
+        @Override
+        public void onUpdate(String data) {
+            FastSdk.hlSystemListener.onUpdate(data);
+        }
+    };
+
+    protected ChannelAccountListener accountListener = new ChannelAccountListener() {
+
+        @Override
+        public void onLoginSuccess(String channelUid, String token, Map<String, String> optInfo) {
+            if (optInfo == null){
+                AccessChannelMgr.cfgInstance().ChannelLogin(channelUid, token);
+            }else {
+                AccessChannelMgr.cfgInstance().ChannelLogin(channelUid, token, optInfo);
+            }
+
+        }
+
+        @Override
+        public void onLoginFailed(String reason) {
+            AccessChannelMgr.cfgInstance().EndChannelAuth(false, reason);
+            FastSdk.hlAccountListener.onLoginFailed(reason);
+        }
+
+        @Override
+        public void onLogout(String reason) {
+            FastSdk.hlAccountListener.onLogout(reason);
+        }
+    };
+
+    protected ChannelPaymentListener paymentListener = new ChannelPaymentListener() {
+        @Override
+        public void onPaySuccess() {
+            FastSdk.hlPaymentListener.onPaySuccess("支付成功");
+        }
+
+        @Override
+        public void onPayFailed(String reason) {
+            FastSdk.hlPaymentListener.onPayFailed(reason);
+        }
+    };
+
+    @Override
     protected void register(final Activity activity) {
         File filesDir = activity.getFilesDir();
         Logger.i("setting JNI ParentFile:"+filesDir.getParent());
         SystemConfig.INSTANCE.configDataDir(filesDir.getParent());
-
+        try {
+            ApplicationInfo applicationInfo = activity.getPackageManager().getApplicationInfo(activity.getPackageName(), 0);
+            String applicationName = (String) activity.getPackageManager().getApplicationLabel(applicationInfo);
+            AccessDynamicMgr.dynamicInstance().UpdateAppInfo(AppInfoType.AppName, applicationName);
+            Logger.i("上传应用名称");
+        } catch (PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+        }
         //动态下发提示和弹窗
         AccessConfigMgr.cfgInstance().Register(new CoreUINotify() {
             @Override
@@ -106,7 +189,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 Logger.i("popViewToast:"+message);
                 activity.runOnUiThread(() -> ToastUtils.toast(message));
                 if (message.equals("授权信息不正确")){
-                    mImpl.hlAccountListener.onLoginFailed(message);
+                    FastSdk.hlAccountListener.onLoginFailed(message);
                 }
             }
 
@@ -120,12 +203,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 if (service == DialogService.POLICY_AUTH){
                     activity.runOnUiThread(() -> {
                         try {
-                            ApplicationInfo applicationInfo = activity.getPackageManager().getApplicationInfo(activity.getPackageName(), 0);
-                            String applicationName = (String) activity.getPackageManager().getApplicationLabel(applicationInfo);
-                            String content = String.format(message, "《" + applicationName + "》");
-                            String userUrl = dialog.getMap().get("user");
-                            String privacyUrl = dialog.getMap().get("privacy");
-                            showAgreementDialog(activity, privacyUrl, userUrl, content, () -> {
+                            showAgreementDialog(activity, dialog.getMap(), () -> {
                                 updateDeviceInfo(activity);
                                 AccessDynamicMgr.dynamicInstance().FinishDialog();
                             });
@@ -232,7 +310,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 activity.runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        mImpl.initInfo = initInfo;
+                        mInitInfo = initInfo;
                         mImpl.applicationInit(activity);
                     }
                 });
@@ -240,7 +318,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
             @Override
             public void InitFailed() {
-                activity.runOnUiThread(() -> mImpl.hlSystemListener.onInitFailed("初始化失败!"));
+                Logger.i("JNI初始化失败");
+                activity.runOnUiThread(() -> FastSdk.hlSystemListener.onInitFailed("初始化失败!"));
 
             }
         });
@@ -254,7 +333,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 closeLoginView();
                 LoginResult loginResult = mImpl.loginSuccess(userInfo);
                 CrashSightUtils.setUserId(loginResult.getChannelUid());
-                activity.runOnUiThread(() -> mImpl.hlAccountListener.onLoginSuccess(loginResult));
+                activity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginSuccess(loginResult));
             }
 
             @Override
@@ -262,14 +341,14 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 Logger.i("RefreshUser:"+userInfo.toString());
                 activity.runOnUiThread(() -> {
                     LoginResult loginResult = mImpl.loginSuccess(userInfo);
-                    mImpl.hlAccountListener.onRefreshUser(loginResult);
+                    FastSdk.hlAccountListener.onRefreshUser(loginResult);
                 });
             }
 
             @Override
             public void LoginFailed() {
                 Logger.i("登录失败");
-                activity.runOnUiThread(() -> mImpl.hlAccountListener.onLoginFailed("登录失败"));
+                activity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginFailed("登录失败"));
             }
 
             @Override
@@ -345,13 +424,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     }
 
     @Override
-    public void onStart(Activity activity) {
-        Logger.i("onStart");
-        mImpl.onStart();
-    }
-
-    public static boolean isRefresh = false;
-    @Override
     public void onResume(Activity activity) {
         if (isRefresh){
             ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
@@ -366,114 +438,14 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     }
 
     @Override
-    public void onRestart(Activity activity) {
-        Logger.i("onRestart");
-        mImpl.onRestart();
-    }
-
-    @Override
-    public void onPause(Activity activity) {
-        Logger.i("onPause");
-        mImpl.onPause();
-    }
-
-    @Override
-    public void onStop(Activity activity) {
-        Logger.i("onStop");
-        mImpl.onStop();
-    }
-
-    @Override
-    public void onDestroy(Activity activity) {
-        Logger.i("onDestroy");
-        LoadingManager.hide();
-        mImpl.onDestroy();
-    }
-
-    @Override
-    public void onActivityResult(Activity activity, int requestCode, int resultCode, Intent data) {
-        Logger.i("onActivityResult");
-        mImpl.onActivityResult(requestCode, resultCode, data);
-    }
-
-    @Override
-    public void onNewIntent(Intent intent) {
-        Logger.i("onNewIntent");
-        mImpl.onNewIntent(intent);
-    }
-
-    @Override
-    public void onSaveInstanceState(Bundle outState) {
-        Logger.i("onSaveInstanceState");
-        mImpl.onSaveInstanceState(outState);
-    }
-
-    @Override
-    public void onBackPressed() {
-        Logger.i("onBackPressed");
-        mImpl.onBackPressed();
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        Logger.i("onRequestPermissionsResult");
-        mImpl.onRequestPermissionsResult(requestCode, permissions, grantResults);
-    }
-
-    @Override
-    public boolean dispatchKeyEvent(KeyEvent event) {
-        Logger.i("dispatchKeyEvent");
-        mImpl.dispatchKeyEvent(event);
-        return false;
-    }
-
-    @Override
-    public boolean dispatchTouchEvent(MotionEvent ev) {
-        Logger.i("dispatchTouchEvent");
-        mImpl.dispatchTouchEvent(ev);
-        return false;
-    }
-
-    @Override
     public void login() {
         Logger.i("login");
         if (mImpl.isOfficial()){
             AccessUserMgr.userInstance().TokenAuth(0);
         }else{
+            AccessChannelMgr.cfgInstance().StartChannelAuth();
             mImpl.login(SdkViewFlag.NO_VIEW);
         }
-    }
-
-    @Override
-    public void logout() {
-        Logger.i("logout");
-        mImpl.logout();
-    }
-
-    @Override
-    public void exit() {
-        Logger.i("exit");
-        mImpl.exit();
-    }
-
-    @Override
-    public void pay(PayParams payParams) {
-        Logger.i("pay:"+payParams.toString());
-        mImpl.pay(payParams, mImpl.hlPaymentListener);
-    }
-
-    @Override
-    public void report(EventType eventType, PlayerInfo playerInfo) {
-        Logger.i("PlayerInfo:"+playerInfo.toString());
-        mImpl.report(eventType, playerInfo);
-    }
-
-    @Override
-    public void onConfigurationChanged(Activity activity, Configuration newConfig, Resources res) {
-        Logger.i("onConfigurationChanged");
-        if (newConfig.fontScale != 1)//非默认值
-            getResources(res);
-        mImpl.onConfigurationChanged(activity, newConfig);
     }
 
     @Override
@@ -501,17 +473,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             public void run() {
             }
         });
-    }
-
-    @Override
-    public Resources getResources(Resources res) {
-//        Resources res = super.getResources();
-        if (res.getConfiguration().fontScale != 1) {//非默认值
-            Configuration newConfig = new Configuration();
-            newConfig.setToDefaults();//设置默认
-            res.updateConfiguration(newConfig, res.getDisplayMetrics());
-        }
-        return res;
     }
 
     @Override

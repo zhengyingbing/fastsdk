@@ -108,14 +108,14 @@ public class AgreementDialog extends Dialog {
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             TextView mTitleTv = new TextView(context);
             mTitleTv.setText(title);
-            mTitleTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, getPXValue(48, density));
+            mTitleTv.setTextSize(TypedValue.COMPLEX_UNIT_PX, getPXValue(50, density));
             mTitleTv.setMaxLines(1);
             mTitleTv.setTypeface(Typeface.defaultFromStyle(Typeface.BOLD));
             mTitleTv.setTextColor(Color.BLACK);
             mTitleTv.setHeight((int)(12 * density));
             mTitleTv.setMaxLines(1);
             mTitleTv.setGravity(Gravity.CENTER);
-            lp0.setMargins(0, (int)(getPXValue(2, density)), 0, (int)(getPXValue(16, density)));
+            lp0.setMargins(0, (int)(getPXValue(22, density)), 0, (int)(getPXValue(36, density)));
             mTitleTv.setLayoutParams(lp0);
             parentLayout.addView(mTitleTv);
 
@@ -148,8 +148,9 @@ public class AgreementDialog extends Dialog {
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             Button mConfirmBtn = new Button(context);
             mConfirmBtn.setText("同意");
+            mConfirmBtn.setTypeface(Typeface.defaultFromStyle(Typeface.BOLD));
             mConfirmBtn.setTextColor(Color.WHITE);
-            mConfirmBtn.setTextSize(TypedValue.COMPLEX_UNIT_PX, getPXValue(40, density));
+            mConfirmBtn.setTextSize(TypedValue.COMPLEX_UNIT_PX, getPXValue(42, density));
             mConfirmBtn.setBackground(createRectangleDrawable(Color.parseColor("#af0e97db"),
                     Color.parseColor("#af0e97db"), 1, 10));
             mConfirmBtn.setOnClickListener(new View.OnClickListener() {
@@ -167,8 +168,9 @@ public class AgreementDialog extends Dialog {
 
             Button mCancelBtn = new Button(context);
             mCancelBtn.setText("取消");
+            mCancelBtn.setTypeface(Typeface.defaultFromStyle(Typeface.BOLD));
             mCancelBtn.setTextColor(Color.WHITE);
-            mCancelBtn.setTextSize(TypedValue.COMPLEX_UNIT_PX, getPXValue(40, density));
+            mCancelBtn.setTextSize(TypedValue.COMPLEX_UNIT_PX, getPXValue(42, density));
             mCancelBtn.setBackground(createRectangleDrawable(Color.parseColor("#eeeeee"),
                     Color.parseColor("#eeeeee"), 1, 10));
             mCancelBtn.setOnClickListener(new View.OnClickListener() {

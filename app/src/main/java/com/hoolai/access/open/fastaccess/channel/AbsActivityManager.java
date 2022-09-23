@@ -8,6 +8,8 @@ import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.access.platform.library.AccessDynamicMgr;
+import com.access.platform.library.model.AppStatus;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 
 import java.util.Collections;
@@ -47,10 +49,15 @@ public class AbsActivityManager {
                 public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle savedInstanceState) {
                     Logger.i("监听到进入了新的activity:"+activity.getClass());
                 }
-
                 @Override
                 public void onActivityStarted(@NonNull Activity activity) {
-
+                    //判断是否点击过home键，未点过则忽略
+                    if(HomeKeyReceiver.isBackHome){
+                        Logger.i("程序进入前台");
+                        AccessDynamicMgr.dynamicInstance().AppStatus(AppStatus.ACTIVE);
+                        HomeKeyReceiver.stop = false;
+                        HomeKeyReceiver.isBackHome = false;
+                    }
                 }
 
                 @Override
@@ -60,7 +67,7 @@ public class AbsActivityManager {
 
                 @Override
                 public void onActivityPaused(@NonNull Activity activity) {
-
+                    HomeKeyReceiver.stop = true;
                 }
 
                 @Override
