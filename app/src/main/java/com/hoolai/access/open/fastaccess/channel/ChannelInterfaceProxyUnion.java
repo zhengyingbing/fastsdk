@@ -26,6 +26,7 @@ import com.access.platform.library.model.DialogType;
 import com.access.platform.library.model.GoodsItem;
 import com.access.platform.library.model.GoodsType;
 import com.access.platform.library.model.InitInfo;
+import com.access.platform.library.model.MethodInvoke;
 import com.access.platform.library.model.OrderInfo;
 import com.access.platform.library.model.PayType;
 import com.access.platform.library.model.SdkViewFlag;
@@ -112,6 +113,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
         @Override
         public void onLoginSuccess(String channelUid, String token, Map<String, String> optInfo) {
+            AccessChannelMgr.cfgInstance().EndChannelAuth(true, "");
             if (optInfo == null){
                 AccessChannelMgr.cfgInstance().ChannelLogin(channelUid, token);
             }else {
@@ -127,8 +129,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
         }
 
         @Override
-        public void onLogout(String reason) {
-            FastSdk.hlAccountListener.onLogout(reason);
+        public void onLogout(Object... var1) {
+            FastSdk.hlAccountListener.onLogout(var1);
         }
     };
 
@@ -440,6 +442,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     @Override
     public void login() {
         Logger.i("login");
+        AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_LOGIN);
         if (mImpl.isOfficial()){
             AccessUserMgr.userInstance().TokenAuth(0);
         }else{

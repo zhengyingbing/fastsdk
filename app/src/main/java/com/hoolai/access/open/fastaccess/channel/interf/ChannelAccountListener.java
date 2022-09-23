@@ -12,6 +12,6 @@ public interface ChannelAccountListener {
 
     void onLoginFailed(String reason);
 
-    void onLogout(String reason);
+    void onLogout(Object... var1);
 
 }

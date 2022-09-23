@@ -115,8 +115,8 @@ public class ChannelInterfaceProxyDefault extends ChannelInterfaceProxy{
         }
 
         @Override
-        public void onLogout(String reason) {
-            FastSdk.hlAccountListener.onLogout(reason);
+        public void onLogout(Object... var1) {
+            FastSdk.hlAccountListener.onLogout(var1);
         }
     };
 
