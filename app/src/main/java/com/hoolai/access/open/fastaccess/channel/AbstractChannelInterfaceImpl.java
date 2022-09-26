@@ -22,16 +22,15 @@ import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
-import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
+import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.channel.test.TestActivity;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 
 import java.lang.reflect.Constructor;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -68,7 +67,11 @@ public abstract class AbstractChannelInterfaceImpl {
             singleton = new ChannelInterfaceProxyDefault(new AbstractChannelInterfaceImpl() {
                 @Override
                 protected void applicationInit(Activity activity) {
-                    hlSystemListener.onInitSuccess();
+                    InitResult initResult = new InitResult();
+                    initResult.setChannelId(1000);
+                    initResult.setGameId(70);
+                    initResult.setChannel("测试");
+                    FastSdk.hlSystemListener.onInitSuccess(initResult);
                 }
 
                 @Override
@@ -94,24 +97,24 @@ public abstract class AbstractChannelInterfaceImpl {
 
                 }
 
-                @Override
-                public void checkOkStartPay(List<PayType> payTypeList) {
-                    super.checkOkStartPay(payTypeList);
-                }
-
-                @Override
-                public void queryGoodsInfo() {
-                    super.queryGoodsInfo();
-                    List<GoodsInfo> list = new ArrayList<>();
-                    for (int i=0; i<6; i++){
-                        GoodsInfo info = new GoodsInfo();
-                        info.setItemName("商品" + i);
-                        info.setItemId("item_" + i);
-                        info.setItemPrice(i + "00");
-                        list.add(info);
-                    }
-                    hlPaymentListener.onQuerySuccess(list);
-                }
+//                @Override
+//                public void checkOkStartPay(List<PayType> payTypeList) {
+//                    super.checkOkStartPay(payTypeList);
+//                }
+//
+//                @Override
+//                public void queryGoodsInfo() {
+//                    super.queryGoodsInfo();
+//                    List<GoodsInfo> list = new ArrayList<>();
+//                    for (int i=0; i<6; i++){
+//                        GoodsInfo info = new GoodsInfo();
+//                        info.setItemName("商品" + i);
+//                        info.setItemId("item_" + i);
+//                        info.setItemPrice(i + "00");
+//                        list.add(info);
+//                    }
+//                    hlPaymentListener.onQuerySuccess(list);
+//                }
             });
             Logger.e("AbstractChannelInterfaceImpl.getCurrentSingleton: " + e.getMessage());
         }

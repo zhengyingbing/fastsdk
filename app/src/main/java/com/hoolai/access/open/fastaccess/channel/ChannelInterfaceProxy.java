@@ -1,7 +1,6 @@
 package com.hoolai.access.open.fastaccess.channel;
 
 import android.app.Activity;
-import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -52,7 +51,6 @@ import java.lang.reflect.Proxy;
 import java.net.NetworkInterface;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -64,8 +62,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
 
     AbstractChannelInterfaceImpl mImpl;
     private boolean isOaidCallback;
-    private volatile boolean stop;
-    private volatile int sendStopMaxNum = 1;
 
     public ChannelInterfaceProxy(AbstractChannelInterfaceImpl abstractChannelInterfaceImpl) {
         mImpl = abstractChannelInterfaceImpl;
@@ -128,14 +124,13 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     public void onStart(Activity activity) {
         Logger.i("onStart");
         mImpl.onStart();
-        stop = false;
+        HomeKeyReceiver.stop = false;
     }
 
 
     @Override
     public void onRestart(Activity activity) {
         Logger.i("onRestart");
-        sendStopMaxNum = 1;
         mImpl.onRestart();
     }
 
@@ -148,13 +143,13 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     public void onPause(Activity activity) {
         Logger.i("onPause");
         mImpl.onPause();
-        stop = true;
     }
 
     @Override
     public void onStop(Activity activity) {
         Logger.i("onStop");
         mImpl.onStop();
+        HomeKeyReceiver.stop = true;
     }
 
     @Override
@@ -285,6 +280,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         String message = map.get("message");
         SpannableStringBuilder ssb = new SpannableStringBuilder();
         ssb.append(message);
+        message = message.replace(message.substring(0, message.indexOf("，") + 1), "");
         String[] temp = message.split("《");
         for(int i = 0; i < temp.length; i++){
             if (i > 0 && i < temp.length){
@@ -452,40 +448,4 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
 
         return false;
     }
-    public volatile boolean pressHomekey = false;
-    private BroadcastReceiver mHomeKeyEventReceiver = new BroadcastReceiver() {
-        String SYSTEM_REASON = "reason";
-        String SYSTEM_HOME_KEY = "homekey";
-        String SYSTEM_LOCK = "lock";
-        private List<String> keylist = new ArrayList<String>() {
-            {
-                add(SYSTEM_HOME_KEY);
-                add(SYSTEM_LOCK);
-            }
-        };
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            String action = intent.getAction();
-            String reason = intent.getStringExtra(SYSTEM_REASON);
-            if (action.equals(Intent.ACTION_CLOSE_SYSTEM_DIALOGS)) {
-                //if(!TextUtils.equals(reason, SYSTEM_HOME_KEY_LONG)){
-                pressHomekey = true;
-                Logger.i("pressHomekey backgroup");
-                //按home键是立即到后台，其他键需要多等待一些时间
-                //SYSTEM_HOME_KEY如果能用到系统的常量应该是兼容性最好得，暂时没有发现
-                Long sleepTime = SYSTEM_HOME_KEY.equals(reason) ? 2 * 1000l : 20 * 1000l;
-                ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
-                    @Override
-                    public void run() {
-                        if (pressHomekey && stop && sendStopMaxNum > 0) {
-                            sendStopMaxNum--;
-                            AccessDynamicMgr.dynamicInstance().AppStatus(AppStatus.BACKGROUND);
-                            Logger.i("程序进入后台");
-                            return;
-                        }
-                    }
-                });
-            }
-        }
-    };
 }
