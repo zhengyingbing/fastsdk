@@ -9,11 +9,10 @@ import android.widget.Button;
 
 import androidx.annotation.Nullable;
 
-import com.hoolai.access.open.R;
 import com.hoolai.access.open.fastaccess.channel.FastSdk;
-import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
+import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
 public class TestActivity extends Activity {
 
@@ -23,11 +22,11 @@ public class TestActivity extends Activity {
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.hl_test_activity);
-        findViewById(R.id.test_btn1);
+        setContentView(ResUtils.getLayoutId("hl_test_activity"));
+        findViewById(ResUtils.getViewId("test_btn1"));
         type = getIntent().getIntExtra("type", 0);
-        leftBtn = findViewById(R.id.test_btn1);
-        rightBtn = findViewById(R.id.test_btn2);
+        leftBtn = findViewById(ResUtils.getViewId("test_btn1"));
+        rightBtn = findViewById(ResUtils.getViewId("test_btn2"));
         if (type == 3){
             rightBtn.setVisibility(View.GONE);
         }

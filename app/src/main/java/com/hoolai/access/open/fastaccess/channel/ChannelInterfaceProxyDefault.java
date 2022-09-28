@@ -21,6 +21,7 @@ import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
+import com.access.platform.library.AccessFetchMgr;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
@@ -33,7 +34,9 @@ import com.hoolai.access.open.fastaccess.view.AgreementDialog;
 import com.hoolai.access.open.fastaccess.view.WebViewDialog;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * @author: zhengyingbing
@@ -100,14 +103,17 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     public void onActivityResult(Activity activity, int requestCode, int resultCode, Intent data) {
         Logger.i("default.onActivityResult");
         if (!SPUtils.getInstance().getStatus("showAgreement")){
-            showAgreementDialog(activity, "https://www.baidu.com", "https://www.baidu.com",
-                    "充分理解《用户服务协议》和《隐私政策》各条款。。。。。", new ChannelInterfaceProxy.OnAgreementListener() {
-                        @Override
-                        public void agree() {
-                            SPUtils.getInstance().setStatus("showAgreement", true);
-                            TestActivity.start(activity, 0);
-                        }
-                    });
+            Map<String, String> map = new HashMap<>();
+            map.put("0", "https://www.baidu.com");
+            map.put("1", "https://www.baidu.com");
+            map.put("message", "欢迎使用重构官网，在您使用前，请认真阅读《用户服务协议》和《隐私政策》，以了解我们的服");
+            showAgreementDialog(activity, map, new OnAgreementListener() {
+                @Override
+                public void agree() {
+                    SPUtils.getInstance().setStatus("showAgreement", true);
+                    TestActivity.start(activity, 0);
+                }
+            });
         }else{
             TestActivity.start(activity, 0);
         }
@@ -247,43 +253,37 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
     }
 
-    protected static void showAgreementDialog(final Context context, final String privacyUrl,
-                                              final String userPrivacyUrl, final String str, final ChannelInterfaceProxy.OnAgreementListener onAgreementListener) {
+    protected static void showAgreementDialog(final Context context, Map<String, String> map,
+                                              final OnAgreementListener onAgreementListener) {
+        String message = map.get("message");
         SpannableStringBuilder ssb = new SpannableStringBuilder();
-        ssb.append(str);
-        ssb.setSpan(new ClickableSpan() {
-            @Override
-            public void onClick(View widget) {
-                Logger.i("default.点击了用户协议");
-                showWebViewDialog(context, "《用户服务协议》", userPrivacyUrl);
+        ssb.append(message);
+        String str0 = message.replace(message.substring(0, message.indexOf("，") + 1), "");
+        String[] temp = str0.split("《");
+        for(int i = 0; i < temp.length; i++){
+            if (i > 0 && i < temp.length){
+                String url = map.get(String.valueOf(i - 1));
+                String str = temp[i].split("》")[0];
+                ssb.setSpan(new ClickableSpan() {
+                    @Override
+                    public void onClick(View widget) {
+                        showWebViewDialog(context, "《" + str + "》", url);
+                    }
+                    @Override
+                    public void updateDrawState(@NonNull TextPaint ds) {
+                        super.updateDrawState(ds);
+                        ds.setColor(Color.parseColor("#1992CF"));
+                        ds.setUnderlineText(false);
+                        ds.clearShadowLayer();
+                    }
+                },  message.indexOf(str) - 1, message.indexOf(str) + str.length() + 1,0);
             }
-            @Override
-            public void updateDrawState(@NonNull TextPaint ds) {
-                super.updateDrawState(ds);
-                ds.setColor(Color.parseColor("#1992CF"));
-                ds.setUnderlineText(false);
-                ds.clearShadowLayer();
-            }
-        }, str.indexOf("《"), str.indexOf("》") + 1, 0);
-        ssb.setSpan(new ClickableSpan() {
-            @Override
-            public void onClick(View widget) {
-                Logger.i("default.点击了隐私协议");
-                showWebViewDialog(context, "《隐私政策》", privacyUrl);
-            }
-            @Override
-            public void updateDrawState(@NonNull TextPaint ds) {
-                super.updateDrawState(ds);
-                ds.setColor(Color.parseColor("#1992CF"));
-                ds.setUnderlineText(false);
-                ds.clearShadowLayer();
-            }
-        }, str.lastIndexOf("《"), str.lastIndexOf("》") + 1, 0);
+        }
 
         //隐私协议弹框的建造器
         AgreementDialog.Builder builder = new AgreementDialog.Builder(context);
         builder.setMessage(ssb);
-        builder.setTitle("用户协议和隐私政策");
+        builder.setTitle(AccessFetchMgr.fetchInstance().LocalizationDes("tip"));
         builder.setPositiveButton(new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface dialog, int which) {
                 dialog.dismiss();

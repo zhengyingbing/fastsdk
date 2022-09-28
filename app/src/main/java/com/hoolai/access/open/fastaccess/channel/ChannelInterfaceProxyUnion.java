@@ -85,6 +85,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             initResult.setChannelId(mInitInfo.getChannelId());
             initResult.setGameId(mInitInfo.getGameId());
             initResult.setChannel(mInitInfo.getChannel());
+            mImpl.initSuccess(initResult);
             FastSdk.hlSystemListener.onInitSuccess(initResult);
         }
 
@@ -130,6 +131,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
         @Override
         public void onLogout(Object... var1) {
+            Logger.i("ChannelInterfaceProxyUnion登出");
+            AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_LOGOUT);
             FastSdk.hlAccountListener.onLogout(var1);
         }
     };
@@ -312,6 +315,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 activity.runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
+                        AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_INIT);
                         mInitInfo = initInfo;
                         mImpl.applicationInit(activity);
                     }

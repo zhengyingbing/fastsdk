@@ -18,7 +18,7 @@ import android.webkit.WebViewClient;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 
-import com.hoolai.access.open.R;
+import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
 /**
  * 隐私协议弹框
@@ -91,7 +91,7 @@ public class WebViewDialog extends Dialog {
                     Color.parseColor("#dfe0e5"), 0, 4));
             LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            Drawable mLoginBt = context.getResources().getDrawable(R.drawable.icon_hl_del);
+            Drawable mLoginBt = context.getResources().getDrawable(ResUtils.getDrawableId("icon_hl_del"));
             ImageView btnImg = new ImageView(context);
             btnImg.setImageDrawable(mLoginBt);
             lp1.gravity = Gravity.LEFT;

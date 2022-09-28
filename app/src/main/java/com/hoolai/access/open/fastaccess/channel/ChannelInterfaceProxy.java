@@ -27,6 +27,7 @@ import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessFetchMgr;
 import com.access.platform.library.model.AppStatus;
 import com.access.platform.library.model.DynamicType;
+import com.access.platform.library.model.MethodInvoke;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
@@ -240,6 +241,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     @Override
     public void pay(PayParams payParams) {
         Logger.i("pay:"+payParams.toString());
+        AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_PAY);
         mImpl.pay(payParams);
     }
 
@@ -280,8 +282,8 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         String message = map.get("message");
         SpannableStringBuilder ssb = new SpannableStringBuilder();
         ssb.append(message);
-        message = message.replace(message.substring(0, message.indexOf("，") + 1), "");
-        String[] temp = message.split("《");
+        String str0 = message.replace(message.substring(0, message.indexOf("，") + 1), "");
+        String[] temp = str0.split("《");
         for(int i = 0; i < temp.length; i++){
             if (i > 0 && i < temp.length){
                 String url = map.get(String.valueOf(i - 1));

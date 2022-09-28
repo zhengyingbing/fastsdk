@@ -14,7 +14,7 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.TextView;
 
-import com.hoolai.access.open.R;
+import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
 /**
  * 隐私协议弹框
@@ -77,11 +77,11 @@ public class HLDialog extends Dialog {
 
             dialog  = new HLDialog(context, android.R.style.Theme_NoTitleBar);
 
-            View view = ((Activity)context).getLayoutInflater().inflate(R.layout.hl_account_dialog, null);
-            TextView titleView = view.findViewById(R.id.hl_dialog_title);
-            TextView contentView = view.findViewById(R.id.hl_dialog_content);
-            Button confirmBtn = view.findViewById(R.id.hl_dialog_confirm);
-            Button cancelBtn = view.findViewById(R.id.hl_dialog_cancel);
+            View view = ((Activity)context).getLayoutInflater().inflate(ResUtils.getLayoutId("hl_account_dialog"), null);
+            TextView titleView = view.findViewById(ResUtils.getViewId("hl_dialog_title"));
+            TextView contentView = view.findViewById(ResUtils.getViewId("hl_dialog_content"));
+            Button confirmBtn = view.findViewById(ResUtils.getViewId("hl_dialog_confirm"));
+            Button cancelBtn = view.findViewById(ResUtils.getViewId("hl_dialog_cancel"));
             titleView.setText(title);
             contentView.setText(content);
             cancelBtn.setVisibility(cancelClickListener == null ? View.GONE : View.VISIBLE);

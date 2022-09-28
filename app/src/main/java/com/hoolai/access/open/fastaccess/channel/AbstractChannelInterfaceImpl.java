@@ -133,11 +133,16 @@ public abstract class AbstractChannelInterfaceImpl {
         hlSystemListener.onInitSuccess();
     }
 
+    protected void initSuccess(InitResult initResult){
+
+    }
+
     private void showSplash(){
         try {
             Configuration mConfiguration = mActivity.getResources().getConfiguration();
             int ori = mConfiguration.orientation;
             boolean isLandscape = ori == Configuration.ORIENTATION_LANDSCAPE;
+            Logger.i("开始闪屏页");
             Intent intent = new Intent(mActivity, HLSplashActivity.class);
             intent.putExtra(HLSplashActivity.IS_LANDSCAPE, isLandscape);
             intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, android.R.color.white);

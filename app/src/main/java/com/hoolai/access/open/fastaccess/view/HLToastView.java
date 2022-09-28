@@ -12,7 +12,7 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.hoolai.access.open.R;
+import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
 public class HLToastView extends Toast {
     Context mContext;
@@ -30,7 +30,7 @@ public class HLToastView extends Toast {
         // 获取LayoutInflater对象
         LayoutInflater inflater = (LayoutInflater) mContext.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         // 由layout文件创建一个View对象
-        layout = inflater.inflate(R.layout.hl_toastview, null);
+        layout = inflater.inflate(ResUtils.getLayoutId("hl_toastview"), null);
         setView(layout);
     }
 
@@ -38,7 +38,7 @@ public class HLToastView extends Toast {
     public void setContent(CharSequence text){
 
         // 吐司上的文字
-        TextView toastText = layout.findViewById(R.id.hl_toastview_tv);
+        TextView toastText = layout.findViewById(ResUtils.getViewId("hl_toastview_tv"));
 
         ObjectAnimator animator = ObjectAnimator.ofFloat(toastText, "translationX", 0, 10, -10,0);
         animator.setRepeatCount(5);

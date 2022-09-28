@@ -16,8 +16,8 @@ import android.widget.ImageView;
 
 import androidx.annotation.Nullable;
 
-import com.hoolai.access.open.R;
 import com.hoolai.access.open.fastaccess.utils.Logger;
+import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -37,11 +37,11 @@ public class HLSplashActivity extends Activity {
         boolean landscape = intent.getBooleanExtra(IS_LANDSCAPE, true);
         setRequestedOrientation(landscape ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                 : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-
-        setContentView(R.layout.hl_splash);
-
-        mImageView = findViewById(R.id.hl_splash_iv);
+        Logger.i("闪屏页步骤1");
+        setContentView(ResUtils.getLayoutId("hl_splash"));
+        mImageView = findViewById(ResUtils.getViewId("hl_splash_iv"));
         addSplash(landscape);
+        Logger.i("闪屏页步骤2");
     }
 
     protected void addSplash(boolean landscape) {
@@ -59,6 +59,7 @@ public class HLSplashActivity extends Activity {
         }
         Logger.i("assetsPaths size " + assetPaths.length);
         Arrays.sort(assetPaths);
+        Logger.i("闪屏页步骤3");
         play(assetDir, assetPaths);
     }
 
@@ -70,6 +71,7 @@ public class HLSplashActivity extends Activity {
             return;
         }
         String url = assetDir + "/" + assetPaths[i];
+        Logger.i("地址：" + url);
         try {
             InputStream stream = getAssets().open(url);
             Bitmap bitmap = BitmapFactory.decodeStream(stream);

@@ -9,7 +9,7 @@ import android.text.style.ClickableSpan;
 import android.view.MotionEvent;
 import android.widget.TextView;
 
-import com.hoolai.access.open.R;
+import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
 public class MovementMethod extends BaseMovementMethod {
     /**
@@ -87,14 +87,14 @@ public class MovementMethod extends BaseMovementMethod {
 
             }
             Selection.removeSelection(buffer);
-            widget.setBackgroundResource(R.color.hl_account_trans);
+            widget.setBackgroundResource(ResUtils.getColorId("hl_account_trans"));
         } else if (action == MotionEvent.ACTION_MOVE) {
             // 这种情况不用做处理
         } else {
             if (mBgSpan != null) {// 移除点击时设置的背景span
                 buffer.removeSpan(mBgSpan);
             }
-            widget.setBackgroundResource(R.color.hl_account_trans);
+            widget.setBackgroundResource(ResUtils.getColorId("hl_account_trans"));
         }
         return super.onTouchEvent(widget, buffer, event);
     }
