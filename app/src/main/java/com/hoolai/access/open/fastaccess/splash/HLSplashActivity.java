@@ -14,8 +14,6 @@ import android.view.animation.AnimationSet;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageView;
 
-import androidx.annotation.Nullable;
-
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
@@ -30,18 +28,16 @@ public class HLSplashActivity extends Activity {
     ImageView mImageView;
 
     @Override
-    protected void onCreate(@Nullable Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Intent intent = getIntent();
         int color = intent.getIntExtra(BACKGROUND_COLOR, -1);
         boolean landscape = intent.getBooleanExtra(IS_LANDSCAPE, true);
         setRequestedOrientation(landscape ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                 : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-        Logger.i("闪屏页步骤1");
         setContentView(ResUtils.getLayoutId("hl_splash"));
         mImageView = findViewById(ResUtils.getViewId("hl_splash_iv"));
         addSplash(landscape);
-        Logger.i("闪屏页步骤2");
     }
 
     protected void addSplash(boolean landscape) {
@@ -57,9 +53,7 @@ public class HLSplashActivity extends Activity {
         } catch (IOException e) {
             Logger.i("load assets splash error");
         }
-        Logger.i("assetsPaths size " + assetPaths.length);
         Arrays.sort(assetPaths);
-        Logger.i("闪屏页步骤3");
         play(assetDir, assetPaths);
     }
 

@@ -54,14 +54,13 @@ public class ToastUtils extends Toast {
 
             toastView = new ToastUtils(context);
             // 获取LayoutInflater对象
-            LayoutInflater inflater =
-                    (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
+            LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
 
             // 由layout文件创建一个View对象
             View layout = inflater.inflate(ResUtils.getLayoutId("hl_toastview"), null);
 
             // 吐司上的文字
-            TextView toast_text = (TextView) layout.findViewById(ResUtils.getViewId("hl_toastview_tv"));
+            TextView toast_text = layout.findViewById(ResUtils.getViewId("hl_toastview_tv"));
             ObjectAnimator animator = ObjectAnimator.ofFloat(toast_text, "translationX", 0, 10, -10,0);
             animator.setRepeatCount(5);
             animator.setDuration(100);

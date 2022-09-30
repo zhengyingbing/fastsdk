@@ -19,9 +19,6 @@ import android.text.style.ClickableSpan;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
-
-import androidx.annotation.NonNull;
-
 import com.access.platform.library.AccessConfigMgr;
 import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessFetchMgr;
@@ -34,7 +31,9 @@ import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.interf.OaidHandler;
+import com.hoolai.access.open.fastaccess.utils.AppUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
+import com.hoolai.access.open.fastaccess.utils.ResUtils;
 import com.hoolai.access.open.fastaccess.utils.SysUtil;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.view.AgreementDialog;
@@ -76,6 +75,8 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
 //        activity.getApplicationContext().registerReceiver(mHomeKeyEventReceiver, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
         HomeKeyReceiver receiver = new HomeKeyReceiver();
         activity.getApplicationContext().registerReceiver(receiver, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
+        AppUtils.init(activity.getApplicationContext());
+        ResUtils.init(activity.getApplicationContext());
         Logger.i("开始获取oaid");
         long startTime = System.currentTimeMillis();
         try {
@@ -229,7 +230,12 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     @Override
     public void logout() {
         Logger.i("logout");
-        mImpl.logout();
+        mImpl.mActivity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                mImpl.logout();
+            }
+        });
     }
 
     @Override
@@ -240,9 +246,14 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
 
     @Override
     public void pay(PayParams payParams) {
-        Logger.i("pay:"+payParams.toString());
-        AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_PAY);
-        mImpl.pay(payParams);
+        mImpl.mActivity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                Logger.i("pay:"+payParams.toString());
+                AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_PAY);
+                mImpl.pay(payParams);
+            }
+        });
     }
 
     @Override
@@ -294,7 +305,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
                         showWebViewDialog(context, "《" + str + "》", url);
                     }
                     @Override
-                    public void updateDrawState(@NonNull TextPaint ds) {
+                    public void updateDrawState(TextPaint ds) {
                         super.updateDrawState(ds);
                         ds.setColor(Color.parseColor("#1992CF"));
                         ds.setUnderlineText(false);

@@ -184,9 +184,14 @@ public abstract class AbstractChannelInterfaceImpl {
     }
 
     protected void exit() {
-        FastSdk.hlSystemListener.onExitSuccess("");
-        Logger.i("程序终止");
-        AccessDynamicMgr.dynamicInstance().AppStatus(AppStatus.TERMINATE);
+        mActivity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                FastSdk.hlSystemListener.onExitSuccess("");
+                Logger.i("程序终止");
+                AccessDynamicMgr.dynamicInstance().AppStatus(AppStatus.TERMINATE);
+            }
+        });
     }
 
     protected void report(EventType eventType, PlayerInfo playerInfo) {

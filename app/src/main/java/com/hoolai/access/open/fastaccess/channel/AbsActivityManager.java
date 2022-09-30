@@ -4,14 +4,9 @@ import android.app.Activity;
 import android.app.Application;
 import android.os.Build;
 import android.os.Bundle;
-
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-
 import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.model.AppStatus;
 import com.hoolai.access.open.fastaccess.utils.Logger;
-
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
@@ -46,11 +41,11 @@ public class AbsActivityManager {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
             application.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
                 @Override
-                public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle savedInstanceState) {
+                public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
                     Logger.i("监听到进入了新的activity:"+activity.getClass());
                 }
                 @Override
-                public void onActivityStarted(@NonNull Activity activity) {
+                public void onActivityStarted(Activity activity) {
                     //判断是否点击过home键，未点过则忽略
                     if(HomeKeyReceiver.isBackHome){
                         Logger.i("程序进入前台");
@@ -61,27 +56,27 @@ public class AbsActivityManager {
                 }
 
                 @Override
-                public void onActivityResumed(@NonNull Activity activity) {
+                public void onActivityResumed(Activity activity) {
 
                 }
 
                 @Override
-                public void onActivityPaused(@NonNull Activity activity) {
+                public void onActivityPaused(Activity activity) {
                     HomeKeyReceiver.stop = true;
                 }
 
                 @Override
-                public void onActivityStopped(@NonNull Activity activity) {
+                public void onActivityStopped(Activity activity) {
 
                 }
 
                 @Override
-                public void onActivitySaveInstanceState(@NonNull Activity activity, @NonNull Bundle outState) {
+                public void onActivitySaveInstanceState(Activity activity, Bundle outState) {
 
                 }
 
                 @Override
-                public void onActivityDestroyed(@NonNull Activity activity) {
+                public void onActivityDestroyed(Activity activity) {
                     Logger.i("监听到Activity被销毁:"+activity.getClass());
                     if (mActivitys != null && !mActivitys.isEmpty()) {
                         if (mActivitys.contains(activity)) {

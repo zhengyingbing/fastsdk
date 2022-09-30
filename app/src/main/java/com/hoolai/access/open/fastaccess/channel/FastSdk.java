@@ -7,10 +7,6 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
-
-import androidx.annotation.NonNull;
 
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
@@ -48,16 +44,18 @@ public class FastSdk {
      * @param activity
      */
     public static void onCreate(Activity activity) {
-        if (!isUiThread()){
-            return;
-        }
-        if (hlSystemListener == null){
-            ToastUtils.toast("请检查代码, 是否实例化初始化接口!");
-            return;
-        }
-        AbsActivityManager.getInstance().popActivity(activity);
-        getChannelInterface().onCreate(activity);
-        getChannelInterface().setOutputLevel();
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (hlSystemListener == null){
+                    ToastUtils.toast("请检查代码, 是否实例化初始化接口!");
+                    return;
+                }
+                AbsActivityManager.getInstance().popActivity(activity);
+                getChannelInterface().onCreate(activity);
+                getChannelInterface().setOutputLevel();
+            }
+        });
     }
 
 
@@ -65,13 +63,6 @@ public class FastSdk {
      * 登录账号
      */
     public static void login() {
-        if (!isUiThread()){
-            return;
-        }
-        if (hlAccountListener == null){
-            ToastUtils.toast("请检查代码, 是否实例化账号回调接口!");
-            return;
-        }
         if (!ViewUtils.isFastDoubleClick("fastSdkLogin")) {
             getChannelInterface().login();
         }
@@ -81,9 +72,6 @@ public class FastSdk {
      * 注销账号
      */
     public static void logout() {
-        if (!isUiThread()){
-            return;
-        }
         getChannelInterface().logout();
     }
 
@@ -93,9 +81,6 @@ public class FastSdk {
      * @param payParams
      */
     public static void pay(Activity activity, PayParams payParams) {
-        if (!isUiThread()){
-            return;
-        }
         if (hlPaymentListener == null){
             ToastUtils.toast("请检查代码, 是否实例化支付回调接口!");
             return;
@@ -114,9 +99,6 @@ public class FastSdk {
      * 退出程序
      */
     public static void exit() {
-        if (!isUiThread()){
-            return;
-        }
         getChannelInterface().exit();
     }
 
@@ -126,9 +108,6 @@ public class FastSdk {
      * @param playerInfo
      */
     public static void report(EventType eventType, PlayerInfo playerInfo) {
-        if (!isUiThread()){
-            return;
-        }
         getChannelInterface().report(eventType, playerInfo);
     }
 
@@ -176,7 +155,7 @@ public class FastSdk {
         getChannelInterface().onBackPressed();
     }
 
-    public static void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+    public static void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         getChannelInterface().onRequestPermissionsResult(requestCode,permissions,grantResults);
     }
 
@@ -200,17 +179,11 @@ public class FastSdk {
     }
 
     public static void setRpc(String pwd, String host){
-        if (!isUiThread()){
-            return;
-        }
         Logger.i("设置rpc: pwd" + pwd+",host:"+host);
         getChannelInterface().setRpc(pwd, host);
     }
 
     public static void setProxy(String pwd, String host, String port){
-        if (!isUiThread()){
-            return;
-        }
         Logger.i("设置代理结果：pwd:" +  pwd+",host:"+host+",port:"+port);
         getChannelInterface().setProxy(pwd, host, port);
     }
@@ -223,21 +196,5 @@ public class FastSdk {
             return true;
         }
         return false;
-    }
-
-    // 判断当前线程是否是主线程
-    private static boolean isUiThread(){
-        if(Looper.getMainLooper().getThread() != Thread.currentThread()){
-            Handler handler = new Handler(Looper.getMainLooper());
-            handler.post(new Runnable() {
-                @Override
-                public void run() {
-                    ToastUtils.toast("请在主线程中调用该方法");
-                    return;
-                }
-            });
-            return false;
-        }
-        return true;
     }
 }

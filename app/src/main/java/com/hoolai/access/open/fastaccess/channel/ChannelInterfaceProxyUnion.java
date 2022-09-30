@@ -2,14 +2,11 @@ package com.hoolai.access.open.fastaccess.channel;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.text.TextUtils;
-import android.widget.Toast;
-
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 
 import com.access.platform.library.AccessChannelMgr;
 import com.access.platform.library.AccessConfigMgr;
@@ -50,6 +47,7 @@ import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
 
 import java.io.File;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -181,7 +179,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     return;
                 }
                 activity.runOnUiThread(() -> {
-                    Toast.makeText(activity,message,Toast.LENGTH_SHORT).show();
+                    ToastUtils.toast(message);
                 });
             }
 
@@ -264,7 +262,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                         new AlertDialog.Builder(activity)
                                 .setMessage(finalMessage)
                                 .setPositiveButton("OK", (dialog1, which) -> {
-                                    Toast.makeText(activity,"ok",Toast.LENGTH_SHORT).show();
+                                    ToastUtils.toast("ok");
                                     AccessDynamicMgr.dynamicInstance().FinishDialog();
                                 }).show();
                     });
@@ -446,13 +444,22 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     @Override
     public void login() {
         Logger.i("login");
-        AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_LOGIN);
-        if (mImpl.isOfficial()){
-            AccessUserMgr.userInstance().TokenAuth(0);
-        }else{
-            AccessChannelMgr.cfgInstance().StartChannelAuth();
-            mImpl.login(SdkViewFlag.NO_VIEW);
-        }
+        mImpl.mActivity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (FastSdk.hlAccountListener == null){
+                    ToastUtils.toast("请检查代码, 是否实例化账号回调接口!");
+                    return;
+                }
+                AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_LOGIN);
+                if (mImpl.isOfficial()){
+                    AccessUserMgr.userInstance().TokenAuth(0);
+                }else{
+                    AccessChannelMgr.cfgInstance().StartChannelAuth();
+                    mImpl.login(SdkViewFlag.NO_VIEW);
+                }
+            }
+        });
     }
 
     @Override
@@ -467,10 +474,31 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             return;
         }
         SPUtils.getInstance().setStatus(permission, true);
-        int permissionCheck = ContextCompat.checkSelfPermission(activity, permission);
-        if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
-            int code = permission.hashCode();
-            ActivityCompat.requestPermissions(activity, new String[]{permission}, code > 0 ? code : -code);
+        try {
+            Class contextCompat = Class.forName("android.support.v4.content.ContextCompat");
+            Method checkSelfPermission = contextCompat.getMethod("checkSelfPermission", Context.class, String.class);
+            int permissionCheck = (Integer) checkSelfPermission.invoke(activity,permission);
+            if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
+                int code = permission.hashCode();
+                Class activityCompat = Class.forName("android.support.v4.app.ActivityCompat");
+                Method requestPermissions = activityCompat.getMethod("requestPermissions", Activity.class, String[].class, int.class);
+                requestPermissions.invoke(activity, new String[]{permission}, code > 0 ? code : -code);
+            }
+        }catch (Exception e){
+           Logger.i("未接入Android support-V4,开始检测androidx");
+            try {
+                Class contextCompat = Class.forName("androidx.core.content.ContextCompat");
+                Method checkSelfPermission = contextCompat.getMethod("checkSelfPermission", Context.class, String.class);
+                int permissionCheck = (Integer) checkSelfPermission.invoke(activity,permission);
+                if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
+                    int code = permission.hashCode();
+                    Class activityCompat = Class.forName("androidx.core.app.ActivityCompat");
+                    Method requestPermissions = activityCompat.getMethod("requestPermissions", Activity.class, String[].class, int.class);
+                    requestPermissions.invoke(activity, new String[]{permission}, code > 0 ? code : -code);
+                }
+            }catch (Exception e1){
+                Logger.i("未接入androidx.core相关库，无法进行权限申请");
+            }
         }
     }
 

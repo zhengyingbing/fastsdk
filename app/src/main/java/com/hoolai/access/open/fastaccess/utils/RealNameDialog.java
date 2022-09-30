@@ -166,7 +166,7 @@ public class RealNameDialog extends Dialog {
                     String card = idCard.getText().toString().trim();
                     Logger.i("userName:"+name+",idCard:"+card);
                     if (TextUtils.isEmpty(name)&&TextUtils.isEmpty(card)){
-                        Toast.makeText(context,"请确认名字和身份证号码",Toast.LENGTH_SHORT).show();
+                        ToastUtils.toast("请确认名字和身份证号码");
                         return;
                     }
                     mRealNameCallback.onSuccess(dialog,name,card);

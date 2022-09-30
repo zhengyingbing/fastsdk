@@ -14,8 +14,6 @@ import android.util.TypedValue;
 import android.view.View;
 import android.view.animation.LinearInterpolator;
 
-import androidx.annotation.Nullable;
-
 public class HLLoadingView extends View {
 
     private static final String TAG = "LoadingView";
@@ -54,11 +52,11 @@ public class HLLoadingView extends View {
         this(context, null);
     }
 
-    public HLLoadingView(Context context, @Nullable AttributeSet attrs) {
+    public HLLoadingView(Context context, AttributeSet attrs) {
         this(context, attrs, 0);
     }
 
-    public HLLoadingView(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
+    public HLLoadingView(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         initPaint();
         initColor();

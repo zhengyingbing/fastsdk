@@ -9,9 +9,6 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
 import android.view.WindowManager;
-
-import androidx.annotation.Nullable;
-
 import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessFetchMgr;
 import com.hoolai.access.open.fastaccess.view.HLDialog;
@@ -19,7 +16,7 @@ import com.hoolai.access.open.fastaccess.view.HLDialog;
 public class ChannelDialogActivity extends Activity {
 
     @Override
-    protected void onCreate(@Nullable Bundle savedInstanceState) {
+    protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         AbsActivityManager.getInstance().popActivity(this);
         hideStatusNavigationBar();

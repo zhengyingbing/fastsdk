@@ -11,9 +11,6 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 
-import androidx.annotation.NonNull;
-import androidx.annotation.RequiresApi;
-
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
@@ -97,7 +94,6 @@ public final class AppUtils {
         return app;
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.KITKAT)
     private static Application getApplicationByReflect() {
         try {
             @SuppressLint("PrivateApi")
@@ -204,12 +200,12 @@ public final class AppUtils {
         }
 
         @Override
-        public void onActivityCreated(@NonNull Activity activity, Bundle savedInstanceState) {
+        public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
             setTopActivity(activity);
         }
 
         @Override
-        public void onActivityStarted(@NonNull Activity activity) {
+        public void onActivityStarted(Activity activity) {
             if (!mIsBackground) {
                 setTopActivity(activity);
             }
@@ -221,7 +217,7 @@ public final class AppUtils {
         }
 
         @Override
-        public void onActivityResumed(@NonNull Activity activity) {
+        public void onActivityResumed(Activity activity) {
             setTopActivity(activity);
             if (mIsBackground) {
                 mIsBackground = false;
@@ -230,7 +226,7 @@ public final class AppUtils {
         }
 
         @Override
-        public void onActivityPaused(@NonNull Activity activity) {/**/
+        public void onActivityPaused(Activity activity) {/**/
 
         }
 
@@ -248,10 +244,10 @@ public final class AppUtils {
         }
 
         @Override
-        public void onActivitySaveInstanceState(@NonNull Activity activity, @NonNull Bundle outState) {/**/}
+        public void onActivitySaveInstanceState(Activity activity, Bundle outState) {/**/}
 
         @Override
-        public void onActivityDestroyed(@NonNull Activity activity) {
+        public void onActivityDestroyed(Activity activity) {
             mActivityList.remove(activity);
             consumeOnActivityDestroyedListener(activity);
             fixSoftInputLeaks(activity);
@@ -353,7 +349,6 @@ public final class AppUtils {
             }
         }
 
-        @RequiresApi(api = Build.VERSION_CODES.KITKAT)
         private Activity getTopActivityByReflect() {
             try {
                 @SuppressLint("PrivateApi")
