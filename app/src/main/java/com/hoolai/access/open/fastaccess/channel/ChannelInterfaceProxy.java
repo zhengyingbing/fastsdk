@@ -77,48 +77,44 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         activity.getApplicationContext().registerReceiver(receiver, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());
+        if (TextUtils.equals("false",AccessFetchMgr.fetchInstance().LocalConfigVal("delayOaid"))){
+            Logger.i("开始获取oaid");
+            setOaid(activity);
+        }
+        setConfig(activity);
+    }
+
+    protected synchronized void setOaid(Activity activity){
+        if (!TextUtils.isEmpty(mImpl.mOaid)){
+            return;
+        }
         Logger.i("开始获取oaid");
         long startTime = System.currentTimeMillis();
         try {
             Class<?> cls = Class.forName("com.hoolai.access.oaid.OaidUtils");
             Class<?> callback = Class.forName("com.hoolai.access.oaid.OaidInterface");
             OaidHandler mHandler = new OaidHandler(str -> {
-                mImpl.mOaid = str;
                 isOaidCallback = true;
-
                 if (System.currentTimeMillis() - startTime <= 2000){
                     Logger.i("上传oaid:" + str);
                     if (!TextUtils.isEmpty(str)) {
+                        mImpl.mOaid = str;
                         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
                     }
-                    Logger.i("初始化assets配置");
-                    ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
-                        @Override
-                        public void run() {
-                            setConfig(activity);
-//                            AccessConfigMgr.cfgInstance().InitServer();
-                        }
-                    });
                 }
             });
             Object mObj = Proxy.newProxyInstance(getClass().getClassLoader(), new Class[]{callback}, mHandler);
             Method mMethod = cls.getDeclaredMethod("getOaid", new Class[]{Activity.class, callback});
             mMethod.invoke(cls.newInstance(), new Object[]{activity, mObj});
-
             Handler handler = new Handler();
             handler.postDelayed(() -> {
                 if (!isOaidCallback){
                     Logger.i("未获取到oaid, 初始化assets配置");
-                    setConfig(activity);
-//                    AccessConfigMgr.cfgInstance().InitServer();
                 }
             }, 2000);
 
-
         } catch (Exception e) {
             Logger.i("未接入oaid, 初始化assets配置");
-            setConfig(activity);
-//            AccessConfigMgr.cfgInstance().InitServer();
         }
     }
 

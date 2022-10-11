@@ -32,7 +32,7 @@ public class HomeKeyReceiver extends BroadcastReceiver {
                     try {
                         Thread.sleep(500);
                         synchronized (HomeKeyReceiver.class) {
-                            if (reason.equals(SYSTEM_HOME_KEY) && stop && System.currentTimeMillis() - timeStamp > 1000) {
+                            if (SYSTEM_HOME_KEY.equals(reason) && stop && System.currentTimeMillis() - timeStamp > 1000) {
                                 stop = false;
                                 timeStamp = System.currentTimeMillis();
                                 AccessDynamicMgr.dynamicInstance().AppStatus(AppStatus.BACKGROUND);

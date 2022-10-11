@@ -14,7 +14,6 @@ import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessFetchMgr;
 import com.access.platform.library.AccessPayMgr;
 import com.access.platform.library.AccessUserMgr;
-import com.access.platform.library.SystemConfig;
 import com.access.platform.library.model.AppInfoType;
 import com.access.platform.library.model.ChildAccount;
 import com.access.platform.library.model.Dialog;
@@ -46,7 +45,6 @@ import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
 
-import java.io.File;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -149,9 +147,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
     @Override
     protected void register(final Activity activity) {
-        File filesDir = activity.getFilesDir();
-        Logger.i("setting JNI ParentFile:"+filesDir.getParent());
-        SystemConfig.INSTANCE.configDataDir(filesDir.getParent());
+
         try {
             ApplicationInfo applicationInfo = activity.getPackageManager().getApplicationInfo(activity.getPackageName(), 0);
             String applicationName = (String) activity.getPackageManager().getApplicationLabel(applicationInfo);
@@ -207,6 +203,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     activity.runOnUiThread(() -> {
                         try {
                             showAgreementDialog(activity, dialog.getMap(), () -> {
+                                setOaid(activity);
                                 updateDeviceInfo(activity);
                                 AccessDynamicMgr.dynamicInstance().FinishDialog();
                             });
@@ -310,6 +307,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 Logger.i("crash初始化appId：" + "d7182d9308");
                 CrashSightUtils.setUserId(mImpl.mOaid);
                 GlobalConfig.uiType = initInfo.getUiType();
+                setOaid(mTopActivity);
                 activity.runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
@@ -336,7 +334,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 //这里应该是去判断一下当前小号界面和登录界面是否已经关闭,如果未关闭需要执行关闭操作
                 closeLoginView();
                 LoginResult loginResult = mImpl.loginSuccess(userInfo);
-                CrashSightUtils.setUserId(loginResult.getChannelUid());
+                CrashSightUtils.setUserId(loginResult.getUid() + "");
                 activity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginSuccess(loginResult));
             }
 
