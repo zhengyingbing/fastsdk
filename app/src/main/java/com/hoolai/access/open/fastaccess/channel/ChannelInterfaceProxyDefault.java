@@ -36,6 +36,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * @author: zhengyingbing
@@ -107,7 +109,8 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             Map<String, String> map = new HashMap<>();
             map.put("0", "https://www.baidu.com");
             map.put("1", "https://www.baidu.com");
-            map.put("message", "欢迎使用重构官网，在您使用前，请认真阅读《用户服务协议》和《隐私政策》，以了解我们的服");
+            map.put("2", "https://www.baidu.com");
+            map.put("message", "《用户服务协议0》，欢迎使用重构官网，在您使用前，请认真阅读《用户服务协议》和《隐私政策》，以了解我们的服务...");
             showAgreementDialog(activity, map, new OnAgreementListener() {
                 @Override
                 public void agree() {
@@ -282,18 +285,21 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     protected static void showAgreementDialog(final Context context, Map<String, String> map,
                                               final OnAgreementListener onAgreementListener) {
         String message = map.get("message");
+        //部分应用名带书名号，故只处理第一个逗号之后的内容
+        String str0 = message.replace(message.substring(0, message.indexOf("，") + 1), "");
         SpannableStringBuilder ssb = new SpannableStringBuilder();
         ssb.append(message);
-        String str0 = message.replace(message.substring(0, message.indexOf("，") + 1), "");
-        String[] temp = str0.split("《");
-        for(int i = 0; i < temp.length; i++){
-            if (i > 0 && i < temp.length){
-                String url = map.get(String.valueOf(i - 1));
-                String str = temp[i].split("》")[0];
+        Pattern pattern = Pattern.compile("《(.*?)》");
+        Matcher matcher = pattern.matcher(str0);
+        try{
+            int i = 0;
+            while(matcher.find()){
+                String url = map.get(String.valueOf(i));
+                String str = matcher.group();
                 ssb.setSpan(new ClickableSpan() {
                     @Override
                     public void onClick(View widget) {
-                        showWebViewDialog(context, "《" + str + "》", url);
+                        showWebViewDialog(context, str, url);
                     }
                     @Override
                     public void updateDrawState(TextPaint ds) {
@@ -302,8 +308,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                         ds.setUnderlineText(false);
                         ds.clearShadowLayer();
                     }
-                },  message.indexOf(str) - 1, message.indexOf(str) + str.length() + 1,0);
+                },  message.indexOf(str), message.indexOf(str) + str.length(),0);
+                i++;
             }
+        }catch (Exception e){
+            e.printStackTrace();
         }
 
         //隐私协议弹框的建造器

@@ -52,6 +52,8 @@ import java.net.NetworkInterface;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * @author: zhengyingbing
@@ -77,7 +79,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         activity.getApplicationContext().registerReceiver(receiver, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());
-        if (TextUtils.equals("false",AccessFetchMgr.fetchInstance().LocalConfigVal("delayOaid"))){
+        if (!TextUtils.equals("true",AccessFetchMgr.fetchInstance().LocalConfigVal("delayOaid"))){
             Logger.i("开始获取oaid");
             setOaid(activity);
         }
@@ -287,18 +289,21 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     protected static void showAgreementDialog(final Context context, Map<String, String> map,
         final OnAgreementListener onAgreementListener) {
         String message = map.get("message");
+        //部分应用名带书名号，故只处理第一个逗号之后的内容
+        String str0 = message.replace(message.substring(0, message.indexOf("，") + 1), "");
         SpannableStringBuilder ssb = new SpannableStringBuilder();
         ssb.append(message);
-        String str0 = message.replace(message.substring(0, message.indexOf("，") + 1), "");
-        String[] temp = str0.split("《");
-        for(int i = 0; i < temp.length; i++){
-            if (i > 0 && i < temp.length){
-                String url = map.get(String.valueOf(i - 1));
-                String str = temp[i].split("》")[0];
+        Pattern pattern = Pattern.compile("《(.*?)》");
+        Matcher matcher = pattern.matcher(str0);
+        try{
+            int i = 0;
+            while(matcher.find()){
+                String url = map.get(String.valueOf(i));
+                String str = matcher.group();
                 ssb.setSpan(new ClickableSpan() {
                     @Override
                     public void onClick(View widget) {
-                        showWebViewDialog(context, "《" + str + "》", url);
+                        showWebViewDialog(context, str, url);
                     }
                     @Override
                     public void updateDrawState(TextPaint ds) {
@@ -307,9 +312,33 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
                         ds.setUnderlineText(false);
                         ds.clearShadowLayer();
                     }
-                },  message.indexOf(str) - 1, message.indexOf(str) + str.length() + 1,0);
+                },  message.indexOf(str), message.indexOf(str) + str.length(),0);
+                i++;
             }
+        }catch (Exception e){
+            e.printStackTrace();
         }
+
+//        String[] temp = str0.split("《");
+//        for(int i = 0; i < temp.length; i++){
+//            if (i > 0 && i < temp.length){
+//                String url = map.get(String.valueOf(i - 1));
+//                String str = temp[i].split("》")[0];
+//                ssb.setSpan(new ClickableSpan() {
+//                    @Override
+//                    public void onClick(View widget) {
+//                        showWebViewDialog(context, "《" + str + "》", url);
+//                    }
+//                    @Override
+//                    public void updateDrawState(TextPaint ds) {
+//                        super.updateDrawState(ds);
+//                        ds.setColor(Color.parseColor("#1992CF"));
+//                        ds.setUnderlineText(false);
+//                        ds.clearShadowLayer();
+//                    }
+//                },  message.indexOf(str) - 1, message.indexOf(str) + str.length() + 1,0);
+//            }
+//        }
 
         //隐私协议弹框的建造器
         AgreementDialog.Builder builder = new AgreementDialog.Builder(context);
