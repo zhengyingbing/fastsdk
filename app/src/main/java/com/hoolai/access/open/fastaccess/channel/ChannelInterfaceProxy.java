@@ -447,10 +447,10 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         if (!copyAssetAndWrite(activity.getApplicationContext(), "access.config", resPath)
                 || !copyAssetAndWrite(activity.getApplicationContext(), "access_localization.ini", resPath)) {
             Logger.e("配置文件不存在!");
-            return;
+        }else{
+            register(activity);
+            AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, true);
         }
-        register(activity);
-        AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, true);
     }
 
     private static boolean copyAssetAndWrite(Context context, String fileName, String resPath) {

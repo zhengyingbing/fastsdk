@@ -10,12 +10,15 @@ import android.text.TextUtils;
 
 import com.access.platform.library.AccessChannelMgr;
 import com.access.platform.library.AccessConfigMgr;
+import com.access.platform.library.AccessDataMgr;
 import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessFetchMgr;
 import com.access.platform.library.AccessPayMgr;
 import com.access.platform.library.AccessUserMgr;
+import com.access.platform.library.model.AdType;
 import com.access.platform.library.model.AppInfoType;
 import com.access.platform.library.model.ChildAccount;
+import com.access.platform.library.model.DataType;
 import com.access.platform.library.model.Dialog;
 import com.access.platform.library.model.DialogService;
 import com.access.platform.library.model.DialogType;
@@ -27,10 +30,12 @@ import com.access.platform.library.model.OrderInfo;
 import com.access.platform.library.model.PayType;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
+import com.access.platform.library.model.notify.CoreDataNotify;
 import com.access.platform.library.model.notify.CorePayNotify;
 import com.access.platform.library.model.notify.CoreSystemNotify;
 import com.access.platform.library.model.notify.CoreUINotify;
 import com.access.platform.library.model.notify.CoreUserNotify;
+import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
@@ -156,6 +161,22 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
         } catch (PackageManager.NameNotFoundException e) {
             e.printStackTrace();
         }
+        AccessDataMgr.dataInstance().Register(AdType.Access, new CoreDataNotify() {
+            @Override
+            public void ReportData(NotifyData notifyData) {
+                if ("open_app".equals(notifyData.getExtendAction())){
+                    String udid = String.valueOf(notifyData.getGameData().get("udid"));
+                    if (TextUtils.isEmpty(udid)){
+                        Logger.i("注意：udid是空值");
+                        CrashSightUtils.setUserId("unknown");
+                    }else{
+                        Logger.i("udid：" + udid);
+                        CrashSightUtils.setUserId(udid);
+                    }
+                }
+            }
+        });
+
         //动态下发提示和弹窗
         AccessConfigMgr.cfgInstance().Register(new CoreUINotify() {
             @Override
@@ -305,7 +326,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 CrashSightUtils.init(mTopActivity.getApplicationContext(), areaUrl, "d7182d9308");
                 Logger.i("crash初始化url：" + areaUrl);
                 Logger.i("crash初始化appId：" + "d7182d9308");
-                CrashSightUtils.setUserId(mImpl.mOaid);
                 GlobalConfig.uiType = initInfo.getUiType();
                 setOaid(mTopActivity);
                 activity.runOnUiThread(new Runnable() {

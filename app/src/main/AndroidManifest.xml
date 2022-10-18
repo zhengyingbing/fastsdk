@@ -20,7 +20,7 @@
             android:theme="@style/HlAccountTransparent" />
         <activity
             android:name="com.hoolai.access.open.fastaccess.splash.HLSplashActivity"
-            android:theme="@style/HlAccountTransparent"
+            android:theme="@style/HlSplashTransparent"
             android:screenOrientation="behind"/>
     </application>
 
