@@ -11,6 +11,9 @@ import android.view.MotionEvent;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
+import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
+import com.hoolai.access.open.fastaccess.channel.request.ShareType;
+import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 
 /**
  * @author: zhengyingbing
@@ -72,4 +75,7 @@ public interface ChannelInterface {
     void setProxy(String pwd, String host, String port);
 
     void setOutputLevel();
+
+    default void share(Activity activity, ShareType shareType, ShareParams shareParams,
+               HLShareListener shareListener){};
 }

@@ -73,6 +73,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     @Override
     public void onCreate(Activity activity) {
         Logger.i("ChannelInterfaceProxy onCreate");
+        AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_INIT);
         mImpl.onCreate(activity);
 //        activity.getApplicationContext().registerReceiver(mHomeKeyEventReceiver, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
         HomeKeyReceiver receiver = new HomeKeyReceiver();

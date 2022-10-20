@@ -24,9 +24,12 @@ import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
+import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
+import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.channel.test.TestActivity;
+import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 
@@ -323,5 +326,9 @@ public abstract class AbstractChannelInterfaceImpl {
 
     protected boolean isOfficial(){
         return false;
+    }
+
+    protected void share(Activity activity, ShareType shareType, ShareParams shareParams, HLShareListener shareListener) {
+
     }
 }

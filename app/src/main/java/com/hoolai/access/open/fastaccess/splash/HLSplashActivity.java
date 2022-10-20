@@ -31,7 +31,6 @@ public class HLSplashActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Intent intent = getIntent();
-        int color = intent.getIntExtra(BACKGROUND_COLOR, -1);
         boolean landscape = intent.getBooleanExtra(IS_LANDSCAPE, true);
         setRequestedOrientation(landscape ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                 : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);

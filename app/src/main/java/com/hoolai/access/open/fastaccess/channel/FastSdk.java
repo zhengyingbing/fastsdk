@@ -11,8 +11,11 @@ import android.os.Bundle;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
+import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
+import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.interf.HLAccountListener;
 import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
+import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
@@ -29,6 +32,7 @@ public class FastSdk {
     public static HLSystemListener hlSystemListener;
     public static HLAccountListener hlAccountListener;
     public static HLPaymentListener hlPaymentListener;
+    public static HLShareListener hlShareListener;
 
     private static ChannelInterface channelInterface;
 
@@ -196,5 +200,31 @@ public class FastSdk {
             return true;
         }
         return false;
+    }
+
+    //第三方分享
+    public static void share(Activity activity, ShareType shareType, ShareParams shareParams){
+        Logger.i("share params: " + shareType.getDesc() + "， " + shareParams.toString());
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (hlShareListener == null){
+                    Logger.i("客户端未创建分享回调");
+                    hlShareListener = new HLShareListener() {
+                        @Override
+                        public void onShareSuccess() {
+
+                        }
+
+                        @Override
+                        public void onShareFailed(String reason) {
+
+                        }
+                    };
+                }
+                getChannelInterface().share(activity, shareType, shareParams, hlShareListener);
+            }
+        });
+
     }
 }

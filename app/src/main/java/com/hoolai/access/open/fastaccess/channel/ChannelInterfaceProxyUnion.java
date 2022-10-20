@@ -42,8 +42,11 @@ import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
+import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
+import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
+import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
@@ -164,11 +167,11 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
         AccessDataMgr.dataInstance().Register(AdType.Access, new CoreDataNotify() {
             @Override
             public void ReportData(NotifyData notifyData) {
+                Logger.i("收到报送回调: " + notifyData.getExtendAction());
                 if ("open_app".equals(notifyData.getExtendAction())){
                     String udid = String.valueOf(notifyData.getGameData().get("udid"));
-                    if (TextUtils.isEmpty(udid)){
-                        Logger.i("注意：udid是空值");
-                        CrashSightUtils.setUserId("unknown");
+                    if (TextUtils.isEmpty(udid) || "null".equalsIgnoreCase(udid)){
+                        Logger.i("注意：udid是null或'null'");
                     }else{
                         Logger.i("udid：" + udid);
                         CrashSightUtils.setUserId(udid);
@@ -331,7 +334,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 activity.runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_INIT);
                         mInitInfo = initInfo;
                         mImpl.applicationInit(activity);
                     }
@@ -547,5 +549,10 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     public void setOutputLevel() {
         //设置c++日志级别 3:debug, 4:info, 5:warn, 6:error
         AccessDynamicMgr.dynamicInstance().SetOutputLevel(3);
+    }
+
+    @Override
+    public void share(Activity activity, ShareType shareType, ShareParams shareParams, HLShareListener shareListener) {
+        mImpl.share(activity, shareType, shareParams, shareListener);
     }
 }
