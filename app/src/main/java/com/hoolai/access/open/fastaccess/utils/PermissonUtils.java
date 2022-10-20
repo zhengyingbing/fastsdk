@@ -89,9 +89,9 @@ public class PermissonUtils {
     private static String getPermissionName(String permission){
         switch (permission){
             case Manifest.permission.READ_EXTERNAL_STORAGE:
-                return "读写手机卡存储";
+                return "读写手机存储";
             case Manifest.permission.WRITE_EXTERNAL_STORAGE:
-                return "读写手机卡存储";
+                return "读写手机存储";
             case Manifest.permission.READ_PHONE_STATE:
                 return "获取手机状态";
             case Manifest.permission.ACCESS_FINE_LOCATION:
