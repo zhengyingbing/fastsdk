@@ -64,7 +64,7 @@ public interface ChannelInterface {
 
     void getChannelInterface();
 
-    void checkPermission(Activity activity, String permission);
+    boolean checkPermission(Activity activity, String permission);
 
     Resources getResources(Resources res);
 

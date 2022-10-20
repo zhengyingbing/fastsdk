@@ -194,12 +194,7 @@ public class FastSdk {
 
     //返回false，表示已经申请过不再申请，此时不执行权限回调方法
     public static boolean checkPermission(Activity activity, String permission){
-        //判断是否弹出过该权限，未弹过才进行申请
-        if (!SPUtils.getInstance().getStatus(permission)){
-            getChannelInterface().checkPermission(activity, permission);
-            return true;
-        }
-        return false;
+        return getChannelInterface().checkPermission(activity, permission);
     }
 
     //第三方分享

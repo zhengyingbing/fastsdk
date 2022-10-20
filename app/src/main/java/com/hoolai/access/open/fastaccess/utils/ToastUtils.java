@@ -79,7 +79,7 @@ public class ToastUtils extends Toast {
                     dpValue =  (int) (pxValue / scale + 0.5f); // 四舍五入取整
                 }
                 //横屏
-                toastView.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP, dpValue * 4, 0);
+                toastView.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP, -dpValue, 0);
             }else if (mConfiguration.orientation == mConfiguration.ORIENTATION_PORTRAIT){
                 //竖屏
                 toastView.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 40);

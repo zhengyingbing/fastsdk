@@ -5,7 +5,6 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
@@ -26,12 +25,12 @@ import com.hoolai.access.open.fastaccess.channel.test.TestActivity;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.AppUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
+import com.hoolai.access.open.fastaccess.utils.PermissonUtils;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.view.AgreementDialog;
 import com.hoolai.access.open.fastaccess.view.WebViewDialog;
 
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -197,50 +196,12 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     }
 
     @Override
-    public void checkPermission(Activity activity, String permission) {
+    public boolean checkPermission(Activity activity, String permission) {
         if (activity == null){
             Logger.i("default.checkPermission: Activity can not be null!");
-            return;
+            return false;
         }
-
-        try {
-            Logger.i("已接入Android support-V4,开始申请权限");
-            Class contextCompat = Class.forName("android.support.v4.content.ContextCompat");
-            Method checkSelfPermission = contextCompat.getMethod("checkSelfPermission", Context.class, String.class);
-            int permissionCheck = (Integer) checkSelfPermission.invoke(null, activity, permission);
-            if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
-                int code = permission.hashCode();
-                Class activityCompat = Class.forName("android.support.v4.app.ActivityCompat");
-                Method requestPermissions = activityCompat.getMethod("requestPermissions", Activity.class, String[].class, int.class);
-                requestPermissions.invoke(null, activity, new String[]{permission}, code > 0 ? code : -code);
-                SPUtils.getInstance().setStatus(permission, true);
-            }
-        }catch (Exception e){
-            Logger.i("未接入Android support-V4,开始检测androidx");
-            try {
-                Class contextCompat = Class.forName("androidx.core.content.ContextCompat");
-                Method checkSelfPermission = contextCompat.getMethod("checkSelfPermission", Context.class, String.class);
-                int permissionCheck = (Integer) checkSelfPermission.invoke(null, activity.getApplicationContext(), permission);
-                if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
-                    int code = permission.hashCode();
-                    Class activityCompat = Class.forName("androidx.core.app.ActivityCompat");
-                    Method requestPermissions = activityCompat.getMethod("requestPermissions", Activity.class, String[].class, int.class);
-                    requestPermissions.invoke(null, activity, new String[]{permission}, code > 0 ? code : -code);
-                    SPUtils.getInstance().setStatus(permission, true);
-                }
-            }catch (Exception e1){
-                e1.printStackTrace();
-                Logger.i("未接入androidx.core相关库，无法进行权限申请\n" + e1.getMessage());
-            }
-        }
-    }
-
-    private void update(Activity activity){
-        activity.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-            }
-        });
+        return PermissonUtils.checkPermisson(activity, permission);
     }
 
     @Override

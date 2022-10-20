@@ -2,7 +2,6 @@ package com.hoolai.access.open.fastaccess.channel;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
@@ -18,7 +17,6 @@ import com.access.platform.library.AccessUserMgr;
 import com.access.platform.library.model.AdType;
 import com.access.platform.library.model.AppInfoType;
 import com.access.platform.library.model.ChildAccount;
-import com.access.platform.library.model.DataType;
 import com.access.platform.library.model.Dialog;
 import com.access.platform.library.model.DialogService;
 import com.access.platform.library.model.DialogType;
@@ -48,12 +46,11 @@ import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
-import com.hoolai.access.open.fastaccess.utils.SPUtils;
+import com.hoolai.access.open.fastaccess.utils.PermissonUtils;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
 
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -236,7 +233,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                             Logger.i("关闭隐私弹框时异常：" + e.getMessage());
                         }
                     });
-                    return;
                 }else if (service == DialogService.COMMON_TIP){
                     mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
 
@@ -248,17 +244,15 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     intent.putExtra("modal", type == DialogType.MODAL);
                     ChannelDialogActivity.start(mTopActivity, intent);
                     try {
-                        Class cls = Class.forName("com.hoolai.access.account.ui.HLAccountActivity");
+                        Class<?> cls = Class.forName("com.hoolai.access.account.ui.HLAccountActivity");
                         AbsActivityManager.getInstance().finishActivity(cls);
                     } catch (ClassNotFoundException e) {
                         CrashSightUtils.report(mTopActivity.getApplicationContext(), e);
                     }
-                    return;
                 }else if (service == DialogService.REAL_AUTH_NAME){
                     //打开实名界面
                     mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
                     mImpl.onRealName(activity);
-                    return;
                 }else if (service == DialogService.CHILD_ACCOUNT){
                     Logger.i("JNI通知开启小号HLSubAccountActivity界面");
                     //通知登录模块关闭登录界面
@@ -325,10 +319,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             @Override
             public void InitSuccess(InitInfo initInfo) {
                 Logger.i("JNI初始化成功，初始化结果：" + initInfo.toString());
-                String areaUrl = "https://android.crashsight.qq.com/rqd/pb/async";
-                CrashSightUtils.init(mTopActivity.getApplicationContext(), areaUrl, "d7182d9308");
-                Logger.i("crash初始化url：" + areaUrl);
-                Logger.i("crash初始化appId：" + "d7182d9308");
+
                 GlobalConfig.uiType = initInfo.getUiType();
                 setOaid(mTopActivity);
                 activity.runOnUiThread(new Runnable() {
@@ -488,38 +479,12 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     }
 
     @Override
-    public void checkPermission(Activity activity, String permission) {
+    public boolean checkPermission(Activity activity, String permission) {
         if (activity == null){
             Logger.i("checkPermission: Activity can not be null!");
-            return;
+            return false;
         }
-        SPUtils.getInstance().setStatus(permission, true);
-        try {
-            Class contextCompat = Class.forName("android.support.v4.content.ContextCompat");
-            Method checkSelfPermission = contextCompat.getMethod("checkSelfPermission", Context.class, String.class);
-            int permissionCheck = (Integer) checkSelfPermission.invoke(activity,permission);
-            if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
-                int code = permission.hashCode();
-                Class activityCompat = Class.forName("android.support.v4.app.ActivityCompat");
-                Method requestPermissions = activityCompat.getMethod("requestPermissions", Activity.class, String[].class, int.class);
-                requestPermissions.invoke(activity, new String[]{permission}, code > 0 ? code : -code);
-            }
-        }catch (Exception e){
-           Logger.i("未接入Android support-V4,开始检测androidx");
-            try {
-                Class contextCompat = Class.forName("androidx.core.content.ContextCompat");
-                Method checkSelfPermission = contextCompat.getMethod("checkSelfPermission", Context.class, String.class);
-                int permissionCheck = (Integer) checkSelfPermission.invoke(activity,permission);
-                if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
-                    int code = permission.hashCode();
-                    Class activityCompat = Class.forName("androidx.core.app.ActivityCompat");
-                    Method requestPermissions = activityCompat.getMethod("requestPermissions", Activity.class, String[].class, int.class);
-                    requestPermissions.invoke(activity, new String[]{permission}, code > 0 ? code : -code);
-                }
-            }catch (Exception e1){
-                Logger.i("未接入androidx.core相关库，无法进行权限申请");
-            }
-        }
+        return PermissonUtils.checkPermisson(activity, permission);
     }
 
     private void update(Activity activity){

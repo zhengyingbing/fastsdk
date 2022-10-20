@@ -7,8 +7,10 @@ import android.text.TextUtils;
 
 import com.access.platform.library.AccessConfigMgr;
 import com.access.platform.library.AccessDynamicMgr;
+import com.access.platform.library.AccessFetchMgr;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 
@@ -114,6 +116,16 @@ public abstract class AbstractApplicationImpl{
                     return;
                 }
                 AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
+
+                String areaUrl = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashServerUrl");
+                String crashAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashSightId");
+                if (TextUtils.isEmpty(areaUrl) || TextUtils.isEmpty(crashAppId)){
+                    Logger.i("crash参数为空");
+                }else{
+                    Logger.i("crash初始化url：" + areaUrl);
+                    Logger.i("crash初始化appId：" + crashAppId);
+                    CrashSightUtils.init(application, areaUrl, crashAppId);
+                }
             }
         });
     }
