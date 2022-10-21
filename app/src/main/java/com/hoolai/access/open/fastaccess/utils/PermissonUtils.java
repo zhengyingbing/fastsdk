@@ -68,7 +68,7 @@ public class PermissonUtils {
     private static void showDialog(Activity activity, String permission){
         String content = AccessFetchMgr.fetchInstance().LocalizationDes("checkPermissionTip");
         if (TextUtils.isEmpty(content)){
-            content = "由于您已拒绝%权限，再次登录时需要手动开启该权限";
+            content = "由于您已拒绝%权限，开启该功能需要打开“设置”>“权限管理”进行授权";
         }
         content = content.replace("%", getPermissionName(permission));
         String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
