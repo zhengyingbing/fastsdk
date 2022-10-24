@@ -2,7 +2,6 @@
 <resources>
 
     <style name="HlAccountTransparent">
-        <item name="android:windowSoftInputMode">adjustNothing</item>
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@color/hl_account_trans</item>

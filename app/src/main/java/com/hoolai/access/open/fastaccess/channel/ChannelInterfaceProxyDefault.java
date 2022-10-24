@@ -21,13 +21,17 @@ import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
+import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
+import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.channel.test.TestActivity;
+import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.AppUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.PermissonUtils;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
+import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.view.AgreementDialog;
 import com.hoolai.access.open.fastaccess.view.WebViewDialog;
 
@@ -302,6 +306,15 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
     public interface OnAgreementListener {
         void agree();
+    }
+
+    @Override
+    public void share(Activity activity, ShareType shareType, ShareParams shareParams, HLShareListener shareListener) {
+        if (null != activity && null != shareType && null != shareParams && null != shareParams.getShareUrl()){
+            ToastUtils.toast("分享功能已正确接入，接入渠道包方可测试完整功能");
+        }else{
+            ToastUtils.toast("请检查参数是否为空");
+        }
     }
 
     private static void showWebViewDialog(final Context context, final String title, final String url) {

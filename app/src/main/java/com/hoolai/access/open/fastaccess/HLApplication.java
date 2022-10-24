@@ -37,7 +37,7 @@ public class HLApplication extends Application {
         }else{
             Logger.i("crash初始化url：" + areaUrl);
             Logger.i("crash初始化appId：" + crashAppId);
-            CrashSightUtils.init(getApplicationContext(), areaUrl, crashAppId);
+            CrashSightUtils.init(getApplicationContext(), areaUrl, crashAppId, false);
         }
         //如使用了Multidex 需要指定 hoolaisdk相关代码到主dex中
         //-keep com.hoolai.**

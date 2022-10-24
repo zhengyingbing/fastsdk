@@ -124,7 +124,7 @@ public abstract class AbstractApplicationImpl{
                 }else{
                     Logger.i("crash初始化url：" + areaUrl);
                     Logger.i("crash初始化appId：" + crashAppId);
-                    CrashSightUtils.init(application, areaUrl, crashAppId);
+                    CrashSightUtils.init(application, areaUrl, crashAppId, false);
                 }
             }
         });
