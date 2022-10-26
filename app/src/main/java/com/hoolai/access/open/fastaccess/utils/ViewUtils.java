@@ -21,13 +21,17 @@ public class ViewUtils {
      * @return
      */
     public static boolean isFastDoubleClick(String key) {
+        return isFastDoubleClick(key, 1000);
+    }
+
+    public static boolean isFastDoubleClick(String key, long time) {
 
         if (map.containsKey(key)){
             lastClickTime = map.get(key);
         }
         long currentTime = System.currentTimeMillis();
         long timeInterval = currentTime - lastClickTime;
-        if (0 < timeInterval && timeInterval < 1000) {
+        if (0 < timeInterval && timeInterval < time) {
             return true;
         }
         lastClickTime = currentTime;
