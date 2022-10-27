@@ -313,6 +313,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
             @Override
             public void LoadSystemSuccess() {
+                //与隐私弹框时机相同，但只回调其中一个
+                setOaid(activity);
                 mImpl.loadSystemSuccess(activity);
             }
 
@@ -321,7 +323,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 Logger.i("JNI初始化成功，初始化结果：" + initInfo.toString());
 
                 GlobalConfig.uiType = initInfo.getUiType();
-                setOaid(mTopActivity);
                 activity.runOnUiThread(new Runnable() {
                     @Override
                     public void run() {

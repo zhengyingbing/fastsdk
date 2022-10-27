@@ -80,10 +80,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         activity.getApplicationContext().registerReceiver(receiver, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());
-        if (!TextUtils.equals("true",AccessFetchMgr.fetchInstance().LocalConfigVal("delayOaid"))){
-            Logger.i("开始获取oaid");
-            setOaid(activity);
-        }
         setConfig(activity);
     }
 
