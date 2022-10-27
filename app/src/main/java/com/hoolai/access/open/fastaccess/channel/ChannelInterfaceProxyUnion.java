@@ -224,8 +224,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     activity.runOnUiThread(() -> {
                         try {
                             showAgreementDialog(activity, dialog.getMap(), () -> {
-                                setOaid(activity);
-                                updateDeviceInfo(activity);
                                 AccessDynamicMgr.dynamicInstance().FinishDialog();
                             });
                         }catch (Exception e){
@@ -314,7 +312,9 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             @Override
             public void LoadSystemSuccess() {
                 //与隐私弹框时机相同，但只回调其中一个
+                updateDeviceInfo(activity);
                 setOaid(activity);
+                setOaid(0);
                 mImpl.loadSystemSuccess(activity);
             }
 

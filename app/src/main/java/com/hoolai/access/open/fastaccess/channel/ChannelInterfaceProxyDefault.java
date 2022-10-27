@@ -16,7 +16,6 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 
-import com.access.platform.library.AccessFetchMgr;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
@@ -283,7 +282,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         //隐私协议弹框的建造器
         AgreementDialog.Builder builder = new AgreementDialog.Builder(context);
         builder.setMessage(ssb);
-        builder.setTitle(AccessFetchMgr.fetchInstance().LocalizationDes("tip"));
+        builder.setTitle("提示");
         builder.setPositiveButton(new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface dialog, int which) {
                 dialog.dismiss();

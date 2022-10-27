@@ -117,6 +117,18 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         }
     }
 
+    protected void setOaid(int timeout){
+        if (TextUtils.isEmpty(mImpl.mOaid) && timeout <= 2000){
+            Logger.i("检测oaid获取：" + timeout);
+            try {
+                Thread.sleep(500);
+                setOaid(timeout + 500);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
     @Override
     public void onStart(Activity activity) {
         Logger.i("onStart");
