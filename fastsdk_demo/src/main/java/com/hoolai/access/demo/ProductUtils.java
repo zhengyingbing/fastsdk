@@ -10,6 +10,7 @@ import android.widget.Toast;
 import com.hoolai.access.open.fastaccess.channel.FastSdk;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
+import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 
 import java.util.HashMap;
 import java.util.List;
@@ -19,7 +20,7 @@ import java.util.UUID;
 public class ProductUtils {
     public static void showProducts(Activity activity, List<GoodsInfo> list){
         if (list.size() == 0) {
-            Toast.makeText(activity, "商品信息获取为空", Toast.LENGTH_SHORT).show();
+            ToastUtils.toast("商品信息获取为空");
             return;
         }
         AlertDialog.Builder builder = new AlertDialog.Builder(activity);

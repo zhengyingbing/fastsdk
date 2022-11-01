@@ -1,35 +1,38 @@
 package com.hoolai.access.demo;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public class JavaTest {
 
     public static void main(String[] args) {
-        Map<String, String> map = new HashMap<>();
-        map.put("message", "充分理解《隐私政策》");
-        map.put("0", "url1");
-        map.put("1", "url2");
-        map.put("2", "url3");
-        String str = map.get("message");
-        String[] a = str.split("《");
-        for(int i=0; i<a.length; i++){
-            if (i > 0 && i < a.length){
-                String url = map.get(String.valueOf(i - 1));
-                String str1 = a[i].split("》")[0];
-                System.out.println("名称：" + str.substring(str.indexOf(str1) - 1, str.indexOf(str1)+str1.length()+1) + ", 链接:" + url);
-            }
-        }
-//        for (String c:a){
-//            System.out.println("数组a：" + c);
-//        }
-//        for (String c:b){
-//            System.out.println("数组b:" + c);
-//        }
-//        System.out.println(str.substring(str.indexOf("《"), str.indexOf("》") + 1));
-//        System.out.println(str.substring(str.lastIndexOf("《"), str.lastIndexOf("》") + 1));
-//        System.out.println(str.substring(a[1].length(), b[1].length() + 1));
+        String message = "欢迎使用《重构官网》，在您使用前，请认真阅读《用户服务协议》和《隐私政策》《隐私政策2》《隐私政策3》，以了解我们的服";
+        message = message.replace(message.substring(0, message.indexOf("，") + 1), "");
 
+        Pattern pattern = Pattern.compile("《(.*?)》");
+        Matcher matcher = pattern.matcher(message);
+        try{
+            String[] strs = {"11", "22", "33"};
+            int i = 0;
+            while(matcher.find()){
+                System.out.println(matcher.group());
+                System.out.println(strs[i]);
+                System.out.println("==========");
+                i++;
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+
+//        String[] temp = message.split("《");
+//        for(int i = 0; i < temp.length; i++){
+//            if (i > 0 && i < temp.length){
+//                String str = temp[i].split("》")[0];
+//                System.out.println(str);
+//                System.out.println(message.substring(message.indexOf(str) - 1, message.indexOf(str) + str.length() + 1));
+//                System.out.println("==========");
+//            }
+//        }
 //        System.out.println(b.length);
     }
 }

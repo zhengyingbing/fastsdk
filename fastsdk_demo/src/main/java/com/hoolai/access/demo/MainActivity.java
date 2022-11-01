@@ -1,13 +1,16 @@
 package com.hoolai.access.demo;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.hoolai.access.open.fastaccess.channel.FastSdk;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
@@ -18,8 +21,8 @@ import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.interf.HLAccountListener;
 import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
+import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
-import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
@@ -136,6 +139,17 @@ public class MainActivity extends Activity {
                 setText(">>商品信息获取成功");
             }
         };
+        FastSdk.hlShareListener = new HLShareListener() {
+            @Override
+            public void onShareSuccess() {
+
+            }
+
+            @Override
+            public void onShareFailed(String reason) {
+
+            }
+        };
         FastSdk.onCreate(MainActivity.this);
         setText("调用初始化");
     }
@@ -199,6 +213,15 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         FastSdk.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        String camera = Manifest.permission.CAMERA;
+        if (requestCode == camera.hashCode()){
+            if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                Logger.i("您授权了相机权限");
+                FastSdk.login();
+            }else{
+                Logger.i("您拒绝了相机权限");
+            }
+        }
     }
 
     @Override
@@ -221,10 +244,12 @@ public class MainActivity extends Activity {
 
     public void login(View v){
         if (isInit){
-            setText("调用登录");
-            FastSdk.login();
+            if (FastSdk.checkPermission(this, Manifest.permission.CAMERA)){
+                setText("调用登录");
+                FastSdk.login();
+            }
         }else{
-            ToastUtils.toast("请先初始化");
+            ToastUtils.toast("请先初始化请先初始化请先初始化请先初始化请先初始化");
         }
     }
 
@@ -294,7 +319,8 @@ public class MainActivity extends Activity {
 
     public void onExit(View v){
         setText("调用退出");
-        FastSdk.exit();
+        Toast.makeText(this, "调用退出", Toast.LENGTH_SHORT).show();
+//        FastSdk.exit();
     }
     public void show(View v){
         LoadingManager.show(this, "加载中...");
@@ -337,4 +363,5 @@ public class MainActivity extends Activity {
         str = str + temp + "\n";
         textview.setText(str);
     }
+
 }

@@ -28,6 +28,8 @@ public class ViewUtils {
 
         if (map.containsKey(key)){
             lastClickTime = map.get(key);
+        }else{
+            lastClickTime = 0;
         }
         long currentTime = System.currentTimeMillis();
         long timeInterval = currentTime - lastClickTime;
