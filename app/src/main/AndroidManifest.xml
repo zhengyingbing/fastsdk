@@ -13,14 +13,15 @@
 
     <application  >
         <activity
-            android:name="com.hoolai.access.open.fastaccess.channel.ChannelDialogActivity"
-            android:theme="@style/HlAccountTransparent" />
-        <activity
-            android:name="com.hoolai.access.open.fastaccess.channel.test.TestActivity"
+            android:name="com.hoolai.access.open.fastaccess.channel.test.TestLoginActivity"
             android:theme="@style/HlAccountTransparent" />
         <activity
             android:name="com.hoolai.access.open.fastaccess.splash.HLSplashActivity"
             android:theme="@style/HlSplashTransparent"
+            android:screenOrientation="behind"/>
+        <activity
+            android:name="com.hoolai.access.open.fastaccess.webview.HLBrowserActivity"
+            android:theme="@style/HlAccountTransparent"
             android:screenOrientation="behind"/>
     </application>
 

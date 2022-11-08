@@ -2,7 +2,6 @@ package com.hoolai.access.open.fastaccess.channel;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.text.TextUtils;
@@ -49,6 +48,7 @@ import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.PermissonUtils;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
+import com.hoolai.access.open.fastaccess.view.CommonDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
 
 import java.util.ArrayList;
@@ -223,9 +223,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 if (service == DialogService.POLICY_AUTH){
                     activity.runOnUiThread(() -> {
                         try {
-                            showAgreementDialog(activity, dialog.getMap(), () -> {
-                                AccessDynamicMgr.dynamicInstance().FinishDialog();
-                            });
+                            showAgreementDialog(activity, dialog.getMap());
                         }catch (Exception e){
                             CrashSightUtils.report(mTopActivity.getApplicationContext(), e);
                             Logger.i("关闭隐私弹框时异常：" + e.getMessage());
@@ -233,20 +231,29 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     });
                 }else if (service == DialogService.COMMON_TIP){
                     mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                    mTopActivity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
+                            if (TextUtils.isEmpty(title)){
+                                title = "提示";
+                            }
+                            CommonDialog commonDialog = new CommonDialog(mTopActivity);
+                            commonDialog.setTitle(title).setContent(message).setConfirmClickListener(() -> {
+                                AccessDynamicMgr.dynamicInstance().FinishDialog();
+                            });
 
-                    if (mTopActivity==null){
-                        mTopActivity = activity;
-                    }
-                    Intent intent = new Intent(mTopActivity, ChannelDialogActivity.class);
-                    intent.putExtra("message", message);
-                    intent.putExtra("modal", type == DialogType.MODAL);
-                    ChannelDialogActivity.start(mTopActivity, intent);
-                    try {
-                        Class<?> cls = Class.forName("com.hoolai.access.account.ui.HLAccountActivity");
-                        AbsActivityManager.getInstance().finishActivity(cls);
-                    } catch (ClassNotFoundException e) {
-                        CrashSightUtils.report(mTopActivity.getApplicationContext(), e);
-                    }
+                            if (type == DialogType.NON_MODAL){
+                                commonDialog.setCancelClickListener(new CommonDialog.OnCancelClickListener() {
+                                    @Override
+                                    public void cancel() {
+                                        AccessDynamicMgr.dynamicInstance().CancelDialog();
+                                    }
+                                });
+                            }
+                            commonDialog.show();                        }
+                    });
+
                 }else if (service == DialogService.REAL_AUTH_NAME){
                     //打开实名界面
                     mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();

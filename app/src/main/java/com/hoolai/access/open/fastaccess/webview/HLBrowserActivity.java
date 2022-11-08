@@ -1,0 +1,72 @@
+package com.hoolai.access.open.fastaccess.webview;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.content.res.Resources;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.view.View;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.ImageView;
+
+import com.hoolai.access.open.fastaccess.utils.Logger;
+import com.hoolai.access.open.fastaccess.utils.ResUtils;
+
+public class HLBrowserActivity extends Activity {
+
+    private static final String URL = "webUrl";
+    private WebView webView;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+//        hideStatusBar();
+        super.onCreate(savedInstanceState);
+//        getWindow().getDecorView().setBackgroundColor(Color.parseColor("#ffffff"));
+        setContentView(ResUtils.getLayoutId("hl_webview_dialog"));
+        webView = findViewById(ResUtils.getViewId("hl_webview_dialog_webview"));
+        ImageView closeBtn = findViewById(ResUtils.getViewId("hl_webview_dialog_btn"));
+
+        Intent intent = getIntent();
+        String url = intent.getStringExtra(URL);
+        if (TextUtils.isEmpty(url)){
+            Logger.i("url is null");
+            finish();
+        }
+        closeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish();
+            }
+        });
+        webView.loadUrl(url);
+        WebSettings settings = webView.getSettings();
+        settings.setTextZoom(100);//缩放比例
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(true);
+        settings.setAllowContentAccess(true);
+        webView.setWebViewClient(new WebViewClient(){
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                view.loadUrl(url);
+                return true;
+            }
+        });
+    }
+
+    public static void start(Context context, String url) {
+        Intent starter = new Intent(context, HLBrowserActivity.class);
+        starter.putExtra(URL, url);
+        context.startActivity(starter);
+    }
+    @Override
+    public Resources.Theme getTheme() {
+        Resources.Theme theme = super.getTheme();
+        theme.applyStyle(android.R.style.Theme_Translucent_NoTitleBar_Fullscreen, true);
+        return theme;
+    }
+
+}

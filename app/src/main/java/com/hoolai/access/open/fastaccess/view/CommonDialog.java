@@ -2,8 +2,10 @@ package com.hoolai.access.open.fastaccess.view;
 
 import android.app.Dialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -19,7 +21,6 @@ public class CommonDialog extends Dialog {
 
     private Button cancelBtn, confirmBtn;
     private TextView titleTv, contentTv;
-    private View lineView;
     private String titleStr, contentStr;
     private OnConfirmClickListener confirmClickListener;
     private OnCancelClickListener cancelClickListener;
@@ -34,6 +35,12 @@ public class CommonDialog extends Dialog {
         super.onCreate(savedInstanceState);
         setContentView(ResUtils.getLayoutId("hl_dialog"));
         setCanceledOnTouchOutside(false);
+        setOnKeyListener(new OnKeyListener() {
+            @Override
+            public boolean onKey(DialogInterface dialog, int keyCode, KeyEvent event) {
+                return true;
+            }
+        });
         initView();
         initData();
     }
@@ -41,7 +48,6 @@ public class CommonDialog extends Dialog {
     private void initView() {
         titleTv = findViewById(ResUtils.getViewId("hl_dialog_title"));
         contentTv = findViewById(ResUtils.getViewId("hl_dialog_content"));
-        lineView = findViewById(ResUtils.getViewId("hl_dialog_line"));
         cancelBtn = findViewById(ResUtils.getViewId("hl_dialog_cancel"));
         confirmBtn = findViewById(ResUtils.getViewId("hl_dialog_confirm"));
         titleTv.setText(titleStr);
@@ -54,19 +60,18 @@ public class CommonDialog extends Dialog {
                 @Override
                 public void onClick(View v) {
                     confirmClickListener.confirm();
-                    cancel();
+                    dismiss();
                 }
             });
         }
 
         if (cancelClickListener != null){
             cancelBtn.setVisibility(View.VISIBLE);
-            lineView.setVisibility(View.VISIBLE);
             cancelBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     cancelClickListener.cancel();
-                    cancel();
+                    dismiss();
                 }
             });
         }

@@ -6,70 +6,71 @@
 
     <LinearLayout
         android:layout_width="300dp"
-        android:layout_height="wrap_content"
+        android:layout_height="280dp"
         android:layout_centerInParent="true"
         android:background="@drawable/hl_shape_dialog_bg"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:padding="20dp">
 
         <TextView
             android:id="@+id/hl_dialog_title"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginTop="20dp"
+            android:layout_height="wrap_content"
             android:gravity="center"
             android:maxLines="1"
-            android:textColor="#333"
             android:text="温馨提醒"
+            android:textColor="#333"
             android:textSize="18sp" />
 
-        <TextView
-            android:id="@+id/hl_dialog_content"
+        <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_margin="20dp"
-            android:gravity="center"
-            android:maxLines="5"
-            android:textColor="#666"
-            android:text="消息提示内容"
-            android:textSize="16sp" />
+            android:layout_height="0dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="20dp"
+            android:layout_weight="1">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/hl_dialog_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:lineSpacingMultiplier="1.2"
+                    android:text="消息提示内容"
+                    android:textColor="#666"
+                    android:textSize="14sp" />
+            </LinearLayout>
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="#eee" />
+        </ScrollView>
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="40dp"
             android:orientation="horizontal">
 
             <Button
                 android:id="@+id/hl_dialog_cancel"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
+                android:layout_marginRight="20dp"
                 android:layout_weight="1"
-                android:background="@null"
-                android:textColor="#ccc"
+                android:background="@drawable/hl_shape_dialog_btn_cancel"
                 android:text="取消"
-                android:textSize="18sp"
-                android:visibility="gone" />
-
-            <View
-                android:id="@+id/hl_dialog_line"
-                android:layout_width="1dp"
-                android:layout_height="match_parent"
-                android:background="#eee"
-                android:visibility="gone" />
+                android:textColor="#fff"
+                android:textSize="16sp"
+                android:visibility="gone"/>
 
             <Button
                 android:id="@+id/hl_dialog_confirm"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:background="@null"
-                android:textColor="#009FEC"
+                android:background="@drawable/hl_shape_dialog_btn_ok"
                 android:text="确定"
-                android:textSize="18sp" />
+                android:textColor="#fff"
+                android:textSize="16sp" />
         </LinearLayout>
     </LinearLayout>
 </RelativeLayout>

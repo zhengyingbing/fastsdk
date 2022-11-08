@@ -1,5 +1,7 @@
+import java.text.SimpleDateFormat
+
 plugins {
-    id 'com.android.library'
+    id 'com.android.application'
     id 'maven'
 }
 
@@ -23,11 +25,15 @@ android {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
     }
+    lintOptions {
+        checkReleaseBuilds false
+        abortOnError false
+    }
 }
 
 dependencies {
     implementation 'com.alibaba:fastjson:1.2.78'
-    implementation 'com.hoolai.access.platform:access-native:0.1.2.1364'
+    implementation 'com.hoolai.access.platform:access-native:0.1.2.1367'
     implementation 'com.hoolai.access.crash:hoolai-crash:4.2.11@aar'
 }
 
@@ -37,8 +43,25 @@ uploadArchives {
         repository(url: PROJ_UPLOADE_URL) {
             authentication(userName: PROJ_UPLOADE_USERNAME, password: PROJ_UPLOADE_PASSWORD)
         }
-        pom.version = '1.0.1.21'
+        pom.version = '1.0.2.2'
         pom.artifactId = 'hoolai-core'
         pom.groupId = 'com.hoolai.access.open'
     }
+}
+ext {
+    sdkVersion = '1.0.2.2'
+}
+
+preBuild.doFirst {
+    println("start update version")
+    def paths = "src/main/assets/fastsdk_version.cfg"
+    File file = new File(paths)
+    if (!file.exists()){
+        println("start create version.cfg文件")
+        file.createNewFile()
+    }
+
+    file.text =
+            """FastSdkVersion: $sdkVersion
+Buildtime: ${new SimpleDateFormat("yyMMddHHmmss").format(new Date())}"""
 }

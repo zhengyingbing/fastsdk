@@ -146,25 +146,6 @@ public class AgreementDialog extends Dialog {
 
             LinearLayout.LayoutParams confirmBtnParams = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            Button mConfirmBtn = new Button(context);
-            mConfirmBtn.setText("同意");
-            mConfirmBtn.setTypeface(Typeface.defaultFromStyle(Typeface.BOLD));
-            mConfirmBtn.setTextColor(Color.WHITE);
-            mConfirmBtn.setTextSize(TypedValue.COMPLEX_UNIT_PX, getPXValue(42, density));
-            mConfirmBtn.setBackground(createRectangleDrawable(Color.parseColor("#af0e97db"),
-                    Color.parseColor("#af0e97db"), 1, 10));
-            mConfirmBtn.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    confirmClickListener.onClick(dialog, DialogInterface.BUTTON_POSITIVE);
-                }
-            });
-            confirmBtnParams.width = (int)(getPXValue(120, density));
-            confirmBtnParams.height = (int)(getPXValue(120, density));
-            confirmBtnParams.weight = 2;
-            confirmBtnParams.setMargins(10,20,10,20);
-            mConfirmBtn.setLayoutParams(confirmBtnParams);
-            btnLayout.addView(mConfirmBtn);
 
             Button mCancelBtn = new Button(context);
             mCancelBtn.setText("取消");
@@ -188,6 +169,28 @@ public class AgreementDialog extends Dialog {
             cancelBtnParams.setMargins(30, 20, 10, 20);
             mCancelBtn.setLayoutParams(cancelBtnParams);
             btnLayout.addView(mCancelBtn);
+
+            Button mConfirmBtn = new Button(context);
+            mConfirmBtn.setText("同意");
+            mConfirmBtn.setTypeface(Typeface.defaultFromStyle(Typeface.BOLD));
+            mConfirmBtn.setTextColor(Color.WHITE);
+            mConfirmBtn.setTextSize(TypedValue.COMPLEX_UNIT_PX, getPXValue(42, density));
+            mConfirmBtn.setBackground(createRectangleDrawable(Color.parseColor("#af0e97db"),
+                    Color.parseColor("#af0e97db"), 1, 10));
+            mConfirmBtn.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    confirmClickListener.onClick(dialog, DialogInterface.BUTTON_POSITIVE);
+                }
+            });
+            confirmBtnParams.width = (int)(getPXValue(120, density));
+            confirmBtnParams.height = (int)(getPXValue(120, density));
+            confirmBtnParams.weight = 2;
+            confirmBtnParams.setMargins(10,20,10,20);
+            mConfirmBtn.setLayoutParams(confirmBtnParams);
+            btnLayout.addView(mConfirmBtn);
+
+
             parentLayout.addView(btnLayout);
             ViewUtils.fullScreenImmersive(parentLayout);
             dialog.setContentView(parentLayout);
