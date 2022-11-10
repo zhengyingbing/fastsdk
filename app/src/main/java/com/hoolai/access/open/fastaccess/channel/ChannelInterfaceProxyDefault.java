@@ -115,6 +115,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             isShowedSplash = true;
             Intent intent = new Intent(activity, HLSplashActivity.class);
             intent.putExtra(HLSplashActivity.IS_LANDSCAPE, true);
+            intent.putExtra(HLSplashActivity.IS_GAME_APK, true);
             intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, android.R.color.white);
             activity.startActivityForResult(intent, AbstractChannelInterfaceImpl.SPLASH_REQUEST_CODE);
         }
@@ -259,6 +260,24 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         DataType dataType = DataType.dataFlag(eventType.getType());
         Logger.i("开始报送：类型：" + eventType.getType() + "， 内容：" + data);
         AccessDataMgr.dataInstance().SendData(dataType, data);
+        if (eventType != EventType.CustomerAction && null != mTopActivity){
+            mTopActivity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
+                    CommonDialog dialog = new CommonDialog(activity);
+                    dialog.setTitle(eventType.getDesc()).setContent(playerInfo.toString())
+                            .setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
+                                @Override
+                                public void confirm() {
+
+                                }
+                            }).show();
+                }
+            });
+        }else {
+            ToastUtils.toast("mTopActivity是空的");
+        }
     }
 
     @Override

@@ -4,11 +4,13 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 
 import com.access.platform.library.AccessDataMgr;
 import com.access.platform.library.AccessDynamicMgr;
+import com.access.platform.library.AccessFetchMgr;
 import com.access.platform.library.AccessUserMgr;
 import com.access.platform.library.model.AppStatus;
 import com.access.platform.library.model.DataFlag;
@@ -110,9 +112,16 @@ public abstract class AbstractChannelInterfaceImpl {
 
     private void showSplash(){
         try {
-            Configuration mConfiguration = mActivity.getResources().getConfiguration();
-            int ori = mConfiguration.orientation;
-            boolean isLandscape = ori == Configuration.ORIENTATION_LANDSCAPE;
+            boolean isLandscape;
+            String o = AccessFetchMgr.fetchInstance().LocalConfigVal("orientation");
+            Logger.i("横竖屏配置：" + o);
+            if (!TextUtils.isEmpty(o)){
+                isLandscape = TextUtils.equals("landscape", o) ? true : false;
+            }else{
+                Configuration mConfiguration = mActivity.getResources().getConfiguration();
+                int ori = mConfiguration.orientation;
+                isLandscape = ori == Configuration.ORIENTATION_LANDSCAPE;
+            }
             Logger.i("开始闪屏页");
             Intent intent = new Intent(mActivity, HLSplashActivity.class);
             intent.putExtra(HLSplashActivity.IS_LANDSCAPE, isLandscape);

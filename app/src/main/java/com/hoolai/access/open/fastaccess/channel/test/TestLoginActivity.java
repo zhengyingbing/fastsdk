@@ -16,6 +16,7 @@ import com.hoolai.access.open.fastaccess.channel.AbsActivityManager;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
+import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.utils.ViewUtils;
 
 public class TestLoginActivity extends Activity {
@@ -37,6 +38,7 @@ public class TestLoginActivity extends Activity {
                 String user = etUser.getText().toString().trim();
                 String pwd = etPwd.getText().toString().trim();
                 if (TextUtils.isEmpty(user) || TextUtils.isEmpty(pwd)) {
+                    ToastUtils.toast("账号密码不符合规范");
                     Logger.i("账号密码不符合规范");
                     return;
                 }

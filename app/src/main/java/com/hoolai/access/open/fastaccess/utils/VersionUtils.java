@@ -24,13 +24,15 @@ public class VersionUtils {
             br = new BufferedReader(new InputStreamReader(is));
             sb.append(br.readLine().trim().replace(" ", "").replace(":", "_"));
             sb.append("_");
-            sb.append(br.readLine().trim().replace(" ", "").replace(":", "_"));
+            String temp1 = br.readLine().trim().replace(" ", "").split(":")[1];
+            sb.append(temp1.substring(0, temp1.length() - 2));
             sb.append("-");
             is = assets.open("sdk_version.cfg");
             br = new BufferedReader(new InputStreamReader(is));
             sb.append(br.readLine().trim().replace(" ", "").replace(":", "_"));
             sb.append("_");
-            sb.append(br.readLine().trim().replace(" ", "").replace(":", "_"));
+            String temp2 = br.readLine().trim().replace(" ", "").split(":")[1];
+            sb.append(temp2.substring(0, temp1.length() - 2));
             return sb.toString();
         } catch (IOException e) {
             return "unknown";

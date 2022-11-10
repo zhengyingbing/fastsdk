@@ -7,6 +7,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
@@ -16,6 +17,7 @@ import android.view.animation.Animation;
 import android.view.animation.AnimationSet;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
@@ -28,6 +30,7 @@ public class HLSplashActivity extends Activity {
 
     public static final String BACKGROUND_COLOR = "hl_backgroundColor";
     public static final String IS_LANDSCAPE = "hl_landscape";
+    public static final String IS_GAME_APK = "hl_isGameApk";
     ImageView mImageView;
 
     @Override
@@ -36,11 +39,23 @@ public class HLSplashActivity extends Activity {
         super.onCreate(savedInstanceState);
         Intent intent = getIntent();
         boolean landscape = intent.getBooleanExtra(IS_LANDSCAPE, true);
+        boolean isGameApk = intent.getBooleanExtra(IS_GAME_APK, false);
         setRequestedOrientation(landscape ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
                 : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         setContentView(ResUtils.getLayoutId("hl_splash"));
         mImageView = findViewById(ResUtils.getViewId("hl_splash_iv"));
-        addSplash(landscape);
+        if (isGameApk){
+            mImageView.setVisibility(View.GONE);
+            new Handler().postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    setResult(1001);
+                    finish();
+                }
+            }, 1000);
+        }else{
+            addSplash(landscape);
+        }
     }
 
     protected void addSplash(boolean landscape) {
