@@ -9,7 +9,7 @@
         android:id="@+id/hl_splash_iv"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:scaleType="fitCenter"/>
+        android:scaleType="centerCrop"/>
     <TextView
         android:id="@+id/hl_splash_tv"
         android:layout_width="wrap_content"

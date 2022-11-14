@@ -114,7 +114,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         }else{
             isShowedSplash = true;
             Intent intent = new Intent(activity, HLSplashActivity.class);
-            intent.putExtra(HLSplashActivity.IS_LANDSCAPE, true);
             intent.putExtra(HLSplashActivity.IS_GAME_APK, true);
             intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, android.R.color.white);
             activity.startActivityForResult(intent, AbstractChannelInterfaceImpl.SPLASH_REQUEST_CODE);

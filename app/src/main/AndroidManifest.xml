@@ -18,11 +18,11 @@
         <activity
             android:name="com.hoolai.access.open.fastaccess.splash.HLSplashActivity"
             android:theme="@style/HlSplashTransparent"
-            android:screenOrientation="behind"/>
+            android:screenOrientation="unspecified"/>
         <activity
             android:name="com.hoolai.access.open.fastaccess.webview.HLBrowserActivity"
             android:theme="@style/HlAccountTransparent"
-            android:screenOrientation="behind"/>
+            android:screenOrientation="unspecified"/>
     </application>
 
 </manifest>

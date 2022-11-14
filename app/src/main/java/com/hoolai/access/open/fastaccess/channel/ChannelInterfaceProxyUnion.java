@@ -230,6 +230,12 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                         }
                     });
                 }else if (service == DialogService.COMMON_TIP){
+                    try {
+                        Logger.i("关闭登录页面");
+                        AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLAccountActivity"));
+                    } catch (ClassNotFoundException e) {
+                        Logger.i("未找到HLAccountActivity类：" + e.getMessage());
+                    }
                     mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
                     mTopActivity.runOnUiThread(new Runnable() {
                         @Override

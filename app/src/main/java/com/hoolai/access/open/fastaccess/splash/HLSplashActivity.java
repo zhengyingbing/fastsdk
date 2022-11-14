@@ -2,7 +2,7 @@ package com.hoolai.access.open.fastaccess.splash;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Build;
@@ -29,7 +29,6 @@ import java.util.Arrays;
 public class HLSplashActivity extends Activity {
 
     public static final String BACKGROUND_COLOR = "hl_backgroundColor";
-    public static final String IS_LANDSCAPE = "hl_landscape";
     public static final String IS_GAME_APK = "hl_isGameApk";
     ImageView mImageView;
 
@@ -38,13 +37,14 @@ public class HLSplashActivity extends Activity {
         hideStatusBar();
         super.onCreate(savedInstanceState);
         Intent intent = getIntent();
-        boolean landscape = intent.getBooleanExtra(IS_LANDSCAPE, true);
         boolean isGameApk = intent.getBooleanExtra(IS_GAME_APK, false);
-        setRequestedOrientation(landscape ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
-                : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        Configuration mConfiguration = getResources().getConfiguration();
+        int ori = mConfiguration.orientation;
+        boolean isLandscape = ori == Configuration.ORIENTATION_LANDSCAPE;
         setContentView(ResUtils.getLayoutId("hl_splash"));
         mImageView = findViewById(ResUtils.getViewId("hl_splash_iv"));
-        if (isGameApk){
+        TextView tv = findViewById(ResUtils.getViewId("hl_splash_tv"));
+        if (isGameApk){//是否母包
             mImageView.setVisibility(View.GONE);
             new Handler().postDelayed(new Runnable() {
                 @Override
@@ -54,7 +54,8 @@ public class HLSplashActivity extends Activity {
                 }
             }, 1000);
         }else{
-            addSplash(landscape);
+            tv.setVisibility(View.GONE);
+            addSplash(isLandscape);
         }
     }
 
