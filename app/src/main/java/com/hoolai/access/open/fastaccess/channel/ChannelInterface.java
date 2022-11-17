@@ -64,7 +64,7 @@ public interface ChannelInterface {
 
     void getChannelInterface();
 
-    boolean checkPermission(Activity activity, String permission);
+    boolean checkPermission(Activity activity, String permission, boolean showRefusedTip);
 
     Resources getResources(Resources res);
 

@@ -194,7 +194,12 @@ public class FastSdk {
 
     //返回false，表示已经申请过不再申请，此时不执行权限回调方法
     public static boolean checkPermission(Activity activity, String permission){
-        return getChannelInterface().checkPermission(activity, permission);
+        return getChannelInterface().checkPermission(activity, permission, true);
+    }
+
+    //当该权限不影响功能运行时，值为false，表示不显示拒绝提示框
+    public static boolean checkPermission(Activity activity, String permission, boolean showRefusedTip){
+        return getChannelInterface().checkPermission(activity, permission, showRefusedTip);
     }
 
     //第三方分享

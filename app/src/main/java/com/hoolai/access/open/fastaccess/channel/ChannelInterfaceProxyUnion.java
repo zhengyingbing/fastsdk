@@ -45,7 +45,7 @@ import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
-import com.hoolai.access.open.fastaccess.utils.PermissonUtils;
+import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
@@ -377,7 +377,10 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             @Override
             public void LoginFailed() {
                 Logger.i("登录失败");
-                activity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginFailed("登录失败"));
+                activity.runOnUiThread(() -> {
+                    LoadingManager.hide();
+                    FastSdk.hlAccountListener.onLoginFailed("登录失败");
+                });
             }
 
             @Override
@@ -493,12 +496,12 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     }
 
     @Override
-    public boolean checkPermission(Activity activity, String permission) {
+    public boolean checkPermission(Activity activity, String permission, boolean showRefusedTip) {
         if (activity == null){
             Logger.i("checkPermission: Activity can not be null!");
             return false;
         }
-        return PermissonUtils.checkPermisson(activity, permission);
+        return PermissionUtils.checkPermission(activity, permission, showRefusedTip);
     }
 
     private void update(Activity activity){

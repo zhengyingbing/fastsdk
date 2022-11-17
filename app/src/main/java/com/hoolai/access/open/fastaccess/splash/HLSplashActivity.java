@@ -34,8 +34,11 @@ public class HLSplashActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        hideStatusBar();
         super.onCreate(savedInstanceState);
+        View decorView = getWindow().getDecorView();
+        int uiOptions = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
+        decorView.setSystemUiVisibility(uiOptions);
         Intent intent = getIntent();
         boolean isGameApk = intent.getBooleanExtra(IS_GAME_APK, false);
         Configuration mConfiguration = getResources().getConfiguration();

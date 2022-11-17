@@ -67,15 +67,15 @@ import com.hoolai.access.open.fastaccess.utils.AppUtils;
 import com.hoolai.access.open.fastaccess.utils.FileUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.NetUtils;
-import com.hoolai.access.open.fastaccess.utils.PermissonUtils;
+import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
+import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.SysUtil;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.utils.VersionUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
 import com.hoolai.access.open.fastaccess.view.HLAgreementDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
-import com.hoolai.access.open.fastaccess.view.WebViewDialog;
 import com.hoolai.access.open.fastaccess.webview.HLBrowserActivity;
 
 import java.io.File;
@@ -191,6 +191,14 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         Logger.i("default.onRequestPermissionsResult");
+        for (String permission : permissions){
+            boolean showDialog = SPUtils.getInstance().getStatus(permission + PermissionUtils.SHOW_REFUSED_TIP);
+            Logger.i(permission + "是否显示拒绝提示框:" + showDialog);
+            if (requestCode == permission.hashCode() && grantResults[0] != PackageManager.PERMISSION_GRANTED
+                && showDialog){
+                PermissionUtils.showDialog(mTopActivity, permission);
+            }
+        }
     }
 
     @Override
@@ -220,7 +228,20 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void exit() {
         Logger.i("default.exit");
-        FastSdk.hlSystemListener.onCustomExit();
+        CommonDialog dialog = new CommonDialog(mTopActivity);
+        dialog.setTitle("提示").setContent("请选择退出方式~")
+                .setCancelBtnStr("自定义退出").setConfirmBtnStr("直接退出")
+                .setCancelClickListener(new CommonDialog.OnCancelClickListener() {
+                    @Override
+                    public void cancel() {
+                        FastSdk.hlSystemListener.onCustomExit();
+                    }
+                }).setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
+            @Override
+            public void confirm() {
+                FastSdk.hlSystemListener.onExitSuccess("退出成功");
+            }
+        }).show();
     }
 
     @Override
@@ -240,7 +261,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
     @Override
     public void report(EventType eventType, PlayerInfo playerInfo) {
-        Logger.i("default.report.PlayerInfo:" + playerInfo.toString());
+        Logger.d("default.report.PlayerInfo:" + playerInfo.toString());
         Map<DataFlag, String> data = new HashMap<>();
         data.put(DataFlag.ZONE_NAME,playerInfo.getZoneName());
         data.put(DataFlag.ZONE_ID,playerInfo.getZoneId());
@@ -292,12 +313,12 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     }
 
     @Override
-    public boolean checkPermission(Activity activity, String permission) {
+    public boolean checkPermission(Activity activity, String permission, boolean showRefusedTip) {
         if (activity == null){
             Logger.i("default.checkPermission: Activity can not be null!");
             return false;
         }
-        return PermissonUtils.checkPermisson(activity, permission);
+        return PermissionUtils.checkPermission(activity, permission, showRefusedTip);
     }
 
     @Override
@@ -400,13 +421,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         }
     }
 
-    private static void showWebViewDialog(final Context context, final String title, final String url) {
-        WebViewDialog.Builder builder = new WebViewDialog.Builder(context);
-        builder.setMessage(url);
-        builder.setTitle(title);
-        builder.create();
-    }
-
     protected void register(final Activity activity) {
 
         try {
@@ -486,7 +500,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                         }
                     });
                 }else if (service == DialogService.COMMON_TIP){
-                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
                     mTopActivity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -513,7 +526,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
                 }else if (service == DialogService.REAL_AUTH_NAME){
                     //打开实名界面
-                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
 //                    mImpl.onRealName(activity);
                 }else if (service == DialogService.CHILD_ACCOUNT){
                     Logger.i("JNI通知开启小号HLSubAccountActivity界面");
@@ -546,10 +558,10 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             @Override
             public void ShowLoading(String message) {
                 Logger.i("show loading：" + message);
-                mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+              Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
                 Logger.i("当前栈顶Activity:"+mTopActivity.getClass());
-                mTopActivity.runOnUiThread(() -> {
-                    LoadingManager.show(mTopActivity, message);
+                activity.runOnUiThread(() -> {
+                    LoadingManager.show(activity, message);
                 });
             }
 
@@ -635,7 +647,10 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             @Override
             public void LoginFailed() {
                 Logger.i("登录失败");
-                activity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginFailed("登录失败"));
+                activity.runOnUiThread(() -> {
+                    LoadingManager.hide();
+                    FastSdk.hlAccountListener.onLoginFailed("登录失败");
+                });
             }
 
             @Override

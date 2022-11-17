@@ -7,6 +7,8 @@ import android.os.Bundle;
 import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.model.AppStatus;
 import com.hoolai.access.open.fastaccess.utils.Logger;
+import com.hoolai.access.open.fastaccess.view.LoadingManager;
+
 import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
@@ -140,6 +142,8 @@ public class AbsActivityManager {
     public void finishActivity(Activity activity) {
         if (mActivitys != null && !mActivitys.isEmpty()) {
             if (activity != null) {
+                Logger.i("检测loading并关闭");
+                LoadingManager.hide();
                 mActivitys.remove(activity);
                 activity.finish();
                 activity = null;

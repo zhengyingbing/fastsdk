@@ -6,6 +6,7 @@
     android:orientation="vertical">
 
     <ScrollView
+        android:id="@+id/main_scrollview"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -14,6 +15,7 @@
         android:background="#eee"
         android:fillViewport="true">
         <LinearLayout
+            android:id="@+id/main_linearLayout"
             android:layout_width="match_parent"
             android:layout_height="match_parent">
             <FrameLayout
@@ -130,7 +132,7 @@
                 android:layout_gravity="center"
                 android:layout_weight="1"
                 android:onClick="doPay"
-                android:text="定额支付" />
+                android:text="支付1分钱" />
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"

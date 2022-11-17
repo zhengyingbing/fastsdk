@@ -18,6 +18,7 @@ import com.hoolai.access.open.fastaccess.utils.ResUtils;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.utils.ViewUtils;
+import com.hoolai.access.open.fastaccess.view.LoadingManager;
 
 public class TestLoginActivity extends Activity {
     private EditText etUser, etPwd;
@@ -43,6 +44,7 @@ public class TestLoginActivity extends Activity {
                     return;
                 }
                 if (!ViewUtils.isFastDoubleClick("loginByOldUser")) {
+                    LoadingManager.show(TestLoginActivity.this, "loading");
                     ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
                         @Override
                         public void run() {

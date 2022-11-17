@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
@@ -34,12 +35,12 @@ import com.hoolai.access.open.fastaccess.utils.AppUtils;
 import com.hoolai.access.open.fastaccess.utils.FileUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.NetUtils;
+import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 import com.hoolai.access.open.fastaccess.utils.SysUtil;
 import com.hoolai.access.open.fastaccess.utils.VersionUtils;
 import com.hoolai.access.open.fastaccess.view.HLAgreementDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
-import com.hoolai.access.open.fastaccess.view.WebViewDialog;
 import com.hoolai.access.open.fastaccess.webview.HLBrowserActivity;
 
 import java.io.File;
@@ -195,6 +196,13 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         Logger.i("ChannelInterfaceProxy.onRequestPermissionsResult");
+        for (String permission : permissions){
+            if (requestCode == permission.hashCode()){
+                if (grantResults[0] != PackageManager.PERMISSION_GRANTED) {
+                    PermissionUtils.showDialog(mImpl.mActivity, permission);
+                }
+            }
+        }
         mImpl.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
@@ -361,13 +369,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
 //        });
 //        builder.create();
 
-    }
-
-    private static void showWebViewDialog(final Context context, final String title, final String url) {
-        WebViewDialog.Builder builder = new WebViewDialog.Builder(context);
-        builder.setMessage(url);
-        builder.setTitle(title);
-        builder.create();
     }
 
     public static String getMacFromHardware() {

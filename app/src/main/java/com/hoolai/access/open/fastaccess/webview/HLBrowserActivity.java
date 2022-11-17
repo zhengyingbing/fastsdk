@@ -22,9 +22,11 @@ public class HLBrowserActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-//        hideStatusBar();
         super.onCreate(savedInstanceState);
-//        getWindow().getDecorView().setBackgroundColor(Color.parseColor("#ffffff"));
+        View decorView = getWindow().getDecorView();
+        int uiOptions = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
+        decorView.setSystemUiVisibility(uiOptions);
         setContentView(ResUtils.getLayoutId("hl_webview_dialog"));
         webView = findViewById(ResUtils.getViewId("hl_webview_dialog_webview"));
         ImageView closeBtn = findViewById(ResUtils.getViewId("hl_webview_dialog_btn"));
