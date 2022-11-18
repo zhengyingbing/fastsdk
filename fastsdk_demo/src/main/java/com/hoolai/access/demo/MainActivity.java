@@ -7,11 +7,18 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.content.res.Resources;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.util.DisplayMetrics;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import com.hoolai.access.open.fastaccess.channel.FastSdk;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
@@ -26,6 +33,7 @@ import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
+import com.hoolai.access.open.fastaccess.utils.VersionUtils;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
 
 import java.util.List;
@@ -34,42 +42,60 @@ public class MainActivity extends Activity {
     private boolean isInit, isLogin;
     private TextView textview;
     private Button initBtn;
+    private ScrollView scrollView;
+    private LinearLayout linearLayout;
+
     private String str = "";
+
+    private int height;
+    private int width;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        View decorView = getWindow().getDecorView();
-        int uiOptions = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
-        decorView.setSystemUiVisibility(uiOptions);
+        hideStatusNavigationBar();
         setContentView(R.layout.activity_main);
         textview = findViewById(R.id.textview);
         initBtn = findViewById(R.id.initBtn);
-        LoadingManager.show(this, "加载中...");
+        scrollView = findViewById(R.id.main_scrollview);
+        linearLayout = findViewById(R.id.main_linearlayout);
+
+        DisplayMetrics displayMetrics = new DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getRealMetrics(displayMetrics);
+        this.width = displayMetrics.widthPixels;
+        this.height = displayMetrics.heightPixels;
+
+
+        Logger.i("版本号：--------------" + VersionUtils.getSdkVersion(this));
         //声明系统回调（初始化，退出，版本升级）监听
         FastSdk.hlSystemListener = new HLSystemListener() {
             @Override
             public void onInitSuccess(InitResult initResult) {
+                boolean hasAgreePermission = FastSdk.checkPermission(MainActivity.this,
+                        Manifest.permission.WRITE_EXTERNAL_STORAGE, false);
+                if (hasAgreePermission){
+                    //处理游戏下一步逻辑，如果该权限不会卡游戏，就在条件外面处理游戏逻辑
+                }
+
                 isInit = true;
                 Logger.data("fastsdkdemo","初始化成功");
-                setText(">>初始化成功");
+                setText("    >>初始化成功");
                 initBtn.setVisibility(View.GONE);
-                LoadingManager.hide();
+                //FastSdk.checkPermission再次执行时会弹拒绝提示框
+
             }
 
             @Override
             public void onInitFailed(String reason) {
                 Logger.data("fastsdkdemo","初始化失败:"+reason);
-                setText(">>初始化失败");
+                setText("    >>初始化失败");
                 initBtn.setVisibility(View.VISIBLE);
-                LoadingManager.hide();
             }
 
             @Override
             public void onCustomExit() {
                 Logger.data("fastsdkdemo","弹出游戏的退出界面");
-                setText(">>弹出游戏的退出界面");
+                setText("    >>弹出游戏的退出界面");
                 new AlertDialog.Builder(MainActivity.this)
                         .setTitle("游戏退出弹窗")
                         .setMessage("我是游戏的弹窗界面哦")
@@ -107,20 +133,29 @@ public class MainActivity extends Activity {
             @Override
             public void onLoginSuccess(LoginResult result) {
                 Logger.data("fastsdkdemo","登录成功：" + result);
-                setText(">>登录成功：" + result.toString() + "");
+                setText("    >>登录成功：" + result.toString() + "");
                 isLogin = true;
+                FastSdk.report(EventType.CreateRole, getPlayerInfo());
+                setText("创角报送");
+                setText("    >>创角报送成功：" + getPlayerInfo().toString());
+                FastSdk.report(EventType.EnterServer, getPlayerInfo());
+                setText("进服报送");
+                setText("    >>进服报送成功：" + getPlayerInfo().toString());
+                FastSdk.report(EventType.LevelUp, getPlayerInfo());
+                setText("升级报送");
+                setText("    >>升级报送成功：" + getPlayerInfo().toString());
             }
 
             @Override
             public void onLoginFailed(String reason) {
                 Logger.data("fastsdkdemo","登录失败:" + reason);
-                setText(">>登录失败");
+                setText("    >>登录失败");
             }
 
             @Override
             public void onLogout(Object... var1) {
                 Logger.data("fastsdkdemo","已登出");
-                setText(">>已登出");
+                setText("    >>已登出");
                 isLogin = false;
             }
         };
@@ -128,20 +163,20 @@ public class MainActivity extends Activity {
             @Override
             public void onPaySuccess(String result) {
                 Logger.data("fastsdkdemo","支付成功 " + result);
-                setText(">>支付成功");
+                setText("    >>支付成功");
             }
 
             @Override
             public void onPayFailed(String reason) {
                 Logger.data("fastsdkdemo","支付失败:" + reason);
-                setText(">>支付失败");
+                setText("    >>支付失败");
             }
 
             @Override
             public void onQuerySuccess(List<GoodsInfo> list) {
                 Logger.data("fastsdkdemo","商品信息获取成功:" + list.toString());
                 ProductUtils.showProducts(MainActivity.this, list);
-                setText(">>商品信息获取成功");
+                setText("    >>商品信息获取成功");
             }
         };
         FastSdk.hlShareListener = new HLShareListener() {
@@ -159,6 +194,23 @@ public class MainActivity extends Activity {
         setText("调用初始化");
     }
 
+    private void hideStatusBar(){
+        Window window = getWindow();
+        window.setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        window.getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN |
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        WindowManager.LayoutParams lp = window.getAttributes();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P){
+            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        }
+        window.setAttributes(lp);
+    }
+    @Override
+    public Resources.Theme getTheme() {
+        Resources.Theme theme = super.getTheme();
+        theme.applyStyle(android.R.style.Theme_Translucent_NoTitleBar_Fullscreen, true);
+        return theme;
+    }
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
@@ -197,6 +249,7 @@ public class MainActivity extends Activity {
         FastSdk.onRestart(this);
     }
 
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -218,21 +271,37 @@ public class MainActivity extends Activity {
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         FastSdk.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        String camera = Manifest.permission.CAMERA;
-        if (requestCode == camera.hashCode()){
+        String permission = Manifest.permission.WRITE_EXTERNAL_STORAGE;
+        if (requestCode == permission.hashCode()){
             if (grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                Logger.i("您授权了相机权限");
-                FastSdk.login();
+                Logger.i("您授权了权限");
+                //处理游戏下一步逻辑，如果该权限不会卡游戏，就在条件外面处理游戏逻辑
+//                FastSdk.login();
             }else{
-                Logger.i("您拒绝了相机权限");
+                Logger.i("您拒绝了权限");
             }
         }
     }
+
+//    @Override
+//    public Resources.Theme getTheme() {
+//        Resources.Theme theme = super.getTheme();
+//        theme.applyStyle(android.R.style.Theme_Translucent_NoTitleBar_Fullscreen, true);
+//        return theme;
+//    }
 
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         FastSdk.onConfigurationChanged(this, newConfig, getResources());
+        ViewGroup.LayoutParams layoutParams = getWindow().getDecorView().getLayoutParams();
+        if (layoutParams.width >= layoutParams.height){
+            layoutParams.width = width;
+            layoutParams.height = height;
+        }else{
+            layoutParams.width = height;
+            layoutParams.height = width;
+        }
     }
 
     @Override
@@ -243,16 +312,16 @@ public class MainActivity extends Activity {
 
     public void init(View v){
         setText("调用初始化");
-        LoadingManager.show(this, "加载中...");
         FastSdk.onCreate(this);
     }
 
     public void login(View v){
         if (isInit){
-            if (FastSdk.checkPermission(this, Manifest.permission.CAMERA)){
-                setText("调用登录");
-                FastSdk.login();
-            }
+//            if (FastSdk.checkPermission(this, Manifest.permission.CAMERA)){
+//
+//            }
+            setText("调用登录");
+            FastSdk.login();
         }else{
             ToastUtils.toast("请先初始化请先初始化请先初始化请先初始化请先初始化");
         }
@@ -261,6 +330,7 @@ public class MainActivity extends Activity {
     public void createRole(View v){
         if (isLogin){
             setText("创角报送");
+            setText("    >>创角报送成功：" + getPlayerInfo().toString());
             FastSdk.report(EventType.CreateRole, getPlayerInfo());
         }else{
             ToastUtils.toast("请先登录");
@@ -270,6 +340,7 @@ public class MainActivity extends Activity {
     public void enterSever(View v){
         if (isLogin){
             setText("进服报送");
+            setText("    >>进服报送成功：" + getPlayerInfo().toString());
             FastSdk.report(EventType.EnterServer, getPlayerInfo());
         }else{
             ToastUtils.toast("请先登录");
@@ -279,6 +350,7 @@ public class MainActivity extends Activity {
     public void levelUp(View v){
         if (isLogin){
             setText("升级报送");
+            setText("    >>升级报送成功：" + getPlayerInfo().toString());
             FastSdk.report(EventType.LevelUp, getPlayerInfo());
         }else{
             ToastUtils.toast("请先登录");
@@ -287,7 +359,7 @@ public class MainActivity extends Activity {
 
     public void customTrack(View v){
         if (isLogin){
-            setText("自定义报送");
+            setText("自定义报送：...");
             FastSdk.report(EventType.CustomerAction, getPlayerInfo());
         }else{
             ToastUtils.toast("请先初始化");
@@ -326,12 +398,6 @@ public class MainActivity extends Activity {
         setText("调用退出");
         FastSdk.exit();
     }
-    public void show(View v){
-        LoadingManager.show(this, "加载中...");
-    }
-    public void hide(View v){
-        LoadingManager.hide();
-    }
 
     private PlayerInfo getPlayerInfo(){
         PlayerInfo playerInfo = new PlayerInfo();
@@ -363,15 +429,41 @@ public class MainActivity extends Activity {
         payParams.setCurrency("CNY");//国内可不传或CNY
         return payParams;
     }
+
+    public void show(View v){
+        LoadingManager.show(this, "飞行中...");
+    }
+
+    public void hide(View v){
+        LoadingManager.hide();
+    }
+
+    //隐身导航栏
+    private void hideStatusNavigationBar() {
+        if (Build.VERSION.SDK_INT >= 19) {
+            View decorView = getWindow().getDecorView();
+            int uiOptions = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
+            decorView.setSystemUiVisibility(uiOptions);
+        }
+    }
+
     private void setText(String temp){
         str = str + temp + "\n";
         textview.setText(str);
+        Handler mHandler = new Handler();
+        mHandler.postDelayed(new Runnable() {
+            public void run() {
+                if (scrollView== null || linearLayout == null) {
+                    return;
+                }
+                //end要显示的位置，可以根据自己的需要来计算
+                int end = (linearLayout.getMeasuredHeight() - scrollView.getHeight());
+                if (end < 0) {
+                    end = 0;
+                }
+                scrollView.scrollTo(0, end);
+            }
+        }, 500);//延迟500ms启动
     }
-    @Override
-    public Resources.Theme getTheme() {
-        Resources.Theme theme = super.getTheme();
-        theme.applyStyle(android.R.style.Theme_Translucent_NoTitleBar_Fullscreen, true);
-        return theme;
-    }
-
 }
