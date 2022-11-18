@@ -324,8 +324,7 @@ public class MainActivity extends Activity {
 
     public void onExit(View v){
         setText("调用退出");
-        Toast.makeText(this, "调用退出", Toast.LENGTH_SHORT).show();
-//        FastSdk.exit();
+        FastSdk.exit();
     }
     public void show(View v){
         LoadingManager.show(this, "加载中...");
@@ -374,4 +373,5 @@ public class MainActivity extends Activity {
         theme.applyStyle(android.R.style.Theme_Translucent_NoTitleBar_Fullscreen, true);
         return theme;
     }
+
 }

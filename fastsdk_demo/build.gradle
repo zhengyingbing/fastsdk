@@ -16,21 +16,27 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     signingConfigs {
-        debug {
+        sds {
             storeFile file('..\\keystoreFile\\sds.keystore')
             storePassword 'hoolai'
             keyPassword 'hoolai'
             keyAlias 'ft'
         }
+        wlzq { //todo 需要换成正确的keystore
+            storeFile file("..\\keystoreFile\\wlzq.keystore")
+            keyPassword 'hoolai2022'
+            storePassword 'hoolai2022'
+            keyAlias 'wlzq'
+        }
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.wlzq
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.wlzq
         }
     }
     compileOptions {

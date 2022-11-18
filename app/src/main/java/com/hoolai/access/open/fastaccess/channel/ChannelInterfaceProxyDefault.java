@@ -195,7 +195,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             boolean showDialog = SPUtils.getInstance().getStatus(permission + PermissionUtils.SHOW_REFUSED_TIP);
             Logger.i(permission + "是否显示拒绝提示框:" + showDialog);
             if (requestCode == permission.hashCode() && grantResults[0] != PackageManager.PERMISSION_GRANTED
-                && showDialog){
+                    && showDialog){
                 PermissionUtils.showDialog(mTopActivity, permission);
             }
         }
@@ -280,7 +280,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         DataType dataType = DataType.dataFlag(eventType.getType());
         Logger.i("开始报送：类型：" + eventType.getType() + "， 内容：" + data);
         AccessDataMgr.dataInstance().SendData(dataType, data);
-        if (eventType != EventType.CustomerAction && null != mTopActivity){
+        if (null != mTopActivity){
             mTopActivity.runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
@@ -558,7 +558,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             @Override
             public void ShowLoading(String message) {
                 Logger.i("show loading：" + message);
-              Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
+                Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
                 Logger.i("当前栈顶Activity:"+mTopActivity.getClass());
                 activity.runOnUiThread(() -> {
                     LoadingManager.show(activity, message);
