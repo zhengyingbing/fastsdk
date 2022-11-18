@@ -15,7 +15,7 @@
         android:gravity="center"
         android:maxLines="5"
         android:text="玩命加载中..."
-        android:textColor="#FFF"
+        android:textColor="@color/hl_white_ff"
         android:textSize="14sp"
         tools:ignore="InvalidId" />
 </LinearLayout>

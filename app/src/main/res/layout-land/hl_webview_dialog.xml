@@ -8,7 +8,7 @@
         android:id="@+id/hl_webview_dialog_webview"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#fff"/>
+        android:background="@color/hl_white_ff"/>
     <ImageView
         android:id="@+id/hl_webview_dialog_btn"
         android:layout_width="24dp"

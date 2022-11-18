@@ -358,7 +358,7 @@ public class MainActivity extends Activity {
     }
 
     public void customTrack(View v){
-        if (isLogin){
+        if (isInit){
             setText("自定义报送：...");
             FastSdk.report(EventType.CustomerAction, getPlayerInfo());
         }else{

@@ -30,6 +30,6 @@
         android:layout_height="40dp"
         android:background="@drawable/hl_shape_dialog_btn_ok"
         android:text="登录"
-        android:textColor="#fff"
+        android:textColor="@color/hl_white_ff"
         android:onClick="rightClick"/>
 </LinearLayout>

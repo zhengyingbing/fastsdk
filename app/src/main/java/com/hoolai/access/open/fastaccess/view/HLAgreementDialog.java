@@ -12,6 +12,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
+import com.hoolai.access.open.fastaccess.utils.ColorUtils;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
 /**
@@ -68,6 +69,7 @@ public class HLAgreementDialog extends Dialog {
         contentTv = findViewById(ResUtils.getViewId("hl_agreement_dialog_content"));
         cancelBtn = findViewById(ResUtils.getViewId("hl_agreement_dialog_cancel"));
         confirmBtn = findViewById(ResUtils.getViewId("hl_agreement_dialog_confirm"));
+        confirmBtn.setBackground(ColorUtils.getBtnDrawable());
         titleTv.setText(titleStr);
         contentTv.setMovementMethod(new MovementMethod(Color.parseColor("#00000000"), Color.parseColor("#00000000")));
         contentTv.setText(contentStr, TextView.BufferType.SPANNABLE);

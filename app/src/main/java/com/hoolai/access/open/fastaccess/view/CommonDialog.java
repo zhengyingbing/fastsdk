@@ -10,6 +10,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
+import com.hoolai.access.open.fastaccess.utils.ColorUtils;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
 /**
@@ -66,8 +67,9 @@ public class CommonDialog extends Dialog {
         contentTv = findViewById(ResUtils.getViewId("hl_dialog_content"));
         cancelBtn = findViewById(ResUtils.getViewId("hl_dialog_cancel"));
         confirmBtn = findViewById(ResUtils.getViewId("hl_dialog_confirm"));
-        titleTv.setText(titleStr);
 
+        confirmBtn.setBackground(ColorUtils.getBtnDrawable());
+        titleTv.setText(titleStr);
         contentTv.setText(contentStr);
 
         if (!TextUtils.isEmpty(cancelBtnStr)){

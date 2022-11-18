@@ -19,7 +19,7 @@
             android:gravity="center"
             android:maxLines="1"
             android:text="温馨提醒"
-            android:textColor="#333"
+            android:textColor="@color/hl_grey_33"
             android:textSize="18sp" />
 
         <ScrollView
@@ -37,7 +37,7 @@
                     android:layout_height="match_parent"
                     android:lineSpacingMultiplier="1.2"
                     android:text="消息提示内容"
-                    android:textColor="#666"
+                    android:textColor="@color/hl_grey_66"
                     android:textSize="14sp" />
             </LinearLayout>
         </ScrollView>
@@ -53,9 +53,9 @@
                 android:layout_height="match_parent"
                 android:layout_marginRight="10dp"
                 android:layout_weight="1"
-                android:background="@drawable/hl_shape_dialog_btn_cancel"
+                android:background="@drawable/hl_selector_dialog_btn_cancel"
                 android:text="不同意"
-                android:textColor="#fff"
+                android:textColor="@color/hl_white_ff"
                 android:textSize="16sp"/>
 
             <Button
@@ -63,9 +63,9 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="2"
-                android:background="@drawable/hl_shape_dialog_btn_ok"
+                android:background="@drawable/hl_selector_dialog_btn_ok"
                 android:text="同意"
-                android:textColor="#fff"
+                android:textColor="@color/hl_white_ff"
                 android:textSize="16sp" />
         </LinearLayout>
     </LinearLayout>
