@@ -16,7 +16,6 @@ import android.view.animation.LinearInterpolator;
 
 public class HLLoadingView extends View {
 
-    private static final String TAG = "LoadingView";
     //线圆角及宽度
     private int mLineBold;
     //线条开始颜色 默认白色
