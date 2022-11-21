@@ -45,9 +45,8 @@ public class ResUtils {
     
     private static int getValue(String type, String name){
         if (mContext == null){
-            return -1;
+            mContext = AppUtils.getApp();
         }
         return mContext.getResources().getIdentifier(name, type, mContext.getPackageName());
-
     }
 }

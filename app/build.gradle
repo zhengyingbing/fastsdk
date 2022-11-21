@@ -43,13 +43,13 @@ uploadArchives {
         repository(url: PROJ_UPLOADE_URL) {
             authentication(userName: PROJ_UPLOADE_USERNAME, password: PROJ_UPLOADE_PASSWORD)
         }
-        pom.version = '1.0.2.5'
+        pom.version = '1.0.2.6'
         pom.artifactId = 'hoolai-core'
         pom.groupId = 'com.hoolai.access.open'
     }
 }
 ext {
-    sdkVersion = '1.0.2.5'
+    sdkVersion = '1.0.2.6'
 }
 
 preBuild.doFirst {
