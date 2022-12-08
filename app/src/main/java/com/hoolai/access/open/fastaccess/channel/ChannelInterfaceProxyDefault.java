@@ -50,6 +50,7 @@ import com.access.platform.library.model.notify.CoreUINotify;
 import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
@@ -160,10 +161,22 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
     private void initJNI(Activity activity) {
         AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
-        AccessDynamicMgr.dynamicInstance().SetOutputLevel(3);
+
         File filesDir = activity.getApplicationContext().getFilesDir();
         String sandboxPath = filesDir.getAbsolutePath();
         String resPath = activity.getApplicationContext().getExternalFilesDir("").getAbsolutePath();
+        //获取代理配置文件并设置
+        JSONObject jsonObject = JSON.parseObject(AssetCopyUtils.getProxyInfo(resPath));
+        if (null != jsonObject){
+            String host = jsonObject.getString("host");
+            String port = jsonObject.getString("port");
+            String pwd = jsonObject.getString("pwd");
+            if (!TextUtils.isEmpty(host) && !TextUtils.isEmpty(port) && !TextUtils.isEmpty(pwd)) {
+                AccessDynamicMgr.dynamicInstance().ConfigProxy(pwd, host, port);
+                Logger.i("ChannelInterfaceProxyDefault.设置代理:" + host + ",pwd:" + pwd + ",port:" + port);
+            }
+        }
+        AccessDynamicMgr.dynamicInstance().SetOutputLevel(3);
         if (!FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access.config", resPath)
                 || !FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access_localization.ini", resPath)) {
             Logger.e("配置文件不存在!");
@@ -347,12 +360,14 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
     @Override
     public void setRpc(String pwd, String host) {
-
+        Logger.i("设置代理setRpc：" + host);
+        AccessDynamicMgr.dynamicInstance().ProxyRequest(pwd, host);
     }
 
     @Override
     public void setProxy(String pwd, String host, String port) {
-
+        Logger.i("设置代理setProxy：" + host);
+        AccessDynamicMgr.dynamicInstance().ConfigProxy(pwd, host, port);
     }
 
     @Override

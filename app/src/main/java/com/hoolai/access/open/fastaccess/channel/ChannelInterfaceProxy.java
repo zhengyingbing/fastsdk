@@ -434,7 +434,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             String pwd = jsonObject.getString("pwd");
             if (!TextUtils.isEmpty(host) && !TextUtils.isEmpty(port) && !TextUtils.isEmpty(pwd)) {
                 AccessDynamicMgr.dynamicInstance().ConfigProxy(pwd, host, port);
-                Logger.i("ChannelInterfaceProxy.设置代理:" + host + ",pwd:" + pwd + ",prot:" + port);
+                Logger.i("ChannelInterfaceProxy.设置代理:" + host + ",pwd:" + pwd + ",port:" + port);
             }
         }
         //设置c++日志级别 3:debug, 4:info, 5:warn, 6:error
