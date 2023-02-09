@@ -12,6 +12,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
+import com.hoolai.access.open.fastaccess.utils.ProcessUtils;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 
 import java.io.File;
@@ -46,14 +47,15 @@ public abstract class AbstractApplicationImpl{
                 Constructor<?> constructor = channelInterfaceImplClass.getConstructor();
                 mInstance = (AbstractApplicationImpl) constructor.newInstance();
                 Logger.i("AbstractApplicationImpl.开始拷贝资源文件");
-                mInstance.setConfig(application);
-
-                if(mInstance.isExtendChannelApplication(application)) {
-                    // 如果打包工具已经进行替换，这里就不需要处理了，使用空实现
-                    mInstance = new VoidApplicationImpl();
-                    Logger.i("VoidApplicationImpl.开始拷贝资源文件");
+                if(ProcessUtils.getProcessPerform(application)){
                     mInstance.setConfig(application);
                 }
+//                if(mInstance.isExtendChannelApplication(application)) {
+//                    // 如果打包工具已经进行替换，这里就不需要处理了，使用空实现
+//                    mInstance = new VoidApplicationImpl();
+//                    Logger.i("VoidApplicationImpl.开始拷贝资源文件");
+//                    mInstance.setConfig(application);
+//                }
             } catch (Exception e) {
                 // 没有新的实现方式，还按照之前的方式处理
                 mInstance = new VoidApplicationImpl();

@@ -1,5 +1,6 @@
 package com.hoolai.access.open.fastaccess.utils;
 
+import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
 
@@ -8,8 +9,8 @@ import java.util.Map;
 
 public class SPUtils {
 
-    private static final Map<String, SPUtils> SP_UTILS_MAP = new HashMap<>();
-    private final SharedPreferences sharedPreferences;
+    private static Map<String, SPUtils> SP_UTILS_MAP = new HashMap<>();
+    private SharedPreferences sharedPreferences;
     private static final String PREFERENCE_NAME = "hoolaiSP";
 
     public static SPUtils getInstance() {
@@ -26,7 +27,11 @@ public class SPUtils {
     }
 
     private SPUtils() {
-        sharedPreferences = AppUtils.getApp().getSharedPreferences(PREFERENCE_NAME, Context.MODE_PRIVATE);
+    }
+
+    public SPUtils init(Context context){
+        sharedPreferences = context.getSharedPreferences(PREFERENCE_NAME, Context.MODE_PRIVATE);
+        return this;
     }
 
 //    public void putPermissionStatus(final boolean value) {
