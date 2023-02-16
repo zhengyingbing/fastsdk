@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    compileSdkVersion 32
+
+    defaultConfig {
+//        applicationId "com.hdll.ggplayen1"
+        applicationId "com.hoolai.sdsxszycsgdt"
+        minSdkVersion 21
+        targetSdkVersion 32
+        versionCode 1
+        versionName "1.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+    signingConfigs {
+        sds {
+            storeFile file('..\\keystoreFile\\sds.keystore')
+            storePassword 'hoolai'
+            keyPassword 'hoolai'
+            keyAlias 'ft'
+        }
+        wlzq { //todo 需要换成正确的keystore
+            storeFile file("..\\keystoreFile\\wlzq.keystore")
+            keyPassword 'hoolai2022'
+            storePassword 'hoolai2022'
+            keyAlias 'wlzq'
+        }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.wlzq
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            signingConfig signingConfigs.wlzq
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+
+    implementation project(":app")
+    implementation files('libs\\android-support-v4.jar')
+
+//    implementation 'androidx.appcompat:appcompat:1.2.0'
+}

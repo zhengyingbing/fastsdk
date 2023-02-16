@@ -1,0 +1,81 @@
+package com.hoolai.access.open.fastaccess.channel;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.content.res.Resources;
+import android.os.Bundle;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+
+import com.hoolai.access.open.fastaccess.channel.request.EventType;
+import com.hoolai.access.open.fastaccess.channel.request.PayParams;
+import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
+import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
+import com.hoolai.access.open.fastaccess.channel.request.ShareType;
+import com.hoolai.access.open.fastaccess.interf.HLShareListener;
+
+/**
+ * @author: zhengyingbing
+ * @desc: 中间层统一接口类
+ * @date: 2021/10/20 17:21
+ */
+public interface ChannelInterface {
+
+    void onCreate(Activity activity);
+
+    void onStart(Activity activity);
+
+    void onResume(Activity activity);
+
+    void onRestart(Activity activity);
+
+    void onPause(Activity activity);
+
+    void onStop(Activity activity);
+
+    void onDestroy(Activity activity);
+
+    void onActivityResult(Activity activity, int requestCode, int resultCode, Intent data);
+
+    void onNewIntent(Intent intent);
+
+    void onSaveInstanceState(Bundle outState);
+
+    void onBackPressed();
+
+    void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults);
+
+    boolean dispatchKeyEvent(KeyEvent event);
+
+    boolean dispatchTouchEvent(MotionEvent ev);
+
+    void login();
+
+    void logout();
+
+    void exit();
+
+    void pay(PayParams payParams);
+
+    void report(EventType eventType, PlayerInfo playerInfo);
+
+    void onConfigurationChanged(Activity activity, Configuration newConfig, Resources res);
+
+    void getChannelInterface();
+
+    boolean checkPermission(Activity activity, String permission, boolean showRefusedTip);
+
+    Resources getResources(Resources res);
+
+    void queryGoodsInfo();
+
+    void setRpc(String pwd, String host);
+
+    void setProxy(String pwd, String host, String port);
+
+    void setOutputLevel();
+
+    default void share(Activity activity, ShareType shareType, ShareParams shareParams,
+               HLShareListener shareListener){};
+}

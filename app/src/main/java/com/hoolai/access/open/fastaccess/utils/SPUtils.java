@@ -1,0 +1,61 @@
+package com.hoolai.access.open.fastaccess.utils;
+
+import android.app.Application;
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import java.util.HashMap;
+import java.util.Map;
+
+public class SPUtils {
+
+    private static Map<String, SPUtils> SP_UTILS_MAP = new HashMap<>();
+    private SharedPreferences sharedPreferences;
+    private static final String PREFERENCE_NAME = "hoolaiSP";
+
+    public static SPUtils getInstance() {
+        SPUtils spUtils = SP_UTILS_MAP.get(PREFERENCE_NAME);
+        if (spUtils == null) {
+            synchronized (SPUtils.class) {
+                if (spUtils == null) {
+                    spUtils = new SPUtils();
+                    SP_UTILS_MAP.put(PREFERENCE_NAME, spUtils);
+                }
+            }
+        }
+        return spUtils;
+    }
+
+    private SPUtils() {
+    }
+
+    public SPUtils init(Context context){
+        sharedPreferences = context.getSharedPreferences(PREFERENCE_NAME, Context.MODE_PRIVATE);
+        return this;
+    }
+
+//    public void putPermissionStatus(final boolean value) {
+//        sharedPreferences.edit().putBoolean("permission_status", value).apply();
+//    }
+//
+//    public boolean getPermissionStatus(){
+//        return sharedPreferences.getBoolean("permission_status", false);
+//    }
+
+    public void setStatus(String key, final boolean value) {
+        sharedPreferences.edit().putBoolean(key, value).apply();
+    }
+
+    public boolean getStatus(String key){
+        return sharedPreferences.getBoolean(key, false);
+    }
+
+    public void setStringValue(String key, String value) {
+        sharedPreferences.edit().putString(key, value).apply();
+    }
+
+    public String getStringValue(String key){
+        return sharedPreferences.getString(key, "");
+    }
+
+}

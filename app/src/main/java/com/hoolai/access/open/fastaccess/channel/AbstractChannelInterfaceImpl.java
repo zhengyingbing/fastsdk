@@ -1,0 +1,299 @@
+package com.hoolai.access.open.fastaccess.channel;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.os.Bundle;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+
+import com.access.platform.library.AccessDataMgr;
+import com.access.platform.library.AccessDynamicMgr;
+import com.access.platform.library.AccessFetchMgr;
+import com.access.platform.library.AccessUserMgr;
+import com.access.platform.library.model.AppStatus;
+import com.access.platform.library.model.DataFlag;
+import com.access.platform.library.model.DataType;
+import com.access.platform.library.model.MethodInvoke;
+import com.access.platform.library.model.OrderInfo;
+import com.access.platform.library.model.PayType;
+import com.access.platform.library.model.SdkViewFlag;
+import com.access.platform.library.model.UserInfo;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
+import com.hoolai.access.open.fastaccess.channel.request.EventType;
+import com.hoolai.access.open.fastaccess.channel.request.PayParams;
+import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
+import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
+import com.hoolai.access.open.fastaccess.channel.request.ShareType;
+import com.hoolai.access.open.fastaccess.channel.result.InitResult;
+import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
+import com.hoolai.access.open.fastaccess.interf.HLShareListener;
+import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
+import com.hoolai.access.open.fastaccess.utils.Logger;
+
+import java.lang.reflect.Constructor;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * @author: zhengyingbing
+ * @desc: 渠道SDK实现基类
+ * @date: 2021/10/20 17:22
+ */
+public abstract class AbstractChannelInterfaceImpl {
+
+    public static final int SPLASH_REQUEST_CODE = 1001;
+    private static ChannelInterface singleton;
+    protected ChannelSystemListener hlSystemListener;
+    protected ChannelAccountListener hlAccountListener;
+    public ChannelPaymentListener hlPaymentListener;
+    protected Activity mActivity;
+    public String mOaid;
+
+    private static String CHANNEL_IMPL_ClASS_NAME = "com.hoolai.access.channel.impl.AccessChannelImpl";
+
+    public static synchronized ChannelInterface getCurrentSingleton() {
+        if (singleton != null) {
+            return singleton;
+        }
+        try {
+            Class<?> channelInterfaceImplClass = Class.forName(CHANNEL_IMPL_ClASS_NAME);
+            Constructor<?> constructor = channelInterfaceImplClass.getConstructor();
+            //TODO 此处目前只处理网游
+            AbstractChannelInterfaceImpl impl = (AbstractChannelInterfaceImpl) constructor.newInstance();
+            singleton = new ChannelInterfaceProxyUnion(impl);
+            return singleton;
+        } catch (Exception e) {
+            singleton = new ChannelInterfaceProxyDefault(new AbstractChannelInterfaceImpl() {
+                @Override
+                protected void applicationInit(Activity activity) {
+                }
+
+                @Override
+                protected void login(SdkViewFlag sdkViewFlag) {
+                    Logger.i("default.login");
+                    AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_LOGIN);
+                    AccessUserMgr.userInstance().UsernamePwdAuth("wushaojie", "123456");
+                }
+
+                @Override
+                protected void pay(PayParams payParams) {
+                }
+
+                @Override
+                protected void logout() {
+
+                }
+            });
+            Logger.e("AbstractChannelInterfaceImpl.getCurrentSingleton: " + e.getMessage());
+        }
+        return singleton;
+    }
+
+    //此处注册底层报送的监听器
+    protected void loadSystemSuccess(Activity activity){
+
+    }
+
+    protected abstract void applicationInit(Activity activity);
+
+    protected void initFinish(){
+
+        hlSystemListener.onInitSuccess();
+    }
+
+    protected void initSuccess(InitResult initResult){
+
+    }
+
+    private void showSplash(){
+        try {
+            Logger.i("开始闪屏页");
+            Intent intent = new Intent(mActivity, HLSplashActivity.class);
+            intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, android.R.color.white);
+            mActivity.startActivityForResult(intent, SPLASH_REQUEST_CODE);
+        }catch (Exception e){
+            Logger.i("闪屏页异常");
+            e.printStackTrace();
+        }
+    }
+
+    protected abstract void login(SdkViewFlag sdkViewFlag);
+
+    /**
+     * 如果需要修改登录成功回调给游戏的参数实现下面接口即可
+     * @param userInfo
+     * @return
+     */
+    protected LoginResult loginSuccess(UserInfo userInfo){
+        LoginResult loginResult = new LoginResult();
+        long uid = userInfo.getUid();
+        loginResult.setUid(uid);
+        loginResult.setChannelUid(userInfo.getChannelUid());
+        loginResult.setAccessToken(userInfo.getAccessToken());
+        loginResult.setChannel(userInfo.getChannel());
+        loginResult.setNickName(uid+"");
+        loginResult.setServerArea(userInfo.getServerArea());
+        return loginResult;
+    }
+
+    protected abstract void pay(PayParams payParams);
+
+    protected abstract void logout();
+
+    protected void onCreate(Activity activity) {
+        if (null == mActivity){
+            mActivity = activity;
+            showSplash();
+        }
+    }
+
+    protected void exit() {
+        mActivity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                FastSdk.hlSystemListener.onExitSuccess("");
+                Logger.i("程序终止");
+                AccessDynamicMgr.dynamicInstance().AppStatus(AppStatus.TERMINATE);
+            }
+        });
+    }
+
+    protected void report(EventType eventType, PlayerInfo playerInfo) {
+        Map<DataFlag, String> data = new HashMap<>();
+        data.put(DataFlag.ZONE_NAME,playerInfo.getZoneName());
+        data.put(DataFlag.ZONE_ID,playerInfo.getZoneId());
+        data.put(DataFlag.SERVER_NAME,playerInfo.getServerName());
+        data.put(DataFlag.SERVER_ID,playerInfo.getServerId());
+        data.put(DataFlag.ROLE_NAME,playerInfo.getRoleName());
+        data.put(DataFlag.ROLE_ID,playerInfo.getRoleId());
+        data.put(DataFlag.ROLE_LEVEL,playerInfo.getRoleLevel());
+        data.put(DataFlag.PARTYNAME,playerInfo.getPartyName());
+        data.put(DataFlag.VIP,playerInfo.getVip());
+        data.put(DataFlag.BALANCE,playerInfo.getBalance());
+        data.put(DataFlag.CLASSFIELD, playerInfo.getClassField());
+        data.put(DataFlag.EXTRA, playerInfo.getExtra());
+        data.put(DataFlag.PHYLUM, playerInfo.getPhylum());
+        data.put(DataFlag.EXTEND_ACTION, playerInfo.getExtendAction());
+        DataType dataType = DataType.dataFlag(eventType.getType());
+        Logger.i("开始报送：类型：" + eventType.getType() + "， 内容：" + data);
+        AccessDataMgr.dataInstance().SendData(dataType, data);
+//        ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
+//            @Override
+//            public void run() {
+//
+//            }
+//        });
+    }
+
+    protected boolean dispatchTouchEvent(MotionEvent ev) {
+        return false;
+    }
+
+    protected void onStart() {
+
+    }
+
+    protected void onPause() {
+
+    }
+
+    protected void onResume() {
+
+    }
+
+    protected void onRestart() {
+
+    }
+
+    protected void onStop() {
+
+    }
+
+    protected void onDestroy() {
+
+    }
+
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+
+    }
+
+    protected void onNewIntent(Intent intent) {
+
+    }
+
+    protected void onSaveInstanceState(Bundle outState) {
+
+    }
+
+    protected void onBackPressed() {
+
+    }
+
+    protected void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+
+    }
+
+    protected boolean dispatchKeyEvent(KeyEvent event) {
+        return false;
+    }
+
+    protected void onConfigurationChanged(Activity activity, Configuration newConfig) {
+
+    }
+
+    private static String getOriginValue(String str) {
+        java.util.regex.Pattern pattern = java.util.regex.Pattern.compile("[0-9]+.*");
+        java.util.regex.Matcher match = pattern.matcher(str);
+        if (match.matches()) {
+            return "_" + str;
+        }
+        return str;
+    }
+
+    /**
+     * channel sdk登出成功回调接口,sdk有登出功能则必须实现
+     */
+    protected void sdkLogoutSuccess(){
+
+    }
+
+    /**
+     * 预订单接口回调
+     * @param orderInfo 预订单回调参数
+     */
+    public void createOrderIdSuccess(PayType payType, OrderInfo orderInfo){
+
+    }
+
+    //官网，打开支付
+    public void checkOkStartPay(List<PayType> payTypeList) {
+
+    }
+
+    //联运：获取商品列表
+    public void queryGoodsInfo(){
+
+    }
+
+    //官网，打开小号界面
+    protected void startSubAccount(Activity activity){
+
+    }
+
+    //官网，打开实名界面
+    protected void onRealName(Activity activity){
+
+    }
+
+    protected boolean isOfficial(){
+        return false;
+    }
+
+    protected void share(Activity activity, ShareType shareType, ShareParams shareParams, HLShareListener shareListener) {
+
+    }
+}

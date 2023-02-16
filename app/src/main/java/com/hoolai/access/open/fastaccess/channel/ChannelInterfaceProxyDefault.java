@@ -1,0 +1,799 @@
+package com.hoolai.access.open.fastaccess.channel;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
+import android.content.res.Resources;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.LocaleList;
+import android.text.SpannableStringBuilder;
+import android.text.TextPaint;
+import android.text.TextUtils;
+import android.text.style.ClickableSpan;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
+import android.view.View;
+
+import com.access.platform.library.AccessConfigMgr;
+import com.access.platform.library.AccessDataMgr;
+import com.access.platform.library.AccessDynamicMgr;
+import com.access.platform.library.AccessFetchMgr;
+import com.access.platform.library.AccessPayMgr;
+import com.access.platform.library.AccessUserMgr;
+import com.access.platform.library.model.AdType;
+import com.access.platform.library.model.AppInfoType;
+import com.access.platform.library.model.ChildAccount;
+import com.access.platform.library.model.DataFlag;
+import com.access.platform.library.model.DataType;
+import com.access.platform.library.model.Dialog;
+import com.access.platform.library.model.DialogService;
+import com.access.platform.library.model.DialogType;
+import com.access.platform.library.model.DynamicType;
+import com.access.platform.library.model.GoodsItem;
+import com.access.platform.library.model.InitInfo;
+import com.access.platform.library.model.OrderInfo;
+import com.access.platform.library.model.PayInfo;
+import com.access.platform.library.model.PayType;
+import com.access.platform.library.model.SdkViewFlag;
+import com.access.platform.library.model.UserInfo;
+import com.access.platform.library.model.notify.CoreDataNotify;
+import com.access.platform.library.model.notify.CorePayNotify;
+import com.access.platform.library.model.notify.CoreSystemNotify;
+import com.access.platform.library.model.notify.CoreUINotify;
+import com.access.platform.library.model.notify.CoreUserNotify;
+import com.access.platform.library.model.notify.jni.NotifyData;
+import com.alibaba.fastjson.JSON;
+import com.hoolai.access.open.crash.CrashSightUtils;
+import com.hoolai.access.open.fastaccess.channel.request.EventType;
+import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
+import com.hoolai.access.open.fastaccess.channel.request.PayParams;
+import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
+import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
+import com.hoolai.access.open.fastaccess.channel.request.ShareType;
+import com.hoolai.access.open.fastaccess.channel.result.InitResult;
+import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
+import com.hoolai.access.open.fastaccess.channel.test.TestLoginActivity;
+import com.hoolai.access.open.fastaccess.interf.HLShareListener;
+import com.hoolai.access.open.fastaccess.interf.OaidHandler;
+import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
+import com.hoolai.access.open.fastaccess.utils.AppUtils;
+import com.hoolai.access.open.fastaccess.utils.FileUtils;
+import com.hoolai.access.open.fastaccess.utils.Logger;
+import com.hoolai.access.open.fastaccess.utils.NetUtils;
+import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
+import com.hoolai.access.open.fastaccess.utils.ResUtils;
+import com.hoolai.access.open.fastaccess.utils.SPUtils;
+import com.hoolai.access.open.fastaccess.utils.SysUtil;
+import com.hoolai.access.open.fastaccess.utils.ToastUtils;
+import com.hoolai.access.open.fastaccess.utils.VersionUtils;
+import com.hoolai.access.open.fastaccess.view.CommonDialog;
+import com.hoolai.access.open.fastaccess.view.HLAgreementDialog;
+import com.hoolai.access.open.fastaccess.view.LoadingManager;
+import com.hoolai.access.open.fastaccess.webview.HLBrowserActivity;
+
+import java.io.File;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * @author: zhengyingbing
+ * @desc: 渠道实现类（默认）
+ * @date: 2021/10/20 17:20
+ */
+public class ChannelInterfaceProxyDefault implements ChannelInterface{
+    private volatile String message = "";//来自JNI层的消息通知
+    private Activity mTopActivity;//最顶层的Activity
+    private boolean isShowedSplash;
+    private boolean isOaidCallback;
+    private float amount;
+    public ChannelInterfaceProxyDefault(AbstractChannelInterfaceImpl abstractChannelInterface) {
+    }
+
+    @Override
+    public void onCreate(Activity activity) {
+        HomeKeyReceiver receiver = new HomeKeyReceiver();
+        activity.getApplicationContext().registerReceiver(receiver, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
+        AppUtils.init(activity.getApplicationContext());
+        ResUtils.init(activity.getApplicationContext());
+        mTopActivity = activity;
+        if (isShowedSplash){
+            initJNI(activity);
+        }else{
+            isShowedSplash = true;
+            Intent intent = new Intent(activity, HLSplashActivity.class);
+            intent.putExtra(HLSplashActivity.IS_GAME_APK, true);
+            intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, android.R.color.white);
+            activity.startActivityForResult(intent, AbstractChannelInterfaceImpl.SPLASH_REQUEST_CODE);
+        }
+    }
+
+    @Override
+    public void onStart(Activity activity) {
+        Logger.i("default.onStart");
+        HomeKeyReceiver.stop = false;
+    }
+
+    @Override
+    public void onResume(Activity activity) {
+        Logger.i("default.onResume");
+    }
+
+    @Override
+    public void onRestart(Activity activity) {
+        Logger.i("default.onRestart");
+    }
+
+    @Override
+    public void onPause(Activity activity) {
+        Logger.i("default.onPause");
+    }
+
+    @Override
+    public void onStop(Activity activity) {
+        Logger.i("default.onStop");
+        HomeKeyReceiver.stop = true;
+    }
+
+    @Override
+    public void onDestroy(Activity activity) {
+        Logger.i("default.onDestroy");
+    }
+
+    @Override
+    public void onActivityResult(Activity activity, int requestCode, int resultCode, Intent data) {
+        Logger.i("default.onActivityResult");
+        initJNI(activity);
+    }
+
+    private void initJNI(Activity activity) {
+        AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
+        AccessDynamicMgr.dynamicInstance().SetOutputLevel(3);
+        File filesDir = activity.getApplicationContext().getFilesDir();
+        String sandboxPath = filesDir.getAbsolutePath();
+        String resPath = activity.getApplicationContext().getExternalFilesDir("").getAbsolutePath();
+        if (!FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access.config", resPath)
+                || !FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access_localization.ini", resPath)) {
+            Logger.e("配置文件不存在!");
+        }else{
+            register(activity);
+            AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, true);
+        }
+    }
+
+    @Override
+    public void onNewIntent(Intent intent) {
+        Logger.i("default.onNewIntent");
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        Logger.i("default.onSaveInstanceState");
+    }
+
+    @Override
+    public void onBackPressed() {
+        Logger.i("default.onBackPressed");
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        Logger.i("default.onRequestPermissionsResult");
+        for (String permission : permissions){
+            boolean showDialog = SPUtils.getInstance().getStatus(permission + PermissionUtils.SHOW_REFUSED_TIP);
+            Logger.i(permission + "是否显示拒绝提示框:" + showDialog);
+            if (requestCode == permission.hashCode() && grantResults[0] != PackageManager.PERMISSION_GRANTED
+                    && showDialog){
+                PermissionUtils.showDialog(mTopActivity, permission);
+            }
+        }
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        Logger.i("default.dispatchKeyEvent");
+        return false;
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        Logger.i("default.dispatchTouchEvent");
+        return false;
+    }
+
+    @Override
+    public void login() {
+        Logger.i("default.login");
+        TestLoginActivity.start(mTopActivity);
+    }
+
+    @Override
+    public void logout() {
+        Logger.i("default.logout");
+        AccessUserMgr.userInstance().Logout();
+    }
+
+    @Override
+    public void exit() {
+        Logger.i("default.exit");
+        CommonDialog dialog = new CommonDialog(mTopActivity);
+        dialog.setTitle("提示").setContent("请选择退出方式~")
+                .setCancelBtnStr("自定义退出").setConfirmBtnStr("直接退出")
+                .setCancelClickListener(new CommonDialog.OnCancelClickListener() {
+                    @Override
+                    public void cancel() {
+                        FastSdk.hlSystemListener.onCustomExit();
+                    }
+                }).setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
+            @Override
+            public void confirm() {
+                FastSdk.hlSystemListener.onExitSuccess("退出成功");
+            }
+        }).show();
+    }
+
+    @Override
+    public void pay(PayParams payParams) {
+        Logger.i("default.pay:"+payParams.toString());
+        amount = Float.valueOf(payParams.getAmount()) / 100;
+        PayInfo mPayInfo = new PayInfo();
+        mPayInfo.setGoodsName(payParams.getItemName());
+        mPayInfo.setGoodsId(payParams.getItemId());
+        mPayInfo.setPrice(payParams.getAmount());
+        String currency = payParams.getCurrency();
+        mPayInfo.setCurrency(TextUtils.isEmpty(currency) ? "CNY" : currency);
+        mPayInfo.setGameInfo(payParams.getCallbackInfo());
+        mPayInfo.setNotifyUrl(payParams.getNotifyUrl());
+        AccessPayMgr.payInstance().CheckPay(mPayInfo);
+    }
+
+    @Override
+    public void report(EventType eventType, PlayerInfo playerInfo) {
+        Logger.d("default.report.PlayerInfo:" + playerInfo.toString());
+        Map<DataFlag, String> data = new HashMap<>();
+        data.put(DataFlag.ZONE_NAME,playerInfo.getZoneName());
+        data.put(DataFlag.ZONE_ID,playerInfo.getZoneId());
+        data.put(DataFlag.SERVER_NAME,playerInfo.getServerName());
+        data.put(DataFlag.SERVER_ID,playerInfo.getServerId());
+        data.put(DataFlag.ROLE_NAME,playerInfo.getRoleName());
+        data.put(DataFlag.ROLE_ID,playerInfo.getRoleId());
+        data.put(DataFlag.ROLE_LEVEL,playerInfo.getRoleLevel());
+        data.put(DataFlag.PARTYNAME,playerInfo.getPartyName());
+        data.put(DataFlag.VIP,playerInfo.getVip());
+        data.put(DataFlag.BALANCE,playerInfo.getBalance());
+        data.put(DataFlag.CLASSFIELD, playerInfo.getClassField());
+        data.put(DataFlag.EXTRA, playerInfo.getExtra());
+        data.put(DataFlag.PHYLUM, playerInfo.getPhylum());
+        data.put(DataFlag.EXTEND_ACTION, playerInfo.getExtendAction());
+        DataType dataType = DataType.dataFlag(eventType.getType());
+        Logger.i("开始报送：类型：" + eventType.getType() + "， 内容：" + data);
+        AccessDataMgr.dataInstance().SendData(dataType, data);
+        if (null != mTopActivity){
+            mTopActivity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
+                    CommonDialog dialog = new CommonDialog(activity);
+                    dialog.setTitle(eventType.getDesc()).setContent(playerInfo.toString())
+                            .setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
+                                @Override
+                                public void confirm() {
+
+                                }
+                            }).show();
+                }
+            });
+        }else {
+            ToastUtils.toast("mTopActivity是空的");
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(Activity activity, Configuration newConfig, Resources res) {
+        Logger.i("default.onConfigurationChanged");
+        if (newConfig.fontScale != 1)//非默认值
+            getResources(res);
+    }
+
+    @Override
+    public void getChannelInterface() {
+
+    }
+
+    @Override
+    public boolean checkPermission(Activity activity, String permission, boolean showRefusedTip) {
+        if (activity == null){
+            Logger.i("default.checkPermission: Activity can not be null!");
+            return false;
+        }
+        return PermissionUtils.checkPermission(activity, permission, showRefusedTip);
+    }
+
+    @Override
+    public Resources getResources(Resources res) {
+//        Resources res = super.getResources();
+        if (res.getConfiguration().fontScale != 1) {//非默认值
+            Configuration newConfig = new Configuration();
+            newConfig.setToDefaults();//设置默认
+            res.updateConfiguration(newConfig, res.getDisplayMetrics());
+        }
+        return res;
+    }
+
+    @Override
+    public void queryGoodsInfo() {
+        List<GoodsInfo> list = new ArrayList<>();
+        for (int i=0; i<6; i++){
+            GoodsInfo info = new GoodsInfo();
+            info.setItemName("商品" + i);
+            info.setItemId("item_" + i);
+            info.setItemPrice(i + "00");
+            list.add(info);
+        }
+        FastSdk.hlPaymentListener.onQuerySuccess(list);
+    }
+
+    @Override
+    public void setRpc(String pwd, String host) {
+
+    }
+
+    @Override
+    public void setProxy(String pwd, String host, String port) {
+
+    }
+
+    @Override
+    public void setOutputLevel() {
+        Logger.i("default.设置jni日志级别");
+        AccessDynamicMgr.dynamicInstance().SetOutputLevel(3);
+    }
+
+    protected static void showAgreementDialog(final Context context, Map<String, String> map) {
+        String message = map.get("message");
+        Logger.i("default.message:" + message);
+        //部分应用名带书名号，故只处理第一个逗号之后的内容
+        String str0 = message.replace(message.substring(0, message.indexOf("，") + 1), "");
+        SpannableStringBuilder ssb = new SpannableStringBuilder();
+        ssb.append(message);
+        Pattern pattern = Pattern.compile("《(.*?)》");
+        Matcher matcher = pattern.matcher(str0);
+        try{
+            int i = 0;
+            while(matcher.find()){
+                String url = map.get(String.valueOf(i));
+                String str = matcher.group();
+                ssb.setSpan(new ClickableSpan() {
+                    @Override
+                    public void onClick(View widget) {
+//                        HLWebViewDialog dialog = new HLWebViewDialog(context);
+//                        dialog.setTitle(str).setWebUrl(url).show();
+                        HLBrowserActivity.start(context, url);
+                    }
+                    @Override
+                    public void updateDrawState(TextPaint ds) {
+                        super.updateDrawState(ds);
+                        ds.setColor(Color.parseColor("#1992CF"));
+                        ds.setUnderlineText(false);
+                        ds.clearShadowLayer();
+                    }
+                },  message.indexOf(str), message.indexOf(str) + str.length(),0);
+                i++;
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+
+        HLAgreementDialog dialog = new HLAgreementDialog(context);
+        dialog.setTitle(AccessFetchMgr.fetchInstance().LocalizationDes("tip"))
+                .setContent(ssb)
+                .setConfirmClickListener(new HLAgreementDialog.OnConfirmClickListener() {
+                    @Override
+                    public void confirm() {
+                        AccessDynamicMgr.dynamicInstance().FinishDialog();
+                    }
+                }).setCancelClickListener(new HLAgreementDialog.OnCancelClickListener() {
+            @Override
+            public void cancel() {
+                AccessDynamicMgr.dynamicInstance().CancelDialog();
+            }
+        }).show();
+    }
+
+    @Override
+    public void share(Activity activity, ShareType shareType, ShareParams shareParams, HLShareListener shareListener) {
+        if (null != activity && null != shareType && null != shareParams && null != shareParams.getShareUrl()){
+            ToastUtils.toast("分享功能已正确接入，接入渠道包方可测试完整功能");
+        }else{
+            ToastUtils.toast("请检查参数是否为空");
+        }
+    }
+
+    protected void register(final Activity activity) {
+
+        try {
+            ApplicationInfo applicationInfo = activity.getPackageManager().getApplicationInfo(activity.getPackageName(), 0);
+            String applicationName = (String) activity.getPackageManager().getApplicationLabel(applicationInfo);
+            AccessDynamicMgr.dynamicInstance().UpdateAppInfo(AppInfoType.AppName, applicationName);
+            Logger.i("上传应用名称");
+        } catch (PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+        }
+        AccessDataMgr.dataInstance().Register(AdType.Access, new CoreDataNotify() {
+            @Override
+            public void ReportData(NotifyData notifyData) {
+                Logger.i("收到报送回调: " + notifyData.getExtendAction());
+                if ("open_app".equals(notifyData.getExtendAction())){
+                    String udid = String.valueOf(notifyData.getGameData().get("udid"));
+                    if (TextUtils.isEmpty(udid) || "null".equalsIgnoreCase(udid)){
+                        Logger.i("注意：udid是null或'null'");
+                    }else{
+                        Logger.i("udid：" + udid);
+                        CrashSightUtils.setUserId(udid);
+                    }
+                }
+            }
+        });
+
+        //动态下发提示和弹窗
+        AccessConfigMgr.cfgInstance().Register(new CoreUINotify() {
+            @Override
+            public void CloseCurrentView() {
+
+            }
+
+            @Override
+            public void ShowSDKView(SdkViewFlag sdkViewFlag) {
+                TestLoginActivity.start(activity)  ;
+            }
+
+            @Override
+            public void PopAloneToast(String message) {
+                Logger.i("register callback CoreUINotify PopAloneToast:"+message);
+                if (TextUtils.isEmpty(message)){
+                    return;
+                }
+                activity.runOnUiThread(() -> {
+                    ToastUtils.toast(message);
+                });
+            }
+
+            @Override
+            public void PopViewToast(String message) {
+                Logger.i("register callback CoreUINotify PopViewToast:"+message);
+                if (TextUtils.isEmpty(message)){
+                    return;
+                }
+                Logger.i("popViewToast:"+message);
+                activity.runOnUiThread(() -> ToastUtils.toast(message));
+                if (message.equals("授权信息不正确")){
+                    FastSdk.hlAccountListener.onLoginFailed(message);
+                }
+            }
+
+            @Override
+            public void PopDialog(Dialog dialog) {
+                DialogType type = dialog.getType();
+                message = dialog.getMap().get("message");
+                DialogService service = dialog.getService();
+                Logger.i("register callback dialog:"+ message+",type:"+type+",service:"+service);
+
+                if (service == DialogService.POLICY_AUTH){
+                    activity.runOnUiThread(() -> {
+                        try {
+                            showAgreementDialog(activity, dialog.getMap());
+                        }catch (Exception e){
+                            CrashSightUtils.report(mTopActivity.getApplicationContext(), e);
+                            Logger.i("关闭隐私弹框时异常：" + e.getMessage());
+                        }
+                    });
+                }else if (service == DialogService.COMMON_TIP){
+                    mTopActivity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
+                            if (TextUtils.isEmpty(title)){
+                                title = "提示";
+                            }
+                            CommonDialog commonDialog = new CommonDialog(mTopActivity);
+                            commonDialog.setTitle(title).setContent(message).setConfirmClickListener(() -> {
+                                AccessDynamicMgr.dynamicInstance().FinishDialog();
+                            });
+
+                            if (type == DialogType.NON_MODAL){
+                                commonDialog.setCancelClickListener(new CommonDialog.OnCancelClickListener() {
+                                    @Override
+                                    public void cancel() {
+                                        AccessDynamicMgr.dynamicInstance().CancelDialog();
+                                    }
+                                });
+                            }
+                            commonDialog.show();
+                        }
+                    });
+
+                }else if (service == DialogService.REAL_AUTH_NAME){
+                    //打开实名界面
+//                    mImpl.onRealName(activity);
+                }else if (service == DialogService.CHILD_ACCOUNT){
+                    Logger.i("JNI通知开启小号HLSubAccountActivity界面");
+                    //通知登录模块关闭登录界面
+                    //closeLoginView();
+                    //跳转小号选择界面
+                    List<ChildAccount> childAccounts = AccessFetchMgr.fetchInstance().AccountChildren();
+                    Logger.i("获取小号列表，数量：" + childAccounts.size());
+                    if (childAccounts.size() > 0){
+                        //跳转到HLSubAccountActivity
+                    }
+                    return;
+                }else{
+                    if (TextUtils.isEmpty(message)){
+                        message = "这里展示了一个message回调为空的dialog通知";
+                    }
+                    String finalMessage = message;
+                    activity.runOnUiThread(() -> {
+                        //这里的弹窗模块和account/pay模块有联动,需要定义接口联动调用
+                        new AlertDialog.Builder(activity)
+                                .setMessage(finalMessage)
+                                .setPositiveButton("OK", (dialog1, which) -> {
+                                    ToastUtils.toast("ok");
+                                    AccessDynamicMgr.dynamicInstance().FinishDialog();
+                                }).show();
+                    });
+                }
+            }
+
+            @Override
+            public void ShowLoading(String message) {
+                Logger.i("show loading：" + message);
+                Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
+                Logger.i("当前栈顶Activity:"+mTopActivity.getClass());
+                activity.runOnUiThread(() -> {
+                    LoadingManager.show(activity, message);
+                });
+            }
+
+            @Override
+            public void HideLoading() {
+                Logger.i("hide loading...");
+                mTopActivity.runOnUiThread(() -> {
+                    LoadingManager.hide();
+                });
+
+            }
+        });
+
+        //初始化回调
+        AccessConfigMgr.cfgInstance().Register(new CoreSystemNotify() {
+            @Override
+            public void DoLoadingUI() {
+                //这里有回调标识可以获取配色方案
+            }
+
+            @Override
+            public void LoadSystemSuccess() {
+                //与隐私弹框时机相同，但只回调其中一个
+                updateDeviceInfo(activity);
+                setOaid(activity);
+                setOaid(0);
+            }
+
+            @Override
+            public void InitSuccess(InitInfo initInfo) {
+                Logger.i("JNI初始化成功，初始化结果：" + initInfo.toString());
+                GlobalConfig.uiType = initInfo.getUiType();
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        InitResult initResult = new InitResult();
+                        initResult.setChannelId(initInfo.getChannelId());
+                        initResult.setGameId(initInfo.getGameId());
+                        initResult.setChannel(initInfo.getChannel());
+                        FastSdk.hlSystemListener.onInitSuccess(initResult);
+                    }
+                });
+            }
+
+            @Override
+            public void InitFailed() {
+                Logger.i("JNI初始化失败");
+                activity.runOnUiThread(() -> FastSdk.hlSystemListener.onInitFailed("初始化失败!"));
+
+            }
+        });
+
+        //登录回调
+        AccessConfigMgr.cfgInstance().Register(new CoreUserNotify() {
+            @Override
+            public void LoginSuccess(UserInfo userInfo) {
+                Logger.i("register 登录成功:"+userInfo.toString());
+                //这里应该是去判断一下当前小号界面和登录界面是否已经关闭,如果未关闭需要执行关闭操作
+
+                try {
+                    Logger.i("关闭登录和小号界面!");
+                    AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.open.fastaccess.channel.test.TestLoginActivity"));
+                }catch (ClassNotFoundException e) {
+                    e.printStackTrace();
+                }
+                LoginResult loginResult = new LoginResult();
+                long uid = userInfo.getUid();
+                loginResult.setUid(uid);
+                loginResult.setChannelUid(userInfo.getChannelUid());
+                loginResult.setAccessToken(userInfo.getAccessToken());
+                loginResult.setChannel(userInfo.getChannel());
+                loginResult.setNickName(uid+"");
+                loginResult.setServerArea(userInfo.getServerArea());
+                CrashSightUtils.setUserId(loginResult.getUid() + "");
+                activity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginSuccess(loginResult));
+            }
+
+            @Override
+            public void RefreshUser(UserInfo userInfo) {
+                Logger.i("RefreshUser:"+userInfo.toString());
+            }
+
+            @Override
+            public void LoginFailed() {
+                Logger.i("登录失败");
+                activity.runOnUiThread(() -> {
+                    LoadingManager.hide();
+                    FastSdk.hlAccountListener.onLoginFailed("登录失败");
+                });
+            }
+
+            @Override
+            public void Logout() {
+                Logger.i("登出logout");
+                activity.runOnUiThread(() -> FastSdk.hlAccountListener.onLogout(""));
+            }
+        });
+
+        //支付回调
+        AccessConfigMgr.cfgInstance().Register(new CorePayNotify() {
+            @Override
+            public void CheckOk(List<PayType> payTypeList) {
+                Logger.i("checkOk:"+ JSON.toJSONString(payTypeList));
+                //拉起微信/支付宝支付界面
+            }
+
+            @Override
+            public void AttachmentSuccess(PayType payType, OrderInfo orderInfo) {
+                Logger.i("沙箱支付下单回调:" + orderInfo.toString());
+                String sandbox = orderInfo.getOptInfo().get("sandbox");
+                String title = TextUtils.equals("true", sandbox) ? "沙箱环境" : "正式环境";
+                StringBuffer sb = new StringBuffer();
+                sb.append("\n").append("角色ID：").append(orderInfo.getOptInfo().get("roleId"));
+                sb.append(", ").append("角色名称：").append(orderInfo.getOptInfo().get("roleName"));
+                sb.append("\n").append("角色等级：").append(orderInfo.getOptInfo().get("roleLevel"));
+                sb.append(", ").append("区服ID：").append(orderInfo.getOptInfo().get("zoneId"));
+                sb.append("\n").append("大区ID：").append(orderInfo.getOptInfo().get("serverId"));
+                sb.append(", ").append("充值金额：").append(amount);
+                final String str1 = sb.toString();
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        CommonDialog dialog = new CommonDialog(activity);
+                        dialog.setTitle(title).setContent(str1).setConfirmClickListener(() -> {
+                            AccessPayMgr.payInstance().FinishOrder(orderInfo.getOrderId());
+                        }).setCancelClickListener(() -> FastSdk.hlPaymentListener.onPayFailed("login cancel")).show();
+                    }
+                });
+
+            }
+
+            @Override
+            public void PaySuccess() {
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        FastSdk.hlPaymentListener.onPaySuccess("");
+                    }
+                });
+            }
+
+            @Override
+            public void PayFailed() {
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        FastSdk.hlPaymentListener.onPayFailed("");
+                    }
+                });
+            }
+
+            @Override
+            public void GoodsList(List<GoodsItem> items) {
+                List<GoodsInfo> products = new ArrayList<>();
+                GoodsInfo productInfo;
+                for (GoodsItem item : items){
+                    productInfo = new GoodsInfo();
+                    productInfo.setItemPrice(item.getItemPrice());
+                    productInfo.setItemId(item.getItemId());
+                    productInfo.setItemName(item.getItemName());
+                    productInfo.setShowTag(item.getShowTag());
+                    productInfo.setItemCount(item.getItemCount());
+                    products.add(productInfo);
+                }
+                FastSdk.hlPaymentListener.onQuerySuccess(products);
+            }
+        });
+    }
+
+    public synchronized void setOaid(Activity activity){
+        Logger.i("default.开始获取oaid");
+        long startTime = System.currentTimeMillis();
+        try {
+            Class<?> cls = Class.forName("com.hoolai.access.oaid.OaidUtils");
+            Class<?> callback = Class.forName("com.hoolai.access.oaid.OaidInterface");
+            OaidHandler mHandler = new OaidHandler(str -> {
+                isOaidCallback = true;
+                if (System.currentTimeMillis() - startTime <= 2000){
+                    Logger.i("default.上传oaid:" + str);
+                    if (!TextUtils.isEmpty(str)) {
+                        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
+                    }
+                }
+            });
+            Object mObj = Proxy.newProxyInstance(getClass().getClassLoader(), new Class[]{callback}, mHandler);
+            Method mMethod = cls.getDeclaredMethod("getOaid", new Class[]{Activity.class, callback});
+            mMethod.invoke(cls.newInstance(), new Object[]{activity, mObj});
+            Handler handler = new Handler();
+            handler.postDelayed(() -> {
+                if (!isOaidCallback){
+                    Logger.i("default.未获取到oaid, 初始化assets配置");
+                }
+            }, 2000);
+
+        } catch (Exception e) {
+            Logger.i("default.未接入oaid, 初始化assets配置");
+        }
+    }
+
+    public void setOaid(int timeout){
+        if (timeout <= 2000){
+            Logger.i("default.检测oaid获取：" + timeout);
+            try {
+                Thread.sleep(500);
+                setOaid(timeout + 500);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+    protected void updateDeviceInfo(Activity activity) {
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Mac, SysUtil.getMacFromHardware());
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Disk, SysUtil.getSDCardMemory(activity, 0));
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Ratio, SysUtil.getRatio(activity));
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AvailableMemory, SysUtil.getAvailMemory(activity));
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Memory, String.valueOf(SysUtil.getTotalMemory()));
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Cpu, String.valueOf(SysUtil.getCpuInfo()));
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Carrier, SysUtil.getCarrier(activity));
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Imei, String.valueOf(SysUtil.getImei(activity)));
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AppVersion, SysUtil.getAppVersionName(activity.getApplicationContext()));
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.SdkVersion, VersionUtils.getSdkVersion(activity));
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Network, NetUtils.isWifi(activity) ? "wifi" : "flow");
+        LocaleList locales;
+        String toLanguageTags = null;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
+            locales = activity.getResources().getConfiguration().getLocales();
+            toLanguageTags = locales.toLanguageTags();
+        }
+        if (TextUtils.isEmpty(toLanguageTags)) {
+            toLanguageTags = "zh-Hans-CN";
+        }
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Language, toLanguageTags);
+    }
+}
