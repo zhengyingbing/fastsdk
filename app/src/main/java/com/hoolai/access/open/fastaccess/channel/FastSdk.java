@@ -168,6 +168,7 @@ public class FastSdk {
         AbstractApplicationImpl.getInstance(application).onApplicationCreate(application);
     }
     public static void attachBaseContext(Application application, Context context){
+        SPUtils.getInstance().init(context);
         AbstractApplicationImpl.getInstance(application).attachBaseContext(application, context);
     }
     public static void onConfigurationChanged(Activity activity, Configuration configuration, Resources res) {
