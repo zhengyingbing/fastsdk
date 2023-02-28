@@ -623,6 +623,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
                 try {
                     Logger.i("关闭登录和小号界面!");
+                    TestLoginActivity.saveAccountInfo();
                     AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.open.fastaccess.channel.test.TestLoginActivity"));
                 }catch (ClassNotFoundException e) {
                     e.printStackTrace();
