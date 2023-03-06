@@ -271,7 +271,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     //跳转小号选择界面
                     List<ChildAccount> childAccounts = AccessFetchMgr.fetchInstance().AccountChildren();
                     Logger.i("获取小号列表，数量：" + childAccounts.size());
-                    if (childAccounts.size() > 0){
+                    if (childAccounts != null && childAccounts.size() > 0){
                         //跳转到HLSubAccountActivity
                         activity.runOnUiThread(() ->
                                 mImpl.startSubAccount(activity)
@@ -349,6 +349,11 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             public void InitFailed() {
                 Logger.i("JNI初始化失败");
                 activity.runOnUiThread(() -> FastSdk.hlSystemListener.onInitFailed("初始化失败!"));
+
+            }
+
+            @Override
+            public void LoadHotFix(String hotfixPath) {
 
             }
         });
@@ -502,6 +507,14 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             return false;
         }
         return PermissionUtils.checkPermission(activity, permission, showRefusedTip);
+    }
+
+    @Override
+    public void checkPermissions(Activity activity, String[] permissions, boolean showRefusedTip) {
+        if (activity == null){
+            Logger.i("checkPermission: Activity can not be null!");
+        }
+        PermissionUtils.checkPermissions(activity, permissions, showRefusedTip);
     }
 
     private void update(Activity activity){

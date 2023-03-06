@@ -21,7 +21,6 @@ public class PermissionUtils {
     public static final String SHOW_REFUSED_TIP = "showRefusedTip";
 
     public static boolean checkPermission(Activity activity, String permission, boolean showRefusedTip){
-        SPUtils.getInstance().setStatus(permission + SHOW_REFUSED_TIP, showRefusedTip);
         Logger.i("该权限" + permission + "显示拒绝提示框：" + showRefusedTip);
         try {
             Logger.i("已接入Android support-V4,开始申请权限");
@@ -36,7 +35,7 @@ public class PermissionUtils {
                     int code = permission.hashCode();
                     Class activityCompat = Class.forName("android.support.v4.app.ActivityCompat");
                     Method requestPermissions = activityCompat.getMethod("requestPermissions", Activity.class, String[].class, int.class);
-                    requestPermissions.invoke(null, activity, new String[]{permission}, code > 0 ? code : -code);
+                    requestPermissions.invoke(null, activity, new String[]{permission}, Math.abs(code));
                     SPUtils.getInstance().setStatus(permission, true);
                 }
                 return false;
@@ -55,7 +54,7 @@ public class PermissionUtils {
                         int code = permission.hashCode();
                         Class activityCompat = Class.forName("androidx.core.app.ActivityCompat");
                         Method requestPermissions = activityCompat.getMethod("requestPermissions", Activity.class, String[].class, int.class);
-                        requestPermissions.invoke(null, activity, new String[]{permission}, code > 0 ? code : -code);
+                        requestPermissions.invoke(null, activity, new String[]{permission}, Math.abs(code));
                         SPUtils.getInstance().setStatus(permission, true);
                     }
                     return false;
@@ -63,8 +62,71 @@ public class PermissionUtils {
                 return true;
             }catch (Exception e1){
                 ToastUtils.toast("未接入权限申请相关库，无法进行权限申请");
-                Logger.i("未接入androidx.core相关库，无法进行权限申请\n" + e1.getMessage());
+                Logger.i("未接入androidx.core相关库，无法进行权限申请\n" + e1.getLocalizedMessage());
                 return false;
+            }
+        }
+    }
+
+    public static void checkPermissions(Activity activity, String[] permissions, boolean showRefusedTip){
+        String[] temp = new String[permissions.length];
+        int index = 0;
+        for (String permission : permissions){
+            if (SPUtils.getInstance().getStatus(permission)){
+                temp = new String[temp.length - 1];
+                try{
+                    Class contextCompat = Class.forName("android.support.v4.content.ContextCompat");
+                    Method checkSelfPermission = contextCompat.getMethod("checkSelfPermission", Context.class, String.class);
+                    int permissionCheck = (Integer) checkSelfPermission.invoke(null, activity, permission);
+                    // 被拒过且必须授权时进行弹框提醒
+                    if (permissionCheck != PackageManager.PERMISSION_GRANTED && showRefusedTip) {
+                        showDialog(activity, permission);
+                    }
+                }catch (Exception e){
+                    try {
+                        Class contextCompat = Class.forName("androidx.core.content.ContextCompat");
+                        Method checkSelfPermission = contextCompat.getMethod("checkSelfPermission", Context.class, String.class);
+                        int permissionCheck = (Integer) checkSelfPermission.invoke(null, activity.getApplicationContext(), permission);
+                        // 被拒过且必须授权时进行弹框提醒
+                        if (permissionCheck != PackageManager.PERMISSION_GRANTED && showRefusedTip) {
+                            showDialog(activity, permission);
+                        }
+                    }catch (Exception e1){
+
+                    }
+                }
+            }else{
+                temp[index] = permission;
+                index++;
+                SPUtils.getInstance().setStatus(permission, true);
+            }
+        }
+
+        if (temp.length <= 0){
+            return;
+        }
+        StringBuffer sb = new StringBuffer();
+        for (String p : temp){
+            sb.append(p).append(", ");
+        }
+        Logger.i("真正申请的权限：" + sb.toString());
+        try {
+            Logger.i("support-V4申请权限");
+            int code = permissions[0].hashCode();
+            Class activityCompat = Class.forName("android.support.v4.app.ActivityCompat");
+            Method requestPermissions = activityCompat.getMethod("requestPermissions", Activity.class, String[].class, int.class);
+            requestPermissions.invoke(null, activity, temp, Math.abs(code));
+        }catch (Exception e){
+            Logger.i("androidx申请权限");
+            try {
+                int code = permissions[0].hashCode();
+                Class activityCompat = Class.forName("androidx.core.app.ActivityCompat");
+                Method requestPermissions = activityCompat.getMethod("requestPermissions", Activity.class, String[].class, int.class);
+                requestPermissions.invoke(null, activity, temp, Math.abs(code));
+            }catch (Exception e1){
+                ToastUtils.toast("未接入权限申请相关库，无法进行权限申请");
+                e1.printStackTrace();
+                Logger.i("未接入androidx.core相关库，无法进行权限申请\n" + e1.getMessage());
             }
         }
     }
@@ -106,4 +168,5 @@ public class PermissionUtils {
                 return "该功能用到的";
         }
     }
+
 }

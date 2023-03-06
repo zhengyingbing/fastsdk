@@ -15,6 +15,7 @@ import com.access.platform.library.AccessUserMgr;
 import com.hoolai.access.open.fastaccess.channel.AbsActivityManager;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
+import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.utils.ViewUtils;
@@ -23,6 +24,10 @@ import com.hoolai.access.open.fastaccess.view.LoadingManager;
 public class TestLoginActivity extends Activity {
     private EditText etUser, etPwd;
     private Button btnLogin;
+    private static final String KEY_USER = "user";
+    private static final String KEY_PWD = "pwd";
+    private static String user;
+    private static String pwd;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -32,12 +37,14 @@ public class TestLoginActivity extends Activity {
         AbsActivityManager.getInstance().popActivity(this);
         etUser = findViewById(ResUtils.getViewId("login_et_user"));
         etPwd = findViewById(ResUtils.getViewId("login_et_pwd"));
+        etUser.setText(SPUtils.getInstance().getStringValue(KEY_USER));
+        etPwd.setText(SPUtils.getInstance().getStringValue(KEY_PWD));
         btnLogin = findViewById(ResUtils.getViewId("login_btn"));
         btnLogin.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String user = etUser.getText().toString().trim();
-                String pwd = etPwd.getText().toString().trim();
+                user = etUser.getText().toString().trim();
+                pwd = etPwd.getText().toString().trim();
                 if (TextUtils.isEmpty(user) || TextUtils.isEmpty(pwd)) {
                     ToastUtils.toast("账号密码不符合规范");
                     Logger.i("账号密码不符合规范");
@@ -59,6 +66,11 @@ public class TestLoginActivity extends Activity {
     public static void start(Context context) {
         Intent starter = new Intent(context, TestLoginActivity.class);
         context.startActivity(starter);
+    }
+
+    public static void saveAccountInfo(){
+        SPUtils.getInstance().setStringValue(KEY_USER, user);
+        SPUtils.getInstance().setStringValue(KEY_PWD, pwd);
     }
 
     //隐身导航栏

@@ -31,7 +31,6 @@ public class Logger {
     }
 
     public static void data(String tags, String str){
-        if (!isDebug) return;
         int len = str.length();
         if (len < MAX_LEN){
             Log.i(tags, str);
@@ -47,6 +46,7 @@ public class Logger {
     }
 
     public static void d(String str){
+        if (!isDebug) return;
         int len = str.length();
         if (len < MAX_LEN){
             Log.d(TAG, str);

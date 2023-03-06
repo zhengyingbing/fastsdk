@@ -46,10 +46,8 @@ public abstract class AbstractApplicationImpl{
                 Class<?> channelInterfaceImplClass = Class.forName(className);
                 Constructor<?> constructor = channelInterfaceImplClass.getConstructor();
                 mInstance = (AbstractApplicationImpl) constructor.newInstance();
-                Logger.i("AbstractApplicationImpl.开始拷贝资源文件");
-                if(ProcessUtils.getProcessPerform(application)){
-                    mInstance.setConfig(application);
-                }
+                Logger.e("start copy resources..");
+
 //                if(mInstance.isExtendChannelApplication(application)) {
 //                    // 如果打包工具已经进行替换，这里就不需要处理了，使用空实现
 //                    mInstance = new VoidApplicationImpl();
@@ -61,6 +59,7 @@ public abstract class AbstractApplicationImpl{
                 mInstance = new VoidApplicationImpl();
             }
         }
+        mInstance.setConfig(application);
         return mInstance;
     }
     /**
@@ -91,9 +90,6 @@ public abstract class AbstractApplicationImpl{
         String resPath = application.getExternalFilesDir("").getAbsolutePath();
 
         AccessConfigMgr.cfgInstance().SetContext(application);
-
-        Logger.i("沙箱路径 ： " + sandboxPath);
-        Logger.i("资源路径 ： " + resPath);
 
         //获取代理配置文件并设置
         JSONObject jsonObject = JSON.parseObject(AssetCopyUtils.getProxyInfo(resPath));

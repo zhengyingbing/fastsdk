@@ -8,6 +8,7 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.LocaleList;
@@ -288,7 +289,8 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Imei, String.valueOf(SysUtil.getImei(activity)));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AppVersion, SysUtil.getAppVersionName(activity.getApplicationContext()));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.SdkVersion, VersionUtils.getSdkVersion(activity));
-        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Network, NetUtils.isWifi(activity) ? "wifi" : "flow");
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Network, NetUtils.getNetWorkState(activity));
+        Logger.i("网络类型 == " + NetUtils.getNetWorkState(activity));
         LocaleList locales;
         String toLanguageTags = null;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
@@ -334,9 +336,12 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         }catch (Exception e){
             e.printStackTrace();
         }
-
+        String tip = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
+        if (TextUtils.isEmpty(tip)){
+            tip = "温馨提示";
+        }
         HLAgreementDialog dialog = new HLAgreementDialog(context);
-        dialog.setTitle(AccessFetchMgr.fetchInstance().LocalizationDes("tip"))
+        dialog.setTitle(tip)
         .setContent(ssb)
         .setConfirmClickListener(new HLAgreementDialog.OnConfirmClickListener() {
             @Override
@@ -349,25 +354,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
                 AccessDynamicMgr.dynamicInstance().CancelDialog();
             }
         }).show();
-
-
-//        //隐私协议弹框的建造器
-//        AgreementDialog.Builder builder = new AgreementDialog.Builder(context);
-//        builder.setMessage(ssb);
-//        builder.setTitle(AccessFetchMgr.fetchInstance().LocalizationDes("tip"));
-//        builder.setPositiveButton(new DialogInterface.OnClickListener() {
-//            public void onClick(DialogInterface dialog, int which) {
-//                dialog.dismiss();
-//                onAgreementListener.agree();
-//            }
-//        });
-//        builder.setNegativeButton(new android.content.DialogInterface.OnClickListener() {
-//            public void onClick(DialogInterface dialog, int which) {
-//                dialog.dismiss();
-//                AccessDynamicMgr.dynamicInstance().CancelDialog();
-//            }
-//        });
-//        builder.create();
 
     }
 
@@ -420,6 +406,28 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         File filesDir = activity.getApplicationContext().getFilesDir();
         String sandboxPath = filesDir.getAbsolutePath();
         String resPath = activity.getApplicationContext().getExternalFilesDir("").getAbsolutePath();
+        Logger.i("进行JNI初始化，参数false");
+        AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
+        Logger.i("进行JNI代理设置");
+        try {
+            Intent intent = activity.getIntent();
+            Uri uri = intent.getData();
+            if (uri != null){
+                String secret = uri.getQueryParameter("secret");
+                String host = uri.getQueryParameter("host");
+                String port = uri.getQueryParameter("port");
+                if (!TextUtils.isEmpty(secret) && !TextUtils.isEmpty(host) && !TextUtils.isEmpty(port)){
+                    Logger.e("secret：" + secret + "\nhost：" + host + "\nport：" + port);
+                    FastSdk.setProxy(secret.replace(" ", "+"), host, port);
+                    Logger.e("start print log..");
+                    Logger.isDebug = true;
+                }
+            }else{
+                Logger.e("no proxy..");
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+        }
 
         AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
 

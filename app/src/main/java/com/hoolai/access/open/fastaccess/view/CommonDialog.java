@@ -3,6 +3,7 @@ package com.hoolai.access.open.fastaccess.view;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.graphics.drawable.StateListDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.KeyEvent;
@@ -68,7 +69,10 @@ public class CommonDialog extends Dialog {
         cancelBtn = findViewById(ResUtils.getViewId("hl_dialog_cancel"));
         confirmBtn = findViewById(ResUtils.getViewId("hl_dialog_confirm"));
 
-        confirmBtn.setBackground(ColorUtils.getBtnDrawable());
+        StateListDrawable stateListDrawable = ColorUtils.getBtnDrawable();
+        if (stateListDrawable.getState().length > 0){
+            confirmBtn.setBackground(stateListDrawable);
+        }
         titleTv.setText(titleStr);
         contentTv.setText(contentStr);
 

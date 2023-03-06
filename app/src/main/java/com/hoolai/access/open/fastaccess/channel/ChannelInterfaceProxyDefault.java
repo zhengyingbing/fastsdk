@@ -335,6 +335,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     }
 
     @Override
+    public void checkPermissions(Activity activity, String[] permissions, boolean showRefusedTip) {
+
+    }
+
+    @Override
     public Resources getResources(Resources res) {
 //        Resources res = super.getResources();
         if (res.getConfiguration().fontScale != 1) {//非默认值
@@ -627,6 +632,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                 activity.runOnUiThread(() -> FastSdk.hlSystemListener.onInitFailed("初始化失败!"));
 
             }
+
+            @Override
+            public void LoadHotFix(String hotfixPath) {
+
+            }
         });
 
         //登录回调
@@ -638,6 +648,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
                 try {
                     Logger.i("关闭登录和小号界面!");
+                    TestLoginActivity.saveAccountInfo();
                     AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.open.fastaccess.channel.test.TestLoginActivity"));
                 }catch (ClassNotFoundException e) {
                     e.printStackTrace();
@@ -799,7 +810,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Imei, String.valueOf(SysUtil.getImei(activity)));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AppVersion, SysUtil.getAppVersionName(activity.getApplicationContext()));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.SdkVersion, VersionUtils.getSdkVersion(activity));
-        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Network, NetUtils.isWifi(activity) ? "wifi" : "flow");
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Network, NetUtils.getNetWorkState(activity));
         LocaleList locales;
         String toLanguageTags = null;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
