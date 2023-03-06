@@ -10,12 +10,14 @@ import android.content.res.Resources;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -49,6 +51,7 @@ public class MainActivity extends Activity {
 
     private int height;
     private int width;
+    private EditText etIP, etPort;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -59,28 +62,38 @@ public class MainActivity extends Activity {
         initBtn = findViewById(R.id.initBtn);
         scrollView = findViewById(R.id.main_scrollview);
         linearLayout = findViewById(R.id.main_linearlayout);
+        etIP = findViewById(R.id.ip_et);
+        etPort = findViewById(R.id.port_et);
 
         DisplayMetrics displayMetrics = new DisplayMetrics();
         getWindowManager().getDefaultDisplay().getRealMetrics(displayMetrics);
         this.width = displayMetrics.widthPixels;
         this.height = displayMetrics.heightPixels;
+        initSdk();
+    }
 
+    private void initSdk(){
+        setText("调用初始化");
+        String ip = etIP.getText().toString();
+        String port = etPort.getText().toString();
+        if (!TextUtils.isEmpty(ip) && !TextUtils.isEmpty(port)){
 
+            FastSdk.setProxy("123456", ip, port);
+        }
         Logger.i("版本号：--------------" + VersionUtils.getSdkVersion(this));
         //声明系统回调（初始化，退出，版本升级）监听
         FastSdk.hlSystemListener = new HLSystemListener() {
             @Override
             public void onInitSuccess(InitResult initResult) {
-                boolean hasAgreePermission = FastSdk.checkPermission(MainActivity.this,
-                        Manifest.permission.WRITE_EXTERNAL_STORAGE, false);
-                if (hasAgreePermission){
-                    //处理游戏下一步逻辑，如果该权限不会卡游戏，就在条件外面处理游戏逻辑
-                }
+//                boolean hasAgreePermission = FastSdk.checkPermission(MainActivity.this,
+//                        Manifest.permission.WRITE_EXTERNAL_STORAGE, false);
+//                if (hasAgreePermission){
+//                    //处理游戏下一步逻辑，如果该权限不会卡游戏，就在条件外面处理游戏逻辑
+//                }
 
                 isInit = true;
                 Logger.data("fastsdkdemo","初始化成功");
                 setText("    >>初始化成功");
-                initBtn.setVisibility(View.GONE);
                 //FastSdk.checkPermission再次执行时会弹拒绝提示框
 
             }
@@ -191,9 +204,7 @@ public class MainActivity extends Activity {
             }
         };
         FastSdk.onCreate(MainActivity.this);
-        setText("调用初始化");
     }
-
     private void hideStatusBar(){
         Window window = getWindow();
         window.setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
@@ -311,8 +322,8 @@ public class MainActivity extends Activity {
     }
 
     public void init(View v){
-        setText("调用初始化");
-        FastSdk.onCreate(this);
+
+        initSdk();
     }
 
     public void login(View v){

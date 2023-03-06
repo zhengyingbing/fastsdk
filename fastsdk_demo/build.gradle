@@ -7,7 +7,8 @@ android {
 
     defaultConfig {
 //        applicationId "com.hdll.ggplayen1"
-        applicationId "com.hoolai.sdsxszycsgdt"
+//        applicationId "com.hoolai.sdsxszycsgdt"
+        applicationId "com.hoolai.wlzq"
         minSdkVersion 21
         targetSdkVersion 32
         versionCode 1
@@ -49,6 +50,7 @@ dependencies {
 
     implementation project(":app")
     implementation files('libs\\android-support-v4.jar')
-
+    implementation 'com.hoolai.access.platform:access-native:0.1.2.1368'
+    implementation 'com.hoolai.access.crash:hoolai-crash:4.2.11@aar'
 //    implementation 'androidx.appcompat:appcompat:1.2.0'
 }

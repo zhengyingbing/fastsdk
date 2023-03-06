@@ -50,6 +50,7 @@ import com.access.platform.library.model.notify.CoreUINotify;
 import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
@@ -160,10 +161,22 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
     private void initJNI(Activity activity) {
         AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
-        AccessDynamicMgr.dynamicInstance().SetOutputLevel(3);
+
         File filesDir = activity.getApplicationContext().getFilesDir();
         String sandboxPath = filesDir.getAbsolutePath();
         String resPath = activity.getApplicationContext().getExternalFilesDir("").getAbsolutePath();
+        //获取代理配置文件并设置
+        JSONObject jsonObject = JSON.parseObject(AssetCopyUtils.getProxyInfo(resPath));
+        if (null != jsonObject){
+            String host = jsonObject.getString("host");
+            String port = jsonObject.getString("port");
+            String pwd = jsonObject.getString("pwd");
+            if (!TextUtils.isEmpty(host) && !TextUtils.isEmpty(port) && !TextUtils.isEmpty(pwd)) {
+                AccessDynamicMgr.dynamicInstance().ConfigProxy(pwd, host, port);
+                Logger.i("ChannelInterfaceProxyDefault.设置代理:" + host + ",pwd:" + pwd + ",port:" + port);
+            }
+        }
+        AccessDynamicMgr.dynamicInstance().SetOutputLevel(3);
         if (!FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access.config", resPath)
                 || !FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access_localization.ini", resPath)) {
             Logger.e("配置文件不存在!");
@@ -322,6 +335,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     }
 
     @Override
+    public void checkPermissions(Activity activity, String[] permissions, boolean showRefusedTip) {
+
+    }
+
+    @Override
     public Resources getResources(Resources res) {
 //        Resources res = super.getResources();
         if (res.getConfiguration().fontScale != 1) {//非默认值
@@ -347,12 +365,14 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
     @Override
     public void setRpc(String pwd, String host) {
-
+        Logger.i("设置代理setRpc：" + host);
+        AccessDynamicMgr.dynamicInstance().ProxyRequest(pwd, host);
     }
 
     @Override
     public void setProxy(String pwd, String host, String port) {
-
+        Logger.i("设置代理setProxy：" + host);
+        AccessDynamicMgr.dynamicInstance().ConfigProxy(pwd, host, port);
     }
 
     @Override
@@ -612,6 +632,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                 activity.runOnUiThread(() -> FastSdk.hlSystemListener.onInitFailed("初始化失败!"));
 
             }
+
+            @Override
+            public void LoadHotFix(String hotfixPath) {
+
+            }
         });
 
         //登录回调
@@ -623,6 +648,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
                 try {
                     Logger.i("关闭登录和小号界面!");
+                    TestLoginActivity.saveAccountInfo();
                     AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.open.fastaccess.channel.test.TestLoginActivity"));
                 }catch (ClassNotFoundException e) {
                     e.printStackTrace();
@@ -784,7 +810,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Imei, String.valueOf(SysUtil.getImei(activity)));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AppVersion, SysUtil.getAppVersionName(activity.getApplicationContext()));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.SdkVersion, VersionUtils.getSdkVersion(activity));
-        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Network, NetUtils.isWifi(activity) ? "wifi" : "flow");
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Network, NetUtils.getNetWorkState(activity));
         LocaleList locales;
         String toLanguageTags = null;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {

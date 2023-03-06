@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Bundle;
@@ -163,6 +164,20 @@ public class FastSdk {
         getChannelInterface().onRequestPermissionsResult(requestCode,permissions,grantResults);
     }
 
+    public static boolean hasPermission(int requestCode, String permission, int[] grantResults) {
+        if (requestCode == Math.abs(permission.hashCode())){
+            return grantResults[0] == PackageManager.PERMISSION_GRANTED;
+        }
+        return false;
+    }
+    public static boolean hasPermission(int requestCode, int position, String[] permissions, int[] grantResults) {
+        int code = Math.abs(permissions[0].hashCode());
+        if (requestCode == code){
+            return grantResults[position] == PackageManager.PERMISSION_GRANTED;
+        }
+        return false;
+    }
+
     public static void onApplicationCreate(Application application){
         AbsActivityManager.getInstance().registerActivityListener(application);
         AbstractApplicationImpl.getInstance(application).onApplicationCreate(application);
@@ -195,12 +210,20 @@ public class FastSdk {
 
     //返回false，表示已经申请过不再申请，此时不执行权限回调方法
     public static boolean checkPermission(Activity activity, String permission){
-        return getChannelInterface().checkPermission(activity, permission, true);
+        return getChannelInterface().checkPermission(activity, permission, false);
     }
 
     //当该权限不影响功能运行时，值为false，表示不显示拒绝提示框
+    /*
+    单个权限申请，被拒绝后设置是否弹出提示框
+     */
     public static boolean checkPermission(Activity activity, String permission, boolean showRefusedTip){
         return getChannelInterface().checkPermission(activity, permission, showRefusedTip);
+    }
+
+    //当该权限不影响功能运行时，值为false，表示不显示拒绝提示框
+    public static void checkPermissions(Activity activity, String[] permissions, boolean showRefusedTip){
+        getChannelInterface().checkPermissions(activity, permissions, showRefusedTip);
     }
 
     //第三方分享
