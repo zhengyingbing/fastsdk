@@ -33,7 +33,7 @@ android {
 
 dependencies {
     implementation 'com.alibaba:fastjson:1.2.78'
-    implementation 'com.hoolai.access.platform:access-native:0.1.2.1379'
+    implementation 'com.hoolai.access.platform:access-native:0.1.2.1380'
     implementation 'com.hoolai.access.crash:hoolai-crash:4.2.11@aar'
 }
 
