@@ -194,7 +194,6 @@ public class SysUtil {
             FileReader fr = new FileReader(str1);
             BufferedReader localBufferedReader = new BufferedReader(fr, 8192);
             while ((str2 = localBufferedReader.readLine()) != null) {
-                Log.i(TAG, str2);
                 if (str2 != null && str2.contains("Hardware")) {
                     String name = "";
                     String[] split = str2.split(":");

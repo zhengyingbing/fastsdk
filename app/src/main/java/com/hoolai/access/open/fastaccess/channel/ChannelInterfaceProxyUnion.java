@@ -19,6 +19,7 @@ import com.access.platform.library.model.ChildAccount;
 import com.access.platform.library.model.Dialog;
 import com.access.platform.library.model.DialogService;
 import com.access.platform.library.model.DialogType;
+import com.access.platform.library.model.DynamicType;
 import com.access.platform.library.model.GoodsItem;
 import com.access.platform.library.model.GoodsType;
 import com.access.platform.library.model.InitInfo;
@@ -46,6 +47,7 @@ import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
+import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
@@ -326,8 +328,15 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             public void LoadSystemSuccess() {
                 //与隐私弹框时机相同，但只回调其中一个
                 updateDeviceInfo(activity);
-                setOaid(activity);
-                setOaid(0);
+                String oaid = SPUtils.getInstance().getStringValue("OAID");
+                Logger.i("缓存的oaid:" + oaid);
+                if (TextUtils.equals(oaid, "0") || TextUtils.equals(oaid, "")){
+                    setOaid(activity);
+                    setOaid(0);
+                }else{
+                    AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, oaid);
+                }
+
                 mImpl.loadSystemSuccess(activity);
             }
 
