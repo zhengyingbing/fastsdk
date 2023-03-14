@@ -13,7 +13,6 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.LocaleList;
-import android.os.Looper;
 import android.text.SpannableStringBuilder;
 import android.text.TextPaint;
 import android.text.TextUtils;
@@ -251,11 +250,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                         FastSdk.hlSystemListener.onCustomExit();
                     }
                 }).setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
-            @Override
-            public void confirm() {
-                FastSdk.hlSystemListener.onExitSuccess("退出成功");
-            }
-        }).show();
+                    @Override
+                    public void confirm() {
+                        FastSdk.hlSystemListener.onExitSuccess("退出成功");
+                    }
+                }).show();
     }
 
     @Override
@@ -426,11 +425,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                         AccessDynamicMgr.dynamicInstance().FinishDialog();
                     }
                 }).setCancelClickListener(new HLAgreementDialog.OnCancelClickListener() {
-            @Override
-            public void cancel() {
-                AccessDynamicMgr.dynamicInstance().CancelDialog();
-            }
-        }).show();
+                    @Override
+                    public void cancel() {
+                        AccessDynamicMgr.dynamicInstance().CancelDialog();
+                    }
+                }).show();
     }
 
     @Override
@@ -770,16 +769,12 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         try {
             Class<?> cls = Class.forName("com.hoolai.access.oaid.OaidUtils");
             Class<?> callback = Class.forName("com.hoolai.access.oaid.OaidInterface");
-            Looper.prepare();
             OaidHandler mHandler = new OaidHandler(str -> {
                 isOaidCallback = true;
                 if (System.currentTimeMillis() - startTime <= 2000){
                     Logger.i("default.上传oaid:" + str);
                     if (!TextUtils.isEmpty(str)) {
                         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
-                        SPUtils.getInstance().setStringValue("OAID", str);
-                    }else{
-                        SPUtils.getInstance().setStringValue("OAID", "0");
                     }
                 }
             });
@@ -792,7 +787,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                     Logger.i("default.未获取到oaid, 初始化assets配置");
                 }
             }, 2000);
-            Looper.loop();
         } catch (Exception e) {
             e.printStackTrace();
             Logger.i("default.未接入oaid, 初始化assets配置");

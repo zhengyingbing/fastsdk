@@ -12,7 +12,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.LocaleList;
-import android.os.Looper;
 import android.text.SpannableStringBuilder;
 import android.text.TextPaint;
 import android.text.TextUtils;
@@ -93,7 +92,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         try {
             Class<?> cls = Class.forName("com.hoolai.access.oaid.OaidUtils");
             Class<?> callback = Class.forName("com.hoolai.access.oaid.OaidInterface");
-            Looper.prepare();
             OaidHandler mHandler = new OaidHandler(str -> {
                 isOaidCallback = true;
                 if (System.currentTimeMillis() - startTime <= 2000){
@@ -111,13 +109,16 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             Method mMethod = cls.getDeclaredMethod("getOaid", new Class[]{Activity.class, callback});
             mMethod.invoke(cls.newInstance(), new Object[]{activity, mObj});
             Handler handler = new Handler();
-            handler.postDelayed(() -> {
-                if (!isOaidCallback){
-                    Logger.i("ChannelInterfaceProxy.未获取到oaid, 初始化assets配置");
+            handler.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (!isOaidCallback) {
+                        Logger.i("ChannelInterfaceProxy.未获取到oaid, 初始化assets配置");
+                    }
                 }
             }, 2000);
-            Looper.loop();
         } catch (Exception e) {
+            e.printStackTrace();
             Logger.i("ChannelInterfaceProxy.未接入oaid, 初始化assets配置");
         }
     }
