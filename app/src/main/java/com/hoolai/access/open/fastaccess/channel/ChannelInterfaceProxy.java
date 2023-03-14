@@ -309,7 +309,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Language, toLanguageTags);
     }
 
-    protected static void showAgreementDialog(final Context context, Map<String, String> map) {
+    protected static void showAgreementDialog(final Activity context, Map<String, String> map) {
         String message = map.get("message");
         //部分应用名带书名号，故只处理第一个逗号之后的内容
         String str0 = message.replace(message.substring(0, message.indexOf("，") + 1), "");
@@ -357,7 +357,17 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         }).setCancelClickListener(new HLAgreementDialog.OnCancelClickListener() {
             @Override
             public void cancel() {
-                AccessDynamicMgr.dynamicInstance().CancelDialog();
+                Logger.i("开始执行退出");
+                context.moveTaskToBack(true);
+                context.finish();
+                //建议游戏按照下面代码逻辑，退出程序兼容性最好，否则可能会造成oppop、vivo等渠道退出不彻底，导致再次点击启动应用黑屏。
+                Intent intent = new Intent(Intent.ACTION_MAIN);
+                intent.addCategory(Intent.CATEGORY_HOME);
+                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                context.startActivity(intent);
+                android.os.Process.killProcess(android.os.Process.myPid());
+//                AccessDynamicMgr.dynamicInstance().CancelDialog();
+
             }
         }).show();
 
