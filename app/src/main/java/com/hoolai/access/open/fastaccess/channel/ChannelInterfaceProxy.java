@@ -12,6 +12,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.LocaleList;
+import android.os.Looper;
 import android.text.SpannableStringBuilder;
 import android.text.TextPaint;
 import android.text.TextUtils;
@@ -38,6 +39,7 @@ import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.NetUtils;
 import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
+import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.SysUtil;
 import com.hoolai.access.open.fastaccess.utils.VersionUtils;
 import com.hoolai.access.open.fastaccess.view.HLAgreementDialog;
@@ -91,6 +93,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         try {
             Class<?> cls = Class.forName("com.hoolai.access.oaid.OaidUtils");
             Class<?> callback = Class.forName("com.hoolai.access.oaid.OaidInterface");
+            Looper.prepare();
             OaidHandler mHandler = new OaidHandler(str -> {
                 isOaidCallback = true;
                 if (System.currentTimeMillis() - startTime <= 2000){
@@ -98,6 +101,9 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
                     if (!TextUtils.isEmpty(str)) {
                         mImpl.mOaid = str;
                         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
+                        SPUtils.getInstance().setStringValue("OAID", str);
+                    }else{
+                        SPUtils.getInstance().setStringValue("OAID", "0");
                     }
                 }
             });
@@ -110,7 +116,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
                     Logger.i("ChannelInterfaceProxy.未获取到oaid, 初始化assets配置");
                 }
             }, 2000);
-
+            Looper.loop();
         } catch (Exception e) {
             Logger.i("ChannelInterfaceProxy.未接入oaid, 初始化assets配置");
         }

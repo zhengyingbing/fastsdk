@@ -1,5 +1,3 @@
-import java.text.SimpleDateFormat
-
 plugins {
     id 'com.android.application'
     id 'maven'
@@ -43,25 +41,11 @@ uploadArchives {
         repository(url: PROJ_UPLOADE_URL) {
             authentication(userName: PROJ_UPLOADE_USERNAME, password: PROJ_UPLOADE_PASSWORD)
         }
-        pom.version = '1.0.2.9'
+        pom.version = '1.0.2.11'
         pom.artifactId = 'hoolai-core'
         pom.groupId = 'com.hoolai.access.open'
     }
 }
 ext {
-    sdkVersion = '1.0.2.9'
+    sdkVersion = '1.0.2.11'
 }
-
-//preBuild.doFirst {
-//    println("start update version")
-//    def paths = "src/main/assets/fastsdk_version.cfg"
-//    File file = new File(paths)
-//    if (!file.exists()){
-//        println("start create version.cfg文件")
-//        file.createNewFile()
-//    }
-//
-//    file.text =
-//            """FastSdkVersion: $sdkVersion
-//BuildTime: ${new SimpleDateFormat("yyMMddHHmmss").format(new Date())}"""
-//}

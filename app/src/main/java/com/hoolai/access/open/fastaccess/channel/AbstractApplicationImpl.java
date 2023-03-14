@@ -58,8 +58,8 @@ public abstract class AbstractApplicationImpl{
                 // 没有新的实现方式，还按照之前的方式处理
                 mInstance = new VoidApplicationImpl();
             }
+            mInstance.setConfig(application);
         }
-        mInstance.setConfig(application);
         return mInstance;
     }
     /**
