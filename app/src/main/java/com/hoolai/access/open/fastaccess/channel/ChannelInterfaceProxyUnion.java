@@ -330,13 +330,16 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 updateDeviceInfo(activity);
                 String oaid = SPUtils.getInstance().getStringValue("OAID");
                 Logger.i("缓存的oaid:" + oaid);
-                if (TextUtils.equals(oaid, "0") || TextUtils.equals(oaid, "")){
+                if (TextUtils.isEmpty(oaid)){
+                    SPUtils.getInstance().setStringValue("OAID", "0");
                     setOaid(activity);
                     setOaid(0);
-                }else{
+                } else if ("0".equals(oaid)){
+                    setOaid(activity);
+                    setOaid(2000);
+                } else {
                     AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, oaid);
                 }
-
                 mImpl.loadSystemSuccess(activity);
             }
 

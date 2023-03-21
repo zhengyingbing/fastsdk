@@ -93,30 +93,20 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             Class<?> cls = Class.forName("com.hoolai.access.oaid.OaidUtils");
             Class<?> callback = Class.forName("com.hoolai.access.oaid.OaidInterface");
             OaidHandler mHandler = new OaidHandler(str -> {
+                Logger.i("ChannelInterfaceProxy.callback oaid:" + str);
                 isOaidCallback = true;
-                if (System.currentTimeMillis() - startTime <= 2000){
-                    Logger.i("ChannelInterfaceProxy.上传oaid:" + str);
-                    if (!TextUtils.isEmpty(str)) {
-                        mImpl.mOaid = str;
-                        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
-                        SPUtils.getInstance().setStringValue("OAID", str);
-                    }else{
-                        SPUtils.getInstance().setStringValue("OAID", "0");
+                if (TextUtils.isEmpty(str)){
+                    SPUtils.getInstance().setStringValue("OAID", str);
+                    if (System.currentTimeMillis() - startTime <= 2000){
+                        if (!TextUtils.isEmpty(str)) {
+                            AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
+                        }
                     }
                 }
             });
             Object mObj = Proxy.newProxyInstance(getClass().getClassLoader(), new Class[]{callback}, mHandler);
             Method mMethod = cls.getDeclaredMethod("getOaid", new Class[]{Activity.class, callback});
             mMethod.invoke(cls.newInstance(), new Object[]{activity, mObj});
-            Handler handler = new Handler();
-            handler.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    if (!isOaidCallback) {
-                        Logger.i("ChannelInterfaceProxy.未获取到oaid, 初始化assets配置");
-                    }
-                }
-            }, 2000);
         } catch (Exception e) {
             e.printStackTrace();
             Logger.i("ChannelInterfaceProxy.未接入oaid, 初始化assets配置");
