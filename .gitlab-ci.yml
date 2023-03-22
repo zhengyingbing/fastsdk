@@ -9,10 +9,10 @@ build-deploy:
   stage: build-deploy
   image: sdk.wdyxgames.com:11111/base/mini-curl:0.0.6
   variables:
-    ENV: "dev"
+    ENV: "production"
     CHANNEL: "fastsdk"
   tags:
-    - k8s-dev
+    - k8s-production
   script:
     - sh script.sh build_sdk.sh
     - sh script.sh deploy_sdk.sh
