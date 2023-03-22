@@ -608,10 +608,14 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                 updateDeviceInfo(activity);
                 String oaid = SPUtils.getInstance().getStringValue("OAID");
                 Logger.i("缓存的oaid:" + oaid);
-                if (TextUtils.equals(oaid, "0") || TextUtils.equals(oaid, "")){
+                if (TextUtils.isEmpty(oaid)){
+                    SPUtils.getInstance().setStringValue("OAID", "0");
                     setOaid(activity);
                     setOaid(0);
-                }else{
+                }else if ("0".equals(oaid)){
+                    setOaid(activity);
+                    setOaid(2000);
+                }else {
                     AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, oaid);
                 }
             }
@@ -770,26 +774,23 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             Class<?> cls = Class.forName("com.hoolai.access.oaid.OaidUtils");
             Class<?> callback = Class.forName("com.hoolai.access.oaid.OaidInterface");
             OaidHandler mHandler = new OaidHandler(str -> {
+                Logger.i("default callback oaid:" + str);
                 isOaidCallback = true;
-                if (System.currentTimeMillis() - startTime <= 2000){
-                    Logger.i("default.上传oaid:" + str);
-                    if (!TextUtils.isEmpty(str)) {
-                        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
+                if (TextUtils.isEmpty(str)){
+                    SPUtils.getInstance().setStringValue("OAID", str);
+                    if (System.currentTimeMillis() - startTime <= 2000){
+                        if (!TextUtils.isEmpty(str)) {
+                            AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
+                        }
                     }
                 }
             });
             Object mObj = Proxy.newProxyInstance(getClass().getClassLoader(), new Class[]{callback}, mHandler);
             Method mMethod = cls.getDeclaredMethod("getOaid", new Class[]{Activity.class, callback});
             mMethod.invoke(cls.newInstance(), new Object[]{activity, mObj});
-            Handler handler = new Handler();
-            handler.postDelayed(() -> {
-                if (!isOaidCallback){
-                    Logger.i("default.未获取到oaid, 初始化assets配置");
-                }
-            }, 2000);
         } catch (Exception e) {
+            Logger.i("default.未接入oaid, 直接初始化assets配置");
             e.printStackTrace();
-            Logger.i("default.未接入oaid, 初始化assets配置");
         }
     }
 

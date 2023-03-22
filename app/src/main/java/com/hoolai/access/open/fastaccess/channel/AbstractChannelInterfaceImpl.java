@@ -9,7 +9,6 @@ import android.view.MotionEvent;
 
 import com.access.platform.library.AccessDataMgr;
 import com.access.platform.library.AccessDynamicMgr;
-import com.access.platform.library.AccessFetchMgr;
 import com.access.platform.library.AccessUserMgr;
 import com.access.platform.library.model.AppStatus;
 import com.access.platform.library.model.DataFlag;
