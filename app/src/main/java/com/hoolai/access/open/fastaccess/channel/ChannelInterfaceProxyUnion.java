@@ -53,6 +53,7 @@ import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -68,6 +69,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     private Activity mTopActivity;//最顶层的Activity
     public InitInfo mInitInfo;
     public static boolean isRefresh = false;
+    private static String FANGZHOU_SDK_CLASS_NAME = "com.hoolai.access.open.fastaccess.channel.data.FzDataReport";
 
     public ChannelInterfaceProxyUnion(AbstractChannelInterfaceImpl abstractChannelInterfaceImpl) {
         super(abstractChannelInterfaceImpl);
@@ -326,6 +328,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
             @Override
             public void LoadSystemSuccess() {
+                Logger.i("loadSystemSuccess");
                 //与隐私弹框时机相同，但只回调其中一个
                 updateDeviceInfo(activity);
                 String oaid = SPUtils.getInstance().getStringValue("OAID");
@@ -340,7 +343,20 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 } else {
                     AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, oaid);
                 }
+
+                registOtherDataSend(activity);
                 mImpl.loadSystemSuccess(activity);
+            }
+
+            private void registOtherDataSend(Activity activity) {
+                try {
+                    Class<?> fzClass = Class.forName(FANGZHOU_SDK_CLASS_NAME);
+                    Object obj = fzClass.newInstance();
+                    Method declaredMethod = fzClass.getMethod("update", Activity.class);
+                    declaredMethod.invoke(obj, activity);
+                } catch (Exception e) {
+                    Logger.d(" fangzhou sdk configuration not exit!");
+                }
             }
 
             @Override
