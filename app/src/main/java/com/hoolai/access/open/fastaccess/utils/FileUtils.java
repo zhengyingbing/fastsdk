@@ -15,15 +15,8 @@ public class FileUtils {
             file.delete();
             file.mkdirs();
             File outFile = new File(file, fileName);
-            if (!outFile.exists()) {
-                boolean res = outFile.createNewFile();
-                if (!res) {
-                    return false;
-                }
-            } else {
-                if (outFile.length() > 10) {//表示已经写入一次
-                    return true;
-                }
+            if (outFile.exists()) {
+                outFile.delete();
             }
             InputStream is = context.getAssets().open(fileName);
             FileOutputStream fos = new FileOutputStream(outFile);
