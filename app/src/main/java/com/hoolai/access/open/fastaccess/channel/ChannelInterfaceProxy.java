@@ -95,12 +95,11 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             OaidHandler mHandler = new OaidHandler(str -> {
                 Logger.i("ChannelInterfaceProxy.callback oaid:" + str);
                 isOaidCallback = true;
-                if (TextUtils.isEmpty(str)){
+                if (!TextUtils.isEmpty(str)){
                     SPUtils.getInstance().setStringValue("OAID", str);
                     if (System.currentTimeMillis() - startTime <= 2000){
-                        if (!TextUtils.isEmpty(str)) {
-                            AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
-                        }
+                        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
+                        mImpl.mOaid = str;
                     }
                 }
             });
