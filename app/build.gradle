@@ -31,7 +31,7 @@ android {
 
 dependencies {
     implementation 'com.alibaba:fastjson:1.2.78'
-    implementation 'com.hoolai.access.platform:access-native:0.1.2.1382'
+    implementation 'com.hoolai.access.platform:access-native:0.1.2.1387'
     implementation 'com.hoolai.access.crash:hoolai-crash:4.2.11@aar'
 }
 
@@ -41,11 +41,11 @@ uploadArchives {
         repository(url: PROJ_UPLOADE_URL) {
             authentication(userName: PROJ_UPLOADE_USERNAME, password: PROJ_UPLOADE_PASSWORD)
         }
-        pom.version = '1.0.2.11'
+        pom.version = '1.0.2.14'
         pom.artifactId = 'hoolai-core'
         pom.groupId = 'com.hoolai.access.open'
     }
 }
 ext {
-    sdkVersion = '1.0.2.11'
+    sdkVersion = '1.0.2.14'
 }
