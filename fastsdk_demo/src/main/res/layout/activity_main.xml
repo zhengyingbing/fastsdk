@@ -40,6 +40,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:visibility="gone"
                 android:orientation="horizontal">
                 <EditText
                     android:id="@+id/et_ip_host"
@@ -80,6 +81,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:visibility="gone"
                 android:orientation="horizontal">
                 <EditText
                     android:id="@+id/et_rpc"
@@ -119,54 +121,67 @@
                     style="@style/DemoBtn"
                     android:text="初始化" />
                 <Button
-                    android:id="@+id/fragment"
+                    android:id="@+id/login"
                     style="@style/DemoBtn"
+                    android:visibility="gone"
                     android:onClick="onClickLogin"
                     android:text="登录" />
 
                 <Button
+                    android:id="@+id/logout"
+                    android:onClick="onClickLogout"
                     style="@style/DemoBtn"
-                    android:onClick="enterSever"
-                    android:text="进服" />
+                    android:visibility="gone"
+                    android:text="登出" />
 
             </LinearLayout>
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
                 android:orientation="horizontal">
-
                 <Button
                     style="@style/DemoBtn"
-                    android:onClick="getPriceInfo"
-                    android:text="商品信息(海外)" />
+                    android:onClick="createRole"
+                    android:text="创角" />
+                <Button
+                    style="@style/DemoBtn"
+                    android:onClick="enterSever"
+                    android:text="进服" />
+                <Button
+                    style="@style/DemoBtn"
+                    android:onClick="levelUp"
+                    android:text="升级" />
 
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:orientation="horizontal">
                 <Button
                     style="@style/DemoBtn"
                     android:onClick="doPay"
                     android:text="支付1分" />
-
-
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
                 android:orientation="horizontal">
-                <Button
-                    style="@style/DemoBtn"
-                    android:onClick="customPay"
-                    android:text="自定义支付" />
-
                 <EditText
                     android:id="@+id/et_main"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                    android:background="@drawable/shape_et"
                     android:layout_weight="1"
                     android:gravity="center"
-                    android:hint="单位分"
+                    android:hint="支付金额（分）"
+                    android:textColorHint="@color/hl_grey_dd"
                     android:inputType="number"
                     android:textColor="@android:color/holo_red_light"
                     android:textSize="18sp" />
+                <Button
+                    style="@style/DemoBtn"
+                    android:onClick="customPay"
+                    android:text="自定义支付" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
@@ -179,32 +194,21 @@
                     android:text="账号管理" />
                 <Button
                     style="@style/DemoBtn"
-                    android:onClick="onExit"
-                    android:text="退出" />
-                <Button
-                    style="@style/DemoBtn"
                     android:onClick="share"
                     android:text="分享" />
-
+                <Button
+                    style="@style/DemoBtn"
+                    android:onClick="getPriceInfo"
+                    android:text="商品信息(海外)" />
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
                 android:orientation="horizontal">
-
                 <Button
                     style="@style/DemoBtn"
-                    android:onClick="createRole"
-                    android:text="创角" />
-                <Button
-                    style="@style/DemoBtn"
-                    android:onClick="levelUp"
-                    android:text="升级" />
-                <Button
-                    android:onClick="logout"
-                    style="@style/DemoBtn"
-                    android:layout_weight="1"
-                    android:text="登出" />
+                    android:onClick="onExit"
+                    android:text="退出" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
