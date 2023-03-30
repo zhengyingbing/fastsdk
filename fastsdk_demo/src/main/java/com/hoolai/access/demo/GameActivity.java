@@ -14,6 +14,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ListView;
@@ -47,6 +48,7 @@ public class GameActivity extends Activity {
 
     private TextView contentTv;
     private LoginResult userResponse;
+    private Button initBtn, loginBtn, logoutBtn;
     private EditText et_tv, et_rpc, et_pwd;
     private EditText et_ip_host, et_ip_pwd, et_ip_port;
     private boolean isInit;
@@ -75,15 +77,13 @@ public class GameActivity extends Activity {
         et_ip_pwd = findViewById(R.id.et_ip_pwd);
         scrollView = findViewById(R.id.main_scrollview);
         linearLayout = findViewById(R.id.main_linearlayout);
+        initBtn = findViewById(R.id.init);
+        loginBtn = findViewById(R.id.login);
+        logoutBtn = findViewById(R.id.logout);
         DisplayMetrics displayMetrics = new DisplayMetrics();
         getWindowManager().getDefaultDisplay().getRealMetrics(displayMetrics);
         this.width = displayMetrics.widthPixels;
         this.height = displayMetrics.heightPixels;
-
-        //hoolai sdk初始化操作
-        Map<String, String> map = new HashMap<>();
-        map.put("aa", "bbb");
-//        settingProxy();
         hoolaiSdkInit();
     }
     @Override
@@ -185,6 +185,8 @@ public class GameActivity extends Activity {
         FastSdk.hlSystemListener = new HLSystemListener() {
             @Override
             public void onInitSuccess(InitResult result) {
+                initBtn.setVisibility(View.GONE);
+                loginBtn.setVisibility(View.VISIBLE);
                 isInit = true;
                 if (!contentTv.getText().toString().contains("登录成功")) {
                     sb.append("初始化成功!初始化结果：\n" + result.toString());
@@ -192,7 +194,6 @@ public class GameActivity extends Activity {
                 }
                 LogUtil.i("Hoolai sdk初始化成功:");
                 Toast.makeText(GameActivity.this, "初始化成功！", Toast.LENGTH_SHORT).show();
-
             }
 
             @Override
@@ -252,6 +253,8 @@ public class GameActivity extends Activity {
 
             @Override
             public void onLoginSuccess(LoginResult result) {
+                loginBtn.setVisibility(View.GONE);
+                logoutBtn.setVisibility(View.VISIBLE);
                 GameActivity.this.userResponse = result;
                 sb.append("登录成功:" + result.toString());
                 refreshView();
@@ -269,6 +272,8 @@ public class GameActivity extends Activity {
             @Override
             public void onLogout(Object... var1) {
                 sb.append("已登出");
+                logoutBtn.setVisibility(View.GONE);
+                loginBtn.setVisibility(View.VISIBLE);
                 refreshView();
             }
         };
@@ -357,7 +362,7 @@ public class GameActivity extends Activity {
         hoolaiSdkInit();
     }
 
-    public void logout(View view) {
+    public void onClickLogout(View view) {
         if (isInit){
             FastSdk.logout();
             if (userResponse != null) {
