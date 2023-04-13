@@ -89,7 +89,7 @@ public class GameActivity extends Activity {
     @Override
     public Resources.Theme getTheme() {
         Resources.Theme theme = super.getTheme();
-        theme.applyStyle(android.R.style.Theme_Translucent_NoTitleBar_Fullscreen, true);
+        theme.applyStyle(android.R.style.Theme_NoTitleBar_Fullscreen, true);
         return theme;
     }
     @Override
