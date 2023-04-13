@@ -46,17 +46,19 @@
             android:layout_height="48dp"
             android:orientation="horizontal">
             <Button
-                android:id="@+id/initBtn"
+                android:id="@+id/init"
                 style="@style/DemoBtn"
                 android:onClick="onClickInit"
                 android:text="初始化" />
             <Button
+                android:id="@+id/login"
                 style="@style/DemoBtn"
                 android:onClick="onClickLogin"
                 android:text="登录" />
             <Button
-                style="@style/DemoBtn"
+                android:id="@+id/logout"
                 android:onClick="onClickLogout"
+                style="@style/DemoBtn"
                 android:text="登出" />
 
         </LinearLayout>

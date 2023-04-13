@@ -22,7 +22,7 @@
         <activity
             android:name="com.hoolai.access.demo.GameActivity"
             android:hardwareAccelerated="false"
-            android:screenOrientation="portrait"
+            android:screenOrientation="landscape"
             android:launchMode="singleTask"
             android:theme="@style/HlAccountTransparent"
             android:configChanges="orientation|keyboardHidden|screenSize"
@@ -47,5 +47,15 @@
                 <data android:scheme="accesssdk1"/>
             </intent-filter>
         </activity>
+        <meta-data
+            android:name="android.max_aspect"
+            android:value="2.35" />
+        <meta-data
+            android:name="notch.config"
+            android:value="portrait|landscape" />
+        <!-- 华为全面屏支持-->
+        <meta-data
+            android:name="android.notch_support"
+            android:value="true" />
     </application>
 </manifest>
