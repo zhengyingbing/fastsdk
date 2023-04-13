@@ -56,6 +56,10 @@ public class FastSdk {
                     ToastUtils.toast("请检查代码, 是否实例化初始化接口!");
                     return;
                 }
+                if (hlAccountListener == null){{
+                    ToastUtils.toast("请先实例化登录接口!");
+                    return;
+                }}
                 AbsActivityManager.getInstance().popActivity(activity);
                 getChannelInterface().onCreate(activity);
                 getChannelInterface().setOutputLevel();

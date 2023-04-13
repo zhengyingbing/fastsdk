@@ -5,6 +5,9 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.res.Configuration;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Message;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -12,9 +15,27 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.lang.reflect.Field;
+
 public class ToastUtils extends Toast {
 
+    private static Field sField_TN;
+    private static Field sField_TN_Handler;
+
     private static ToastUtils toastView;
+
+    static {
+        //安卓7.0的做处理，其它版本系统的不用处理
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.N_MR1 && Build.VERSION.SDK_INT > Build.VERSION_CODES.M) {
+            try {
+                sField_TN = Toast.class.getDeclaredField("mTN");
+                sField_TN.setAccessible(true);
+                sField_TN_Handler = sField_TN.getType().getDeclaredField("mHandler");
+                sField_TN_Handler.setAccessible(true);
+            } catch (Exception e) {
+            }
+        }
+    }
     /**
      * Construct an empty Toast object.  You must call {@link #setView} before you
      * can call {@link #show}.
@@ -39,20 +60,19 @@ public class ToastUtils extends Toast {
         }
     }
 
-    @Override
-    public void show() {
-        try{
-            super.show();
-        }catch (Exception e){
-
-        }
-    }
+//    @Override
+//    public void show() {
+//        try{
+//            super.show();
+//        }catch (Exception e){
+//            e.printStackTrace();
+//        }
+//    }
 
     private static void initToast(Context context, CharSequence text){
         try {
-            cancelToast();
-
             toastView = new ToastUtils(context);
+            setHook();
             // 获取LayoutInflater对象
             LayoutInflater inflater = (LayoutInflater) context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
 
@@ -106,5 +126,42 @@ public class ToastUtils extends Toast {
 
     public static void toast(CharSequence text) {
         showToast(text, Toast.LENGTH_SHORT);
+    }
+
+    private static void setHook() {
+        //安卓7.0的做处理，其它版本系统的不用处理
+        if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.N_MR1 && Build.VERSION.SDK_INT > Build.VERSION_CODES.M) {
+            Logger.i("适配android7.1");
+            try {
+                Object tn = sField_TN.get(toastView);
+                Handler preHandler = (Handler) sField_TN_Handler.get(tn);
+                sField_TN_Handler.set(tn, new SafelyHandlerWarpper(preHandler));
+            } catch (Exception e) {
+            }
+        }
+    }
+
+    /****
+     * 自定义Handler catch处理异常
+     */
+    public static class SafelyHandlerWarpper extends Handler {
+        private Handler impl;
+
+        public SafelyHandlerWarpper(Handler impl) {
+            this.impl = impl;
+        }
+
+        @Override
+        public void dispatchMessage(Message msg) {
+            try {
+                super.dispatchMessage(msg);
+            } catch (Exception e) {
+            }
+        }
+
+        @Override
+        public void handleMessage(Message msg) {
+            impl.handleMessage(msg);//需要委托给原Handler执行
+        }
     }
 }

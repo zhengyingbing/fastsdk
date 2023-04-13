@@ -551,8 +551,16 @@ public class SysUtil {
 
     public static String getCarrier(Activity activity){
         TelephonyManager tm = (TelephonyManager) activity.getSystemService(Context.TELEPHONY_SERVICE);
-        String name = tm.getSimOperatorName();
-        return TextUtils.isEmpty(name) ? "unknown" : name;
+        String name = "unknown";
+        try {
+            name = tm.getSimOperatorName();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+//        String name = tm.getSimOperatorName();
+        String carrier = TextUtils.isEmpty(name) ? "unknown" : name;
+        Logger.i("运营商：" + carrier);
+        return carrier;
     }
 
     /**
