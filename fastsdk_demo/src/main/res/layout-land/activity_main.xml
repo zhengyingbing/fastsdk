@@ -110,7 +110,9 @@
                 android:layout_weight="1"
                 android:gravity="center"
                 android:hint="支付金额（分）"
-                android:textColorHint="@color/hl_grey_dd"
+                android:textColorHint="#dddddd"
+                android:maxLines="1"
+                android:maxLength="7"
                 android:inputType="number"
                 android:textColor="@android:color/holo_red_light"
                 android:textSize="18sp" />
