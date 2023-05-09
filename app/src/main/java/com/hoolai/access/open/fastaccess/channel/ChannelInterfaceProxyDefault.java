@@ -353,11 +353,12 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void queryGoodsInfo() {
         List<GoodsInfo> list = new ArrayList<>();
-        for (int i=0; i<6; i++){
+        for (int i=1; i<6; i++){
             GoodsInfo info = new GoodsInfo();
             info.setItemName("商品" + i);
             info.setItemId("item_" + i);
             info.setItemPrice(i + "00");
+            info.setItemCount("1");
             list.add(info);
         }
         FastSdk.hlPaymentListener.onQuerySuccess(list);

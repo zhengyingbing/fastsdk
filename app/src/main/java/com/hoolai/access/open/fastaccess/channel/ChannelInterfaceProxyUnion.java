@@ -37,6 +37,7 @@ import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
@@ -112,6 +113,25 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
         @Override
         public void onUpdate(String data) {
             FastSdk.hlSystemListener.onUpdate(data);
+        }
+    };
+
+    ChannelAgreementListener agreementListener = new ChannelAgreementListener() {
+        @Override
+        public void isAgree() {
+            Logger.i("同意了渠道的隐私协议");
+            AccessDynamicMgr.dynamicInstance().FinishDialog();
+        }
+
+        @Override
+        public void noPolicy(Map<String, String> map) {
+            Logger.i("无渠道隐私协议，开始执行自有隐私协议");
+            try {
+                showAgreementDialog(mImpl.mActivity, map);
+            }catch (Exception e){
+                CrashSightUtils.report(mTopActivity.getApplicationContext(), e);
+                Logger.i("关闭隐私弹框时异常：" + e.getMessage());
+            }
         }
     };
 
@@ -226,11 +246,15 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
                 if (service == DialogService.POLICY_AUTH){
                     activity.runOnUiThread(() -> {
-                        try {
-                            showAgreementDialog(activity, dialog.getMap());
-                        }catch (Exception e){
-                            CrashSightUtils.report(mTopActivity.getApplicationContext(), e);
-                            Logger.i("关闭隐私弹框时异常：" + e.getMessage());
+                        //是否使用渠道隐私弹框
+                        String channelPolicy = AccessFetchMgr.fetchInstance().LocalConfigVal("channelPolicyType");
+                        Logger.i("隐私弹框开关：" + channelPolicy);
+                        //空字符串或none：使用自有弹框
+                        //every：渠道隐私弹框每次都会调用
+                        if (TextUtils.isEmpty(channelPolicy) || TextUtils.equals("none", channelPolicy)){
+                            agreementListener.noPolicy(dialog.getMap());
+                        }else{
+                            mImpl.showChannelAgreement(dialog.getMap(), agreementListener);
                         }
                     });
                 }else if (service == DialogService.COMMON_TIP){
