@@ -99,12 +99,14 @@ public class HLSplashActivity extends Activity {
 
         Animation animation = getAnimation();
         animation.setAnimationListener(new Animation.AnimationListener() {
+            @Override
             public void onAnimationStart(Animation paramAnimation) {
             }
 
+            @Override
             public void onAnimationRepeat(Animation paramAnimation) {
             }
-
+            @Override
             public void onAnimationEnd(Animation paramAnimation) {
                 mImageView.setVisibility(View.INVISIBLE);
                 play(assetDir, assetPaths);

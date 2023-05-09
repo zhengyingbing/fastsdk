@@ -555,9 +555,9 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                     //跳转小号选择界面
                     List<ChildAccount> childAccounts = AccessFetchMgr.fetchInstance().AccountChildren();
                     Logger.i("获取小号列表，数量：" + childAccounts.size());
-                    if (childAccounts.size() > 0){
+//                    if (childAccounts.size() > 0){
                         //跳转到HLSubAccountActivity
-                    }
+//                    }
                     return;
                 }else{
                     if (TextUtils.isEmpty(message)){

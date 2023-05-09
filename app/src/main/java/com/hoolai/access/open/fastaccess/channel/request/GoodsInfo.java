@@ -9,6 +9,8 @@ import java.io.Serializable;
  */
 public class GoodsInfo implements Serializable {
 
+    private static final long serialVersionUID = 2145480400650064160L;
+
     private String itemId;
 
     private String itemName;
