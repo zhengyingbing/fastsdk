@@ -1,5 +1,5 @@
 plugins {
-    id 'com.android.application'
+    id 'com.android.library'
     id 'maven'
 }
 
@@ -35,6 +35,7 @@ dependencies {
     //没有心跳版本jni
     implementation 'com.hoolai.access.platform:access-native:0.1.2.1394'
     implementation 'com.hoolai.access.crash:hoolai-crash:4.2.11@aar'
+    implementation project(":logTag")
 }
 
 //上传到nexus

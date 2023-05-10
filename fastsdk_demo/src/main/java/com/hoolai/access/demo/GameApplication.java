@@ -6,6 +6,8 @@ import android.content.res.Configuration;
 import android.os.Process;
 import android.text.TextUtils;
 
+import com.hoolai.access.log.LogLevel;
+import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.fastaccess.channel.FastSdk;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 
@@ -18,6 +20,11 @@ public class GameApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        LogUtils.getInstance()
+                .setDebug(true)
+                .setTag("fastsdkkk")
+                .setLogLevel(LogLevel.INFO)
+                .setWirteLocalFile(this.getExternalFilesDir("").getAbsolutePath(),"logging.txt",true);
         //如使用了Multidex 需要指定 hoolaisdk相关代码到主dex中
         //-keep com.hoolai.**
         FastSdk.onApplicationCreate(this);
