@@ -353,11 +353,12 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void queryGoodsInfo() {
         List<GoodsInfo> list = new ArrayList<>();
-        for (int i=0; i<6; i++){
+        for (int i=1; i<6; i++){
             GoodsInfo info = new GoodsInfo();
             info.setItemName("商品" + i);
             info.setItemId("item_" + i);
             info.setItemPrice(i + "00");
+            info.setItemCount("1");
             list.add(info);
         }
         FastSdk.hlPaymentListener.onQuerySuccess(list);
@@ -554,9 +555,9 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                     //跳转小号选择界面
                     List<ChildAccount> childAccounts = AccessFetchMgr.fetchInstance().AccountChildren();
                     Logger.i("获取小号列表，数量：" + childAccounts.size());
-                    if (childAccounts.size() > 0){
+//                    if (childAccounts.size() > 0){
                         //跳转到HLSubAccountActivity
-                    }
+//                    }
                     return;
                 }else{
                     if (TextUtils.isEmpty(message)){

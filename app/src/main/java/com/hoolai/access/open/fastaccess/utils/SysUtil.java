@@ -127,12 +127,11 @@ public class SysUtil {
     public static long getTotalMemory() {
         String str1 = "/proc/meminfo";
         String str2 = "";
-        try {
-            FileReader fr = new FileReader(str1);
-            BufferedReader localBufferedReader = new BufferedReader(fr, 8192);
+        try(FileReader fr = new FileReader(str1);
+            BufferedReader localBufferedReader = new BufferedReader(fr, 8192)) {
             while ((str2 = localBufferedReader.readLine()) != null) {
                 Log.i(TAG, "---" + str2);
-                if (str2 != null && str2.contains("MemTotal")) {
+                if (!TextUtils.isEmpty(str2) && str2.contains("MemTotal")) {
                     String[] split = str2.split(":");
                     String[] strings = split[1].trim().split(" ");
                     str2 = strings[strings.length - 2].trim();
@@ -190,19 +189,18 @@ public class SysUtil {
     public static String getCpuInfo() {
         String str1 = "/proc/cpuinfo";
         String str2 = "";
-        try {
-            FileReader fr = new FileReader(str1);
-            BufferedReader localBufferedReader = new BufferedReader(fr, 8192);
+        try(FileReader fr = new FileReader(str1);
+            BufferedReader localBufferedReader = new BufferedReader(fr, 8192)) {
             while ((str2 = localBufferedReader.readLine()) != null) {
-                if (str2 != null && str2.contains("Hardware")) {
+                if (!TextUtils.isEmpty(str2) && str2.contains("Hardware")) {
                     String name = "";
                     String[] split = str2.split(":");
                     name = split[1].trim();
                     return name.replace(",", "");
                 }
             }
-            localBufferedReader.close();
-        } catch (IOException e) {
+        } catch (IOException ignore) {
+
         }
         return "unknown";
     }
