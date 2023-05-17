@@ -50,6 +50,7 @@ dependencies {
 
     implementation project(":app")
     implementation project(":logTag")
+    implementation project(':excrash')
     implementation files('libs\\android-support-v4.jar')
     implementation 'com.hoolai.access.platform:access-native:0.1.2.1390'
     implementation 'com.hoolai.access.crash:hoolai-crash:4.2.11@aar'
