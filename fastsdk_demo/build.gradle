@@ -32,12 +32,12 @@ android {
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.wlzq
+            signingConfig signingConfigs.sds
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
-            signingConfig signingConfigs.wlzq
+            signingConfig signingConfigs.sds
         }
     }
     compileOptions {
@@ -50,9 +50,10 @@ dependencies {
 
     implementation project(":app")
     implementation project(":logTag")
-    implementation project(':excrash')
+    implementation project(':exCrash')
     implementation files('libs\\android-support-v4.jar')
-    implementation 'com.hoolai.access.platform:access-native:0.1.2.1390'
+    implementation 'com.hoolai.access.platform:access-native:0.1.2.1407-beta.1'
     implementation 'com.hoolai.access.crash:hoolai-crash:4.2.11@aar'
-//    implementation 'androidx.appcompat:appcompat:1.2.0'
+    implementation project(':uTools')
+    //    implementation 'androidx.appcompat:appcompat:1.2.0'
 }

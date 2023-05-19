@@ -22,6 +22,9 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.access.platform.library.AccessDataMgr;
+import com.access.platform.library.model.DataFlag;
+import com.access.platform.library.model.DataType;
 import com.hoolai.access.open.fastaccess.channel.FastSdk;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
@@ -33,6 +36,7 @@ import com.hoolai.access.open.fastaccess.interf.HLAccountListener;
 import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
+import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 
 import java.util.HashMap;
@@ -573,5 +577,9 @@ public class GameActivity extends Activity {
                 scrollView.scrollTo(0, end);
             }
         }, 500);//延迟500ms启动
+    }
+
+    public void testCrash(View view) {
+        int i = 1 / 0;
     }
 }

@@ -10,10 +10,10 @@ import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessFetchMgr;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.hoolai.access.ex.ExCrashHandler;
+import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
-import com.hoolai.access.open.fastaccess.utils.ProcessUtils;
-import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -58,7 +58,9 @@ public abstract class AbstractApplicationImpl{
                 // 没有新的实现方式，还按照之前的方式处理
                 mInstance = new VoidApplicationImpl();
             }
-            Logger.init(application.getExternalFilesDir("").getAbsolutePath());
+
+            LogUtils.getInstance().setDebug(true);
+            ExCrashHandler.getInstance().init(application);
             mInstance.setConfig(application);
         }
         return mInstance;
@@ -126,7 +128,7 @@ public abstract class AbstractApplicationImpl{
         }else{
             Logger.i("crash初始化url：" + areaUrl);
             Logger.i("crash初始化appId：" + crashAppId);
-//                    CrashSightUtils.init(application, areaUrl, crashAppId, false);
+            CrashSightUtils.init(application, areaUrl, crashAppId, false);
         }
     }
 
