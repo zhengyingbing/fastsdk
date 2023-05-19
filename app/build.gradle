@@ -1,14 +1,20 @@
-plugins {
-    id 'com.android.application'
-    id 'maven'
+def ext = rootProject.ext
+
+if (ext.isRunDemo){
+    apply plugin:'com.android.library'
+    apply plugin:'maven'
+}else{
+    apply plugin:'com.android.application'
+    apply plugin:'maven'
 }
 
 android {
-    compileSdkVersion 29
+    def android = ext.android
+    compileSdkVersion android.compileSdkVersion
 
     defaultConfig {
-        minSdkVersion 21
-        targetSdkVersion 29
+        minSdkVersion android.minSdkVersion
+        targetSdkVersion android.targetSdkVersion
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -30,15 +36,24 @@ android {
 }
 
 dependencies {
-    implementation 'com.alibaba:fastjson:1.2.78'
-    //implementation 'com.hoolai.access.platform:access-native:0.1.2.1390'
-    //没有心跳版本jni
-    implementation 'com.hoolai.access.platform:access-native:0.1.2.1407'
-    implementation 'com.hoolai.access.crash:hoolai-crash:4.2.11@aar'
-    implementation project(':uTools')
-    implementation project(":logTag")
-    implementation project(':exCrash')
-    implementation project(':hotfix')
+
+    def dependencies = ext.dependencies
+    implementation dependencies.fastjson
+    implementation dependencies.accessNative
+    implementation dependencies.hoolaiCrash
+
+    if (ext.debugLibraryCoding){
+        implementation project(':uTools')
+        implementation project(":logTag")
+        implementation project(':exCrash')
+        implementation project(':hotfix')
+    }else{
+        //发布后换成远程依赖库
+        implementation project(':uTools')
+        implementation project(":logTag")
+        implementation project(':exCrash')
+        implementation project(':hotfix')
+    }
 }
 
 //上传到nexus

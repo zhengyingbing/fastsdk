@@ -1,0 +1,63 @@
+ext {
+
+    //Run fastsdk_demo,默认使用远程依赖库,默认该参数为false,注意:fastsdk发布到远程Nexus的时候要为true!否则发布失败!
+    isRunDemo = false
+
+    //isDebug 调试本地依赖库
+    debugLibraryCoding = true
+
+    android = [
+            compileSdkVersion:29,
+            minSdkVersion:21,
+            targetSdkVersion:29
+    ]
+
+    version = [
+        fastjson: '1.2.78',
+        accessNative:'0.1.2.1407',
+        crash:'4.2.11',
+    ]
+    dependencies = [
+          fastjson:"com.alibaba:fastjson:${version.fastjson}",
+          accessNative:"com.hoolai.access.platform:access-native:${version.accessNative}",
+          hoolaiCrash:"com.hoolai.access.crash:hoolai-crash:${version.crash}@aar"
+
+    ]
+
+    testUtils = [
+            testImplementation:'junit:junit:4.13.2',
+            androidTestImplementation:'androidx.test.ext:junit:1.1.5',
+            androidTestImplementation:'androidx.test.espresso:espresso-core:3.5.1'
+    ]
+
+    fastsdk = [
+            group = 'com.hoolai.access.open',
+            name = 'hoolai-core',
+            version = '1.0.2.18'
+    ]
+
+    exCrash = [
+            group = 'com.hoolai.access.ex',
+            name = 'exCrash',
+            version = '1.0.0.0'
+    ]
+
+    hotfix = [
+            group = 'com.hoolai.access.hotfix',
+            name = 'hotfix',
+            version = '1.0.0.0'
+    ]
+
+    logTag = [
+            group = 'com.hoolai.access.log',
+            name = 'logTag',
+            version = '1.0.0.0'
+    ]
+
+    uTools = [
+            group = 'com.hoolai.access.open.fastaccess.utils',
+            name = 'uTools',
+            version = '1.0.0.0'
+    ]
+
+}

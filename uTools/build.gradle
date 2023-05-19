@@ -3,11 +3,12 @@ plugins {
 }
 
 android {
-    compileSdkVersion 29
+    def android = rootProject.ext.android
+    compileSdkVersion android.compileSdkVersion
 
     defaultConfig {
-        minSdkVersion 21
-        targetSdkVersion 29
+        minSdkVersion android.minSdkVersion
+        targetSdkVersion android.targetSdkVersion
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
@@ -28,7 +29,8 @@ android {
 dependencies {
     implementation project(":logTag")
 
-    testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+    def testUtils = rootProject.ext.testUtils
+    testImplementation testUtils.testImplementation
+    androidTestImplementation testUtils.androidTestImplementation
+    androidTestImplementation testUtils.androidTestImplementation
 }

@@ -47,13 +47,24 @@ android {
 }
 
 dependencies {
-
-    implementation project(":app")
-    implementation project(":logTag")
-    implementation project(':exCrash')
     implementation files('libs\\android-support-v4.jar')
-    implementation 'com.hoolai.access.platform:access-native:0.1.2.1407'
-    implementation 'com.hoolai.access.crash:hoolai-crash:4.2.11@aar'
-    implementation project(':uTools')
-    //    implementation 'androidx.appcompat:appcompat:1.2.0'
+
+    def ext = rootProject.ext
+    def dependencies = ext.dependencies
+    implementation dependencies.accessNative
+    implementation dependencies.hoolaiCrash
+
+
+    if (ext.debugLibraryCoding) {
+        implementation project(":app")
+        implementation project(":logTag")
+        implementation project(':exCrash')
+        implementation project(':uTools')
+    }else{
+        //后面换成远程调试库
+        implementation project(":app")
+        implementation project(":logTag")
+        implementation project(':exCrash')
+        implementation project(':uTools')
+    }
 }

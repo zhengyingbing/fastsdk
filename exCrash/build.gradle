@@ -1,13 +1,15 @@
 plugins {
     id 'com.android.library'
+    id 'maven'
 }
 
 android {
-    compileSdkVersion 33
+    def android = rootProject.ext.android
+    compileSdkVersion android.compileSdkVersion
 
     defaultConfig {
-        minSdkVersion 21
-        targetSdkVersion 33
+        minSdkVersion android.minSdkVersion
+        targetSdkVersion android.targetSdkVersion
     }
 
     buildTypes {
@@ -23,8 +25,10 @@ android {
 }
 
 dependencies {
+    def testUtils = rootProject.ext.testUtils
     implementation project(path: ':logTag')
-    testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+
+    testImplementation testUtils.testImplementation
+    androidTestImplementation testUtils.androidTestImplementation
+    androidTestImplementation testUtils.androidTestImplementation
 }
