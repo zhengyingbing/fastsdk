@@ -67,6 +67,3 @@ uploadArchives {
         pom.groupId = 'com.hoolai.access.open'
     }
 }
-ext {
-    sdkVersion = '1.0.2.14'
-}
