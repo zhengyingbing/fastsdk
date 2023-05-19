@@ -9,6 +9,10 @@ import java.util.Map;
 public class SPUtils {
 
     private static Map<String, SPUtils> SP_UTILS_MAP = new HashMap<>();
+    /**
+     * 是否发生异常
+     */
+    public static final String HOTFIX_DEX_EXCEPTION = "hotfixException";
     private SharedPreferences sharedPreferences;
     private static final String PREFERENCE_NAME = "hoolaiSP";
 

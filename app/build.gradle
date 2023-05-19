@@ -33,11 +33,12 @@ dependencies {
     implementation 'com.alibaba:fastjson:1.2.78'
     //implementation 'com.hoolai.access.platform:access-native:0.1.2.1390'
     //没有心跳版本jni
-    implementation 'com.hoolai.access.platform:access-native:0.1.2.1407-beta.1'
+    implementation 'com.hoolai.access.platform:access-native:0.1.2.1407'
     implementation 'com.hoolai.access.crash:hoolai-crash:4.2.11@aar'
     implementation project(':uTools')
     implementation project(":logTag")
     implementation project(':exCrash')
+    implementation project(':hotfix')
 }
 
 //上传到nexus

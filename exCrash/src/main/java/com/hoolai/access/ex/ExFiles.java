@@ -35,7 +35,7 @@ public class ExFiles {
 
     public void saveCrashInfoToFile(Context context, Throwable e) {
         String fileName = "android";
-        String path = context.getApplicationContext().getExternalFilesDir("").getAbsolutePath() + File.separator + "crash";
+        String path = context.getApplicationContext().getFilesDir().getAbsolutePath() + File.separator + "crash";
         File dir = new File(path);
         if (!dir.exists()) { // 如果目录不存在，则创建目录
             dir.mkdirs();
