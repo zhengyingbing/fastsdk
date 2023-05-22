@@ -1,5 +1,6 @@
 plugins {
     id 'com.android.application'
+    id 'maven'
 }
 
 android {
@@ -50,21 +51,13 @@ dependencies {
     implementation files('libs\\android-support-v4.jar')
 
     def ext = rootProject.ext
-    def dependencies = ext.dependencies
-    implementation dependencies.accessNative
-    implementation dependencies.hoolaiCrash
-
-
     if (ext.debugLibraryCoding) {
         implementation project(":app")
         implementation project(":logTag")
         implementation project(':exCrash')
         implementation project(':uTools')
     }else{
-        //后面换成远程调试库
-        implementation project(":app")
-        implementation project(":logTag")
-        implementation project(':exCrash')
-        implementation project(':uTools')
+        //注意远程依赖库的版本
+        implementation "com.hoolai.access.open:hoolai-core:+"
     }
 }

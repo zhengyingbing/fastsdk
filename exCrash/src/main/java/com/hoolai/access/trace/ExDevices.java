@@ -1,4 +1,4 @@
-package com.hoolai.access.ex;
+package com.hoolai.access.trace;
 
 import android.content.Context;
 import android.content.pm.PackageInfo;

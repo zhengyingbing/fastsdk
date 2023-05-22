@@ -25,6 +25,7 @@ import android.widget.Toast;
 import com.access.platform.library.AccessDataMgr;
 import com.access.platform.library.model.DataFlag;
 import com.access.platform.library.model.DataType;
+import com.access.platform.library.service.NetworkNative;
 import com.hoolai.access.open.fastaccess.channel.FastSdk;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
@@ -580,6 +581,7 @@ public class GameActivity extends Activity {
     }
 
     public void testCrash(View view) {
-        int i = 1 / 0;
+        NetworkNative.test();
+        //int i = 1 / 0;
     }
 }

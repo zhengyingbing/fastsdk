@@ -32,3 +32,17 @@ dependencies {
     androidTestImplementation testUtils.androidTestImplementation
     androidTestImplementation testUtils.androidTestImplementation
 }
+
+
+//上传到nexus
+uploadArchives {
+    repositories.mavenDeployer {
+        repository(url: PROJ_UPLOADE_URL) {
+            authentication(userName: PROJ_UPLOADE_USERNAME, password: PROJ_UPLOADE_PASSWORD)
+        }
+        def crash = rootProject.ext.exCrash
+        pom.version = crash.version
+        pom.artifactId = crash.name
+        pom.groupId = crash.groupId
+    }
+}
