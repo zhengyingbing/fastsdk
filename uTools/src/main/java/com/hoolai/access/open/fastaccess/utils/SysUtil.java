@@ -3,7 +3,6 @@ package com.hoolai.access.open.fastaccess.utils;
 import static android.content.Context.ACTIVITY_SERVICE;
 import static android.content.Context.SENSOR_SERVICE;
 
-import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.ActivityManager;

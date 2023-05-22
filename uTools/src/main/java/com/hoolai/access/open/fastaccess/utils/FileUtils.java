@@ -9,6 +9,14 @@ import java.io.InputStream;
 
 public class FileUtils {
 
+    /**
+     * copy file
+     *
+     * @param context
+     * @param fileName
+     * @param resPath
+     * @return
+     */
     public static boolean copyAssetAndWrite(Context context, String fileName, String resPath) {
         try {
             File file = new File(resPath);
@@ -35,4 +43,6 @@ public class FileUtils {
 
         return false;
     }
+
+
 }

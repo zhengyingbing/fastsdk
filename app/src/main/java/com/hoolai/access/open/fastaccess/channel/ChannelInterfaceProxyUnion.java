@@ -51,6 +51,7 @@ import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
+import com.hoolai.access.open.fastaccess.utils.VersionUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
 
@@ -406,7 +407,11 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
             @Override
             public void LoadHotFix(String hotfixPath) {
-
+                SPUtils.getInstance().setStatus(SPUtils.HOTFIX_DEX_EXCEPTION, false);
+                String sdkVersion = VersionUtils.getSdkVersion(activity).trim();
+                if (!TextUtils.isEmpty(sdkVersion)) {
+                    SPUtils.getInstance().setStringValue(sdkVersion, hotfixPath);
+                }
             }
         });
 
