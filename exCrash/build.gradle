@@ -1,0 +1,48 @@
+plugins {
+    id 'com.android.library'
+    id 'maven'
+}
+
+android {
+    def android = rootProject.ext.android
+    compileSdkVersion android.compileSdkVersion
+
+    defaultConfig {
+        minSdkVersion android.minSdkVersion
+        targetSdkVersion android.targetSdkVersion
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    def testUtils = rootProject.ext.testUtils
+    implementation project(path: ':logTag')
+
+    testImplementation testUtils.testImplementation
+    androidTestImplementation testUtils.androidTestImplementation
+    androidTestImplementation testUtils.androidTestImplementation
+}
+
+
+//上传到nexus
+uploadArchives {
+    repositories.mavenDeployer {
+        repository(url: PROJ_UPLOADE_URL) {
+            authentication(userName: PROJ_UPLOADE_USERNAME, password: PROJ_UPLOADE_PASSWORD)
+        }
+        def crash = rootProject.ext.exCrash
+        pom.version = crash.version
+        pom.artifactId = crash.name
+        pom.groupId = crash.groupId
+    }
+}

@@ -28,7 +28,7 @@ public class ProcessUtils {
 
     public static String getProcessName() {
         try {
-            File file = new File("/proc/" + android.os.Process.myPid() + "/" + "cmdline");
+            File file = new File("/proc/" + Process.myPid() + "/" + "cmdline");
             BufferedReader mBufferedReader = new BufferedReader(new FileReader(file));
             String processName = mBufferedReader.readLine().trim();
             mBufferedReader.close();

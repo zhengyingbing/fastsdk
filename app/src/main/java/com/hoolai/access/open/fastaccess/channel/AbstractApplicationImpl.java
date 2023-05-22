@@ -10,10 +10,10 @@ import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessFetchMgr;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.hoolai.access.trace.ExCrashHandler;
+import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
-import com.hoolai.access.open.fastaccess.utils.ProcessUtils;
-import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -58,6 +58,9 @@ public abstract class AbstractApplicationImpl{
                 // 没有新的实现方式，还按照之前的方式处理
                 mInstance = new VoidApplicationImpl();
             }
+
+            LogUtils.getInstance().setDebug(true);
+            ExCrashHandler.getInstance().init(application);
             mInstance.setConfig(application);
         }
         return mInstance;
@@ -105,27 +108,28 @@ public abstract class AbstractApplicationImpl{
         //设置c++日志级别 3:debug, 4:info, 5:warn, 6:error
         AccessDynamicMgr.dynamicInstance().SetOutputLevel(3);
 
-        ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
+        /*ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
             @Override
             public void run() {
-                if (!copyAssetAndWrite(application, "access.config", resPath)
-                        || !copyAssetAndWrite(application, "access_localization.ini", resPath)) {
-                    Logger.e("配置文件不存在!");
-                    return;
-                }
-                AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
 
-                String areaUrl = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashServerUrl");
-                String crashAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashSightId");
-                if (TextUtils.isEmpty(areaUrl) || TextUtils.isEmpty(crashAppId)){
-                    Logger.i("crash参数为空");
-                }else{
-                    Logger.i("crash初始化url：" + areaUrl);
-                    Logger.i("crash初始化appId：" + crashAppId);
-                    CrashSightUtils.init(application, areaUrl, crashAppId, false);
-                }
             }
-        });
+        });*/
+        if (!copyAssetAndWrite(application, "access.config", resPath)
+                || !copyAssetAndWrite(application, "access_localization.ini", resPath)) {
+            Logger.e("配置文件不存在!");
+            return;
+        }
+        AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
+
+        String areaUrl = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashServerUrl");
+        String crashAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashSightId");
+        if (TextUtils.isEmpty(areaUrl) || TextUtils.isEmpty(crashAppId)){
+            Logger.i("crash参数为空");
+        }else{
+            Logger.i("crash初始化url：" + areaUrl);
+            Logger.i("crash初始化appId：" + crashAppId);
+            CrashSightUtils.init(application, areaUrl, crashAppId, false);
+        }
     }
 
     private static boolean copyAssetAndWrite(Context context, String fileName, String resPath) {
