@@ -32,7 +32,7 @@ public class ToastUtils extends Toast {
                 sField_TN.setAccessible(true);
                 sField_TN_Handler = sField_TN.getType().getDeclaredField("mHandler");
                 sField_TN_Handler.setAccessible(true);
-            } catch (Exception e) {
+            } catch (Exception ignore) {
             }
         }
     }
@@ -52,10 +52,11 @@ public class ToastUtils extends Toast {
         }
     }
 
+    @Override
     public void cancel(){
         try{
             super.cancel();
-        }catch (Exception e){
+        }catch (Exception ignore){
 
         }
     }
@@ -90,7 +91,7 @@ public class ToastUtils extends Toast {
             toastView.setView(layout);
             Configuration mConfiguration = context.getResources().getConfiguration(); //获取设置的配置信息
 
-            if(mConfiguration.orientation == mConfiguration.ORIENTATION_LANDSCAPE){
+            if(mConfiguration.orientation == Configuration.ORIENTATION_LANDSCAPE){
                 int resourceId = context.getResources().getIdentifier("status_bar_height", "dimen", "android");
                 int dpValue = 0;
                 if (resourceId > 0) {
@@ -100,7 +101,7 @@ public class ToastUtils extends Toast {
                 }
                 //横屏
                 toastView.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP, -dpValue, 0);
-            }else if (mConfiguration.orientation == mConfiguration.ORIENTATION_PORTRAIT){
+            }else if (mConfiguration.orientation == Configuration.ORIENTATION_PORTRAIT){
                 //竖屏
                 toastView.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 40);
             }
@@ -136,7 +137,7 @@ public class ToastUtils extends Toast {
                 Object tn = sField_TN.get(toastView);
                 Handler preHandler = (Handler) sField_TN_Handler.get(tn);
                 sField_TN_Handler.set(tn, new SafelyHandlerWarpper(preHandler));
-            } catch (Exception e) {
+            } catch (Exception ignore) {
             }
         }
     }
@@ -155,7 +156,7 @@ public class ToastUtils extends Toast {
         public void dispatchMessage(Message msg) {
             try {
                 super.dispatchMessage(msg);
-            } catch (Exception e) {
+            } catch (Exception ignore) {
             }
         }
 

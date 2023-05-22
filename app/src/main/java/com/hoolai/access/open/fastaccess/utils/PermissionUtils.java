@@ -41,7 +41,7 @@ public class PermissionUtils {
                 return false;
             }
             return true;
-        }catch (Exception e){
+        }catch (Exception ignore){
             Logger.i("未接入Android support-V4,开始检测androidx");
             try {
                 Class contextCompat = Class.forName("androidx.core.content.ContextCompat");
@@ -91,7 +91,7 @@ public class PermissionUtils {
                         if (permissionCheck != PackageManager.PERMISSION_GRANTED && showRefusedTip) {
                             showDialog(activity, permission);
                         }
-                    }catch (Exception e1){
+                    }catch (Exception ignore){
 
                     }
                 }

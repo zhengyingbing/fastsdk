@@ -19,6 +19,7 @@ import com.access.platform.library.model.PayType;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
@@ -142,6 +143,15 @@ public abstract class AbstractChannelInterfaceImpl {
     protected abstract void pay(PayParams payParams);
 
     protected abstract void logout();
+
+    /**
+     * 显示渠道的隐私弹框
+     * @param map
+     * @param agreementListener
+     */
+    protected void showChannelAgreement(Map<String, String> map, ChannelAgreementListener agreementListener){
+        agreementListener.noPolicy(map);
+    }
 
     protected void onCreate(Activity activity) {
         if (null == mActivity){
