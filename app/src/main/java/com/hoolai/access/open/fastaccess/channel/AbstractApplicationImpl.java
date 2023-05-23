@@ -10,6 +10,8 @@ import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessFetchMgr;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.hoolai.access.hotfix.PatchManager;
+import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.trace.ExCrashHandler;
 import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.crash.CrashSightUtils;
@@ -58,13 +60,21 @@ public abstract class AbstractApplicationImpl{
                 // 没有新的实现方式，还按照之前的方式处理
                 mInstance = new VoidApplicationImpl();
             }
-
-            LogUtils.getInstance().setDebug(true);
-            ExCrashHandler.getInstance().init(application);
             mInstance.setConfig(application);
         }
+        LogUtils.getInstance().setDebug(true);
         return mInstance;
     }
+
+    private static void initOtherCfg(Application application) {
+        ExCrashHandler.getInstance().init(application);
+        Context context = application.getApplicationContext();
+        if (context != null){
+            SPUtils.getInstance().init(context);
+            PatchManager.loadDex(context);
+        }
+    }
+
     /**
      * 判断是否已经继承了渠道指定的application
      *
@@ -74,15 +84,20 @@ public abstract class AbstractApplicationImpl{
     public abstract boolean isExtendChannelApplication(Application application);
 
     public void onApplicationCreate(Application application) {
+        Logger.i("onApplicationCreate:"+application);
+        initOtherCfg(application);
     }
 
     public void onApplicationTerminate(Application application) {
+        Logger.i("onApplicationTerminate:"+application);
     }
 
     public void attachBaseContext(Application application, Context base) {
+        Logger.i("attachBaseContext:"+application);
     }
 
     public void onConfigurationChanged(Application application, Configuration newConfig) {
+        Logger.i("onConfigurationChanged:"+application);
     }
 
     private void setConfig(Application application){

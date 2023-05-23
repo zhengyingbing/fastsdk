@@ -56,6 +56,10 @@ dependencies {
         implementation project(":logTag")
         implementation project(':exCrash')
         implementation project(':uTools')
+        def dependencies = ext.dependencies
+        implementation dependencies.fastjson
+        implementation dependencies.accessNative
+        implementation dependencies.hoolaiCrash
     }else{
         //注意远程依赖库的版本
         implementation "com.hoolai.access.open:hoolai-core:+"

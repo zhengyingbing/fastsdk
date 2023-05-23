@@ -8,7 +8,6 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Bundle;
-import com.hoolai.access.hotfix.PatchManager;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
@@ -19,7 +18,6 @@ import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
-import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.utils.ViewUtils;
 
@@ -187,9 +185,6 @@ public class FastSdk {
         AbstractApplicationImpl.getInstance(application).onApplicationCreate(application);
     }
     public static void attachBaseContext(Application application, Context context){
-        Context context1 = application.getBaseContext();
-        SPUtils.getInstance().init(context1);
-        PatchManager.loadDex(context1);
         AbstractApplicationImpl.getInstance(application).attachBaseContext(application, context);
     }
     public static void onConfigurationChanged(Activity activity, Configuration configuration, Resources res) {
