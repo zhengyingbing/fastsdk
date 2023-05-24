@@ -43,6 +43,7 @@ public abstract class AbstractApplicationImpl{
 
     public static synchronized AbstractApplicationImpl getInstance(Application application) {
         if (mInstance == null) {
+            LogUtils.getInstance().setDebug(true);
             try {
                 String className = "com.hoolai.access.channel.impl.AccessApplicationImpl";
                 Class<?> channelInterfaceImplClass = Class.forName(className);
@@ -62,7 +63,6 @@ public abstract class AbstractApplicationImpl{
             }
             mInstance.setConfig(application);
         }
-        LogUtils.getInstance().setDebug(true);
         return mInstance;
     }
 
