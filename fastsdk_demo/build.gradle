@@ -51,7 +51,7 @@ dependencies {
     implementation files('libs\\android-support-v4.jar')
 
     def ext = rootProject.ext
-    if (ext.debugLibraryCoding) {
+    if (ext.isLibrary) {
         implementation project(":app")
         implementation project(":logTag")
         implementation project(':exCrash')
