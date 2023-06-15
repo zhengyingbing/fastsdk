@@ -23,6 +23,7 @@ import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
+import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
@@ -109,6 +110,10 @@ public abstract class AbstractChannelInterfaceImpl {
 
     }
 
+    protected void initFailed(){
+        mActivity.runOnUiThread(() -> FastSdk.hlSystemListener.onInitFailed("初始化失败!"));
+    }
+
     private void showSplash(){
         try {
             Logger.i("开始闪屏页");
@@ -137,13 +142,28 @@ public abstract class AbstractChannelInterfaceImpl {
         loginResult.setChannel(userInfo.getChannel());
         loginResult.setNickName(uid+"");
         loginResult.setServerArea(userInfo.getServerArea());
+        mActivity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginSuccess(loginResult));
         return loginResult;
+    }
+
+    protected void refreshUser(UserInfo userInfo){
+        mActivity.runOnUiThread(() -> {
+            LoginResult loginResult = loginSuccess(userInfo);
+            FastSdk.hlAccountListener.onRefreshUser(loginResult);
+        });
+    }
+
+    protected void loginFailed(String reason){
+        mActivity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginFailed(reason));
     }
 
     protected abstract void pay(PayParams payParams);
 
     protected abstract void logout();
 
+    protected void exitSuccess(String result){
+        FastSdk.hlSystemListener.onExitSuccess(result);
+    }
     /**
      * 显示渠道的隐私弹框
      * @param map
@@ -283,9 +303,17 @@ public abstract class AbstractChannelInterfaceImpl {
 
     }
 
-    //联运：获取商品列表
-    public void queryGoodsInfo(){
+    protected void paySuccess(String result){
+        FastSdk.hlPaymentListener.onPaySuccess(result);
+    }
 
+    protected void payFailed(String reason){
+        FastSdk.hlPaymentListener.onPayFailed(reason);
+    }
+
+    //联运：获取商品列表
+    public void queryGoodsInfo(List<GoodsInfo> products){
+        FastSdk.hlPaymentListener.onQuerySuccess(products);
     }
 
     //官网，打开小号界面
