@@ -1,8 +1,11 @@
 ext {
-    //debugLibraryCoding
+    //isLibrary
     // true app模块为library调试本地依赖库
     // false app模块为application 上传apk
-    debugLibraryCoding = false
+    isLibrary = false
+
+    //是否开启上传远程库,开启后默认引入的类库为远程库,maven推送时不允许引入本地aar或library类库
+    isPushMavenNexus = false
 
     android = [
             compileSdkVersion: 29,

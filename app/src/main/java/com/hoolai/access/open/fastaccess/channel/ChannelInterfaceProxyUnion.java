@@ -68,7 +68,6 @@ import java.util.Map;
 public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
     private volatile String message = "";//来自JNI层的消息通知
-    private Activity mTopActivity;//最顶层的Activity
     public InitInfo mInitInfo;
     public static boolean isRefresh = false;
     private static String FANGZHOU_SDK_CLASS_NAME = "com.hoolai.access.open.fastaccess.channel.data.FzDataReport";
@@ -108,7 +107,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
         @Override
         public void onExitSuccess(String result) {
-            FastSdk.hlSystemListener.onExitSuccess(result);
+            mImpl.exitSuccess(result);
         }
 
         @Override
@@ -130,7 +129,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             try {
                 showAgreementDialog(mImpl.mActivity, map);
             }catch (Exception e){
-                CrashSightUtils.report(mTopActivity.getApplicationContext(), e);
+                CrashSightUtils.report(mImpl.mActivity.getApplicationContext(), e);
                 Logger.i("关闭隐私弹框时异常：" + e.getMessage());
             }
         }
@@ -211,7 +210,10 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
             @Override
             public void ShowSDKView(SdkViewFlag sdkViewFlag) {
-                mImpl.login(sdkViewFlag);
+                activity.runOnUiThread(() -> {
+                    mImpl.login(sdkViewFlag);
+                });
+
             }
 
             @Override
@@ -231,11 +233,13 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 if (TextUtils.isEmpty(message)){
                     return;
                 }
-                Logger.i("popViewToast:"+message);
-                activity.runOnUiThread(() -> ToastUtils.toast(message));
-                if (message.equals("授权信息不正确")){
-                    FastSdk.hlAccountListener.onLoginFailed(message);
-                }
+                Logger.i("popViewToast:" + message);
+                activity.runOnUiThread(() -> {
+                    ToastUtils.toast(message);
+                    if (message.equals("授权信息不正确")){
+                        mImpl.loginFailed(message);
+                    }
+                });
             }
 
             @Override
@@ -265,15 +269,14 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     } catch (ClassNotFoundException e) {
                         Logger.i("未找到HLAccountActivity类：" + e.getMessage());
                     }
-                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                    mTopActivity.runOnUiThread(new Runnable() {
+                    activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
                             String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
                             if (TextUtils.isEmpty(title)){
                                 title = "提示";
                             }
-                            CommonDialog commonDialog = new CommonDialog(mTopActivity);
+                            CommonDialog commonDialog = new CommonDialog(activity);
                             commonDialog.setTitle(title).setContent(message).setConfirmClickListener(() -> {
                                 AccessDynamicMgr.dynamicInstance().FinishDialog();
                             });
@@ -291,7 +294,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
                 }else if (service == DialogService.REAL_AUTH_NAME){
                     //打开实名界面
-                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
                     mImpl.onRealName(activity);
                 }else if (service == DialogService.CHILD_ACCOUNT){
                     Logger.i("JNI通知开启小号HLSubAccountActivity界面");
@@ -327,17 +329,15 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             @Override
             public void ShowLoading(String message) {
                 Logger.i("show loading：" + message);
-                mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                Logger.i("当前栈顶Activity:"+mTopActivity.getClass());
-                mTopActivity.runOnUiThread(() -> {
-                    LoadingManager.show(mTopActivity, message);
+                activity.runOnUiThread(() -> {
+                    LoadingManager.show(activity, message);
                 });
             }
 
             @Override
             public void HideLoading() {
                 Logger.i("hide loading...");
-                mTopActivity.runOnUiThread(() -> {
+                activity.runOnUiThread(() -> {
                     LoadingManager.hide();
                 });
 
@@ -370,7 +370,9 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 }
 
                 registOtherDataSend(activity);
-                mImpl.loadSystemSuccess(activity);
+                activity.runOnUiThread(() -> {
+                    mImpl.loadSystemSuccess(activity);
+                });
             }
 
             private void registOtherDataSend(Activity activity) {
@@ -401,8 +403,9 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             @Override
             public void InitFailed() {
                 Logger.i("JNI初始化失败");
-                activity.runOnUiThread(() -> FastSdk.hlSystemListener.onInitFailed("初始化失败!"));
-
+                activity.runOnUiThread(() -> {
+                    mImpl.initFailed();
+                });
             }
 
             @Override
@@ -422,17 +425,17 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 Logger.i("register 登录成功:"+userInfo.toString());
                 //这里应该是去判断一下当前小号界面和登录界面是否已经关闭,如果未关闭需要执行关闭操作
                 closeLoginView();
-                LoginResult loginResult = mImpl.loginSuccess(userInfo);
-                CrashSightUtils.setUserId(loginResult.getUid() + "");
-                activity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginSuccess(loginResult));
+                activity.runOnUiThread(() -> {
+                    mImpl.loginSuccess(userInfo);
+                    CrashSightUtils.setUserId(userInfo.getUid() + "");
+                });
             }
 
             @Override
             public void RefreshUser(UserInfo userInfo) {
                 Logger.i("RefreshUser:"+userInfo.toString());
                 activity.runOnUiThread(() -> {
-                    LoginResult loginResult = mImpl.loginSuccess(userInfo);
-                    FastSdk.hlAccountListener.onRefreshUser(loginResult);
+                    mImpl.refreshUser(userInfo);
                 });
             }
 
@@ -441,7 +444,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 Logger.i("登录失败");
                 activity.runOnUiThread(() -> {
                     LoadingManager.hide();
-                    FastSdk.hlAccountListener.onLoginFailed("登录失败");
+                    mImpl.loginFailed("登录失败");
                 });
             }
 
@@ -458,13 +461,17 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             public void CheckOk(List<PayType> payTypeList) {
                 Logger.i("checkOk:"+JSON.toJSONString(payTypeList));
                 //拉起微信/支付宝支付界面
-                mImpl.checkOkStartPay(payTypeList);
+                activity.runOnUiThread(() -> {
+                    mImpl.checkOkStartPay(payTypeList);
+                });
             }
 
             @Override
             public void AttachmentSuccess(PayType payType, OrderInfo orderInfo) {
                 Logger.i("预订单成功回调:" + orderInfo.toString());
-                mImpl.createOrderIdSuccess(payType, orderInfo);
+                activity.runOnUiThread(() -> {
+                    mImpl.createOrderIdSuccess(payType, orderInfo);
+                });
             }
 
             @Override
@@ -472,7 +479,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 activity.runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        FastSdk.hlPaymentListener.onPaySuccess("");
+                        mImpl.paySuccess("");
                     }
                 });
             }
@@ -482,25 +489,27 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 activity.runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        FastSdk.hlPaymentListener.onPayFailed("");
+                        mImpl.payFailed("");
                     }
                 });
             }
 
             @Override
             public void GoodsList(List<GoodsItem> items) {
-                List<GoodsInfo> products = new ArrayList<>();
-                GoodsInfo productInfo;
-                for (GoodsItem item : items){
-                    productInfo = new GoodsInfo();
-                    productInfo.setItemPrice(item.getItemPrice());
-                    productInfo.setItemId(item.getItemId());
-                    productInfo.setItemName(item.getItemName());
-                    productInfo.setShowTag(item.getShowTag());
-                    productInfo.setItemCount(item.getItemCount());
-                    products.add(productInfo);
-                }
-                FastSdk.hlPaymentListener.onQuerySuccess(products);
+                activity.runOnUiThread(() -> {
+                    List<GoodsInfo> products = new ArrayList<>();
+                    GoodsInfo productInfo;
+                    for (GoodsItem item : items){
+                        productInfo = new GoodsInfo();
+                        productInfo.setItemPrice(item.getItemPrice());
+                        productInfo.setItemId(item.getItemId());
+                        productInfo.setItemName(item.getItemName());
+                        productInfo.setShowTag(item.getShowTag());
+                        productInfo.setItemCount(item.getItemCount());
+                        products.add(productInfo);
+                    }
+                    mImpl.queryGoodsInfo(products);
+                });
             }
         });
     }
