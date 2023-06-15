@@ -71,6 +71,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     public InitInfo mInitInfo;
     public static boolean isRefresh = false;
     private static String FANGZHOU_SDK_CLASS_NAME = "com.hoolai.access.open.fastaccess.channel.data.FzDataReport";
+    private Activity mTopActivity;//最顶层的Activity
 
     public ChannelInterfaceProxyUnion(AbstractChannelInterfaceImpl abstractChannelInterfaceImpl) {
         super(abstractChannelInterfaceImpl);
@@ -269,6 +270,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     } catch (ClassNotFoundException e) {
                         Logger.i("未找到HLAccountActivity类：" + e.getMessage());
                     }
+                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -276,7 +278,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                             if (TextUtils.isEmpty(title)){
                                 title = "提示";
                             }
-                            CommonDialog commonDialog = new CommonDialog(activity);
+                            CommonDialog commonDialog = new CommonDialog(mTopActivity);
                             commonDialog.setTitle(title).setContent(message).setConfirmClickListener(() -> {
                                 AccessDynamicMgr.dynamicInstance().FinishDialog();
                             });
@@ -293,6 +295,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     });
 
                 }else if (service == DialogService.REAL_AUTH_NAME){
+                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
                     //打开实名界面
                     mImpl.onRealName(activity);
                 }else if (service == DialogService.CHILD_ACCOUNT){
@@ -329,8 +332,10 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             @Override
             public void ShowLoading(String message) {
                 Logger.i("show loading：" + message);
+                mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                Logger.i("当前栈顶Activity:" + mTopActivity.getClass());
                 activity.runOnUiThread(() -> {
-                    LoadingManager.show(activity, message);
+                    LoadingManager.show(mTopActivity, message);
                 });
             }
 

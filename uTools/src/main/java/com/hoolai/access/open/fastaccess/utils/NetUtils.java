@@ -114,40 +114,10 @@ public class NetUtils {
                 TelephonyManager telephonyManager = (TelephonyManager) constructor.newInstance(context);
                 Method method = TelephonyManager.class.getDeclaredMethod("getServiceState");
                 method.setAccessible(true);
-                Method[] methods = TelephonyManager.class.getDeclaredMethods();
-                        for (Method m : methods){
-                            Logger.i(m.getName());
-                        }
                 ss = (ServiceState) method.invoke(telephonyManager);
                 if(ss != null && isServiceStateFiveGAvailable(ss.toString())){
                     return NETWORK_5G;
                 }
-//            int defaultDataSubId = getSubId();
-//            TelephonyManager tm = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
-//                if (defaultDataSubId == -1) {
-//                    if(PermissionUtils.checkPermission(context, "android.permission.READ_PHONE_STATE", false)){
-//                        ss = tm.getServiceState();
-//                    }
-//                }else {
-//                    try {
-//                        Class<TelephonyManager> cls = TelephonyManager.class;
-//                        Method[] methods = TelephonyManager.class.getDeclaredMethods();
-//                        for (Method m : methods){
-//                            Logger.i(m.getName());
-//                        }
-//                        Method method = cls.getDeclaredMethod("getServiceStateForSubscriber", new Class[]{int.class});
-//                        method.setAccessible(true);
-//                        ss = (ServiceState) method.invoke(tm, defaultDataSubId);
-//                    }catch (Throwable t){
-//                        t.printStackTrace();
-//                    }
-//                    if(ss == null){
-//                        ss = tm.getServiceState();//telephonyManager.getServiceState
-//                    }
-//                }
-//                if(ss != null && isServiceStateFiveGAvailable(ss.toString())){
-//                    return NETWORK_5G;
-//                }
             } catch (Exception e) {
                 e.printStackTrace();
             }
