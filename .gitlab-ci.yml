@@ -12,7 +12,7 @@ build-deploy:
     ENV: "production"
     CHANNEL: "fastsdk"
   tags:
-    - k8s-production
+    - k8s-tke
   script:
     - sh script.sh build_sdk.sh
     - sh script.sh deploy_sdk.sh
