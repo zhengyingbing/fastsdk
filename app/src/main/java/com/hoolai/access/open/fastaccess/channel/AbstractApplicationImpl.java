@@ -12,7 +12,6 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.hoolai.access.hotfix.PatchManager;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
-import com.hoolai.access.trace.ExCrashHandler;
 import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
@@ -67,7 +66,7 @@ public abstract class AbstractApplicationImpl{
     }
 
     private static void initOtherCfg(Application application) {
-        ExCrashHandler.getInstance().init(application);
+        //ExCrashHandler.getInstance().init(application);
         Context context = application.getApplicationContext();
         if (context != null){
             SPUtils.getInstance().init(context);

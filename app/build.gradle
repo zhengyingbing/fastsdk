@@ -44,12 +44,12 @@ dependencies {
     if (ext.isLibrary && !ext.isPushMavenNexus){
         implementation project(':uTools')
         implementation project(":logTag")
-        implementation project(':exCrash')
+        //implementation project(':exCrash')
         implementation project(':hotfix')
     }else{
         //注意远程依赖库的版本
         implementation 'com.hoolai.access.open.fastaccess.utils:uTools:+@aar'
-        implementation 'com.hoolai.access.trace:exCrash:+@aar'
+        //implementation 'com.hoolai.access.trace:exCrash:+@aar'
         implementation 'com.hoolai.access.log:logTag:+@aar'
         implementation 'com.hoolai.access.hotfix:hotfix:+@aar'
     }
