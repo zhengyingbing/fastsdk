@@ -38,6 +38,7 @@ import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.SysUtil;
+import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.VersionUtils;
 import com.hoolai.access.open.fastaccess.view.HLAgreementDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
@@ -406,12 +407,13 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
 //    }
 
     private void setConfig(Activity activity){
-        //获取设备相关信息
         File filesDir = activity.getApplicationContext().getFilesDir();
         String sandboxPath = filesDir.getAbsolutePath();
         String resPath = activity.getApplicationContext().getExternalFilesDir("").getAbsolutePath();
-        Logger.i("进行JNI初始化，参数false");
-        AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
+        ThreadPoolManager.CACHED_EXECUTOR.execute(() -> {
+            Logger.i("进行JNI初始化，参数false ---"+ Thread.currentThread().getName());
+            AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
+        });
         Logger.i("进行JNI代理设置");
         try {
             Intent intent = activity.getIntent();
@@ -457,7 +459,10 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             Logger.e("配置文件不存在!");
         }else{
             register(activity);
-            AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, true);
+            ThreadPoolManager.CACHED_EXECUTOR.execute(() -> {
+                Logger.i("init setConfig ---"+Thread.currentThread().getName());
+                AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, true);
+            });
         }
     }
 

@@ -9,6 +9,7 @@ import com.access.platform.library.model.DataFlag;
 import com.access.platform.library.model.DataType;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
+import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.VersionUtils;
 
 import java.io.File;
@@ -85,7 +86,13 @@ public class PatchManager {
         String sandboxPath = filesDir.getAbsolutePath();
         String resPath = context.getExternalFilesDir("").getAbsolutePath();
         Logger.i("JNI init...");
-        AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
+        ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
+            @Override
+            public void run() {
+                Logger.i("hotfix init setConfig ---"+Thread.currentThread().getName());
+                AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
+            }
+        });
 
         Map<DataFlag, String> data = new HashMap<>();
         data.put(DataFlag.EXTEND_ACTION, "hotfix_exception");
