@@ -141,12 +141,17 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
         @Override
         public void onLoginSuccess(String channelUid, String token, Map<String, String> optInfo) {
             AccessChannelMgr.cfgInstance().EndChannelAuth(true, "");
-            if (optInfo == null){
-                AccessChannelMgr.cfgInstance().ChannelLogin(channelUid, token);
-            }else {
-                AccessChannelMgr.cfgInstance().ChannelLogin(channelUid, token, optInfo);
-            }
-
+            ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
+                @Override
+                public void run() {
+                    Logger.i("channel login validate --- "+ Thread.currentThread().getName());
+                    if (optInfo == null){
+                        AccessChannelMgr.cfgInstance().ChannelLogin(channelUid, token);
+                    }else {
+                        AccessChannelMgr.cfgInstance().ChannelLogin(channelUid, token, optInfo);
+                    }
+                }
+            });
         }
 
         @Override
@@ -519,15 +524,17 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
         });
     }
 
-    //关闭登录界面
-    private void closeLoginView() {
 
+    /**
+     * 关闭登录界面
+     */
+    private void closeLoginView() {
         try {
             Logger.i("关闭登录和小号界面!");
             AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLSubAccountActivity"));
             AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLAccountActivity"));
         }catch (ClassNotFoundException e) {
-            e.printStackTrace();
+            Logger.i("非官网渠道:"+e.getMessage());
         }
     }
 
@@ -557,7 +564,13 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 }
                 AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_LOGIN);
                 if (mImpl.isOfficial()){
-                    AccessUserMgr.userInstance().TokenAuth(0);
+                    ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
+                        @Override
+                        public void run() {
+                            Logger.i("start TokenAuth --- "+ Thread.currentThread().getName());
+                            AccessUserMgr.userInstance().TokenAuth(0);
+                        }
+                    });
                 }else{
                     AccessChannelMgr.cfgInstance().StartChannelAuth();
                     mImpl.login(SdkViewFlag.NO_VIEW);
