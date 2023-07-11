@@ -564,7 +564,13 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 }
                 AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_LOGIN);
                 if (mImpl.isOfficial()){
-                    AccessUserMgr.userInstance().TokenAuth(0);
+                    ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
+                        @Override
+                        public void run() {
+                            Logger.i("start TokenAuth --- "+ Thread.currentThread().getName());
+                            AccessUserMgr.userInstance().TokenAuth(0);
+                        }
+                    });
                 }else{
                     AccessChannelMgr.cfgInstance().StartChannelAuth();
                     mImpl.login(SdkViewFlag.NO_VIEW);
