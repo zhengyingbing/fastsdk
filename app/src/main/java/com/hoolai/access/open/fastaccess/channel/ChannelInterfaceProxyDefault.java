@@ -71,6 +71,7 @@ import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.SysUtil;
+import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.utils.VersionUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
@@ -181,7 +182,13 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             Logger.e("配置文件不存在!");
         }else{
             register(activity);
-            AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, true);
+            ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
+                @Override
+                public void run() {
+                    Logger.i("init setConfig --- "+Thread.currentThread().getName());
+                    AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, true);
+                }
+            });
         }
     }
 
@@ -268,7 +275,13 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         mPayInfo.setCurrency(TextUtils.isEmpty(currency) ? "CNY" : currency);
         mPayInfo.setGameInfo(payParams.getCallbackInfo());
         mPayInfo.setNotifyUrl(payParams.getNotifyUrl());
-        AccessPayMgr.payInstance().CheckPay(mPayInfo);
+        ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
+            @Override
+            public void run() {
+                Logger.i("check pay ---"+Thread.currentThread().getName());
+                AccessPayMgr.payInstance().CheckPay(mPayInfo);
+            }
+        });
     }
 
     @Override

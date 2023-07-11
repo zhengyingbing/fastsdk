@@ -15,6 +15,7 @@ import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
+import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -122,18 +123,15 @@ public abstract class AbstractApplicationImpl{
         //设置c++日志级别 3:debug, 4:info, 5:warn, 6:error
         AccessDynamicMgr.dynamicInstance().SetOutputLevel(3);
 
-        /*ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
-            @Override
-            public void run() {
-
-            }
-        });*/
         if (!copyAssetAndWrite(application, "access.config", resPath)
                 || !copyAssetAndWrite(application, "access_localization.ini", resPath)) {
             Logger.e("配置文件不存在!");
             return;
         }
-        AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
+        ThreadPoolManager.CACHED_EXECUTOR.execute(() -> {
+            Logger.i("init setConfig---"+Thread.currentThread().getName());
+            AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
+        });
 
         String areaUrl = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashServerUrl");
         String crashAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashSightId");
