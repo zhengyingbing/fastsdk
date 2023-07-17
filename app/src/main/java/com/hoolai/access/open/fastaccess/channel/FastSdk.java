@@ -227,6 +227,10 @@ public class FastSdk {
         getChannelInterface().checkPermissions(activity, permissions, showRefusedTip);
     }
 
+    public static void checkPermissions(Activity activity, String[] permissions){
+        getChannelInterface().checkPermissions(activity, permissions, false);
+    }
+
     //第三方分享
     public static void share(Activity activity, ShareType shareType, ShareParams shareParams){
         Logger.i("share params: " + shareType.getDesc() + "， " + shareParams.toString());

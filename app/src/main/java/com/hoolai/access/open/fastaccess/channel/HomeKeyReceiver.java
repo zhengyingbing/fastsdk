@@ -7,6 +7,7 @@ import android.content.Intent;
 import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.model.AppStatus;
 import com.hoolai.access.open.fastaccess.utils.Logger;
+import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 
 public class HomeKeyReceiver extends BroadcastReceiver {
 
@@ -20,13 +21,11 @@ public class HomeKeyReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
-
         String action = intent.getAction();
-
         if (action.equals(Intent.ACTION_CLOSE_SYSTEM_DIALOGS)) {
             String reason = intent.getStringExtra(SYSTEM_REASON);
             //按home键是立即到后台，其他键需要多等待一些时间
-            new Thread(new Runnable() {
+            ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
                 @Override
                 public void run() {
                     try {
@@ -44,7 +43,7 @@ public class HomeKeyReceiver extends BroadcastReceiver {
                         e.printStackTrace();
                     }
                 }
-            }).start();
+            });
         }
     }
 }

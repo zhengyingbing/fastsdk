@@ -100,6 +100,8 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     private boolean isShowedSplash;
     private boolean isOaidCallback;
     private float amount;
+    private static final Pattern pattern = Pattern.compile("《(.*?)》");
+
     public ChannelInterfaceProxyDefault(AbstractChannelInterfaceImpl abstractChannelInterface) {
     }
 
@@ -328,8 +330,9 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void onConfigurationChanged(Activity activity, Configuration newConfig, Resources res) {
         Logger.i("default.onConfigurationChanged");
-        if (newConfig.fontScale != 1)//非默认值
+        if (newConfig.fontScale != 1){
             getResources(res);
+        }
     }
 
     @Override
@@ -348,7 +351,10 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
     @Override
     public void checkPermissions(Activity activity, String[] permissions, boolean showRefusedTip) {
-
+        if (activity == null){
+            Logger.i("checkPermission: Activity can not be null!");
+        }
+        PermissionUtils.checkPermissions(activity, permissions, showRefusedTip);
     }
 
     @Override
@@ -401,7 +407,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         String str0 = message.replace(message.substring(0, message.indexOf("，") + 1), "");
         SpannableStringBuilder ssb = new SpannableStringBuilder();
         ssb.append(message);
-        Pattern pattern = Pattern.compile("《(.*?)》");
         Matcher matcher = pattern.matcher(str0);
         try{
             int i = 0;
