@@ -223,13 +223,13 @@ public class FastSdk {
     }
 
     //当该权限不影响功能运行时，值为false，表示不显示拒绝提示框
-    public static void checkPermissions(Activity activity, String[] permissions, boolean showRefusedTip){
-        getChannelInterface().checkPermissions(activity, permissions, showRefusedTip);
-    }
-
-    public static void checkPermissions(Activity activity, String[] permissions){
-        getChannelInterface().checkPermissions(activity, permissions, false);
-    }
+//    public static void checkPermissions(Activity activity, String[] permissions, boolean showRefusedTip){
+//        getChannelInterface().checkPermissions(activity, permissions, showRefusedTip);
+//    }
+//
+//    public static void checkPermissions(Activity activity, String[] permissions){
+//        getChannelInterface().checkPermissions(activity, permissions, false);
+//    }
 
     //第三方分享
     public static void share(Activity activity, ShareType shareType, ShareParams shareParams){

@@ -198,6 +198,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
                     PermissionUtils.showDialog(mImpl.mActivity, permission);
                 }
             }
+            PermissionUtils.removePermission(permission);
         }
         mImpl.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }

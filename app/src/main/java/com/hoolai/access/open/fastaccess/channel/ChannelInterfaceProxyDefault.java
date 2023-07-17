@@ -219,6 +219,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                     && showDialog){
                 PermissionUtils.showDialog(mTopActivity, permission);
             }
+            PermissionUtils.removePermission(permission);
         }
     }
 
@@ -808,7 +809,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             mMethod.invoke(cls.newInstance(), new Object[]{activity, mObj});
         } catch (Exception e) {
             Logger.i("default.未接入oaid, 直接初始化assets配置");
-            e.printStackTrace();
         }
     }
 
