@@ -27,6 +27,7 @@ android {
 dependencies {
     def testUtils = rootProject.ext.testUtils
     implementation project(path: ':logTag')
+    implementation project(path: ':uTools')
 
     testImplementation testUtils.testImplementation
     androidTestImplementation testUtils.androidTestImplementation

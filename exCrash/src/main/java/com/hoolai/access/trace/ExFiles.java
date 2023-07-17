@@ -34,23 +34,24 @@ public class ExFiles {
     }
 
     public void saveCrashInfoToFile(Context context, Throwable e) {
-        String fileName = "android";
+        String fileName = "android_" + getFormat(System.currentTimeMillis());
         String path = context.getApplicationContext().getFilesDir().getAbsolutePath() + File.separator + "crash";
         File dir = new File(path);
-        if (!dir.exists()) { // 如果目录不存在，则创建目录
+        if (!dir.exists()) {
             dir.mkdirs();
         }
-
+        String clsName = "ClassSigAbrt";
+        String exName = "ExAddr";
         try {
-            String fileName1 = e.getCause().getCause().getStackTrace()[0].getFileName();
+            String fileName1 = (e.getCause().getCause().getStackTrace())[1].getFileName();
             String[] split1 = fileName1.split("\\.java");
-            String clsName = split1[0];
+            clsName = split1[0];
             String name = e.getClass().getName();
             String[] split = name.split("\\.");
-            String exName = split[split.length - 1];
-            fileName = fileName + "_" + getFormat(System.currentTimeMillis()) + "_" + clsName + "_" + exName + ".log";
+            exName = split[split.length - 1];
+            fileName = fileName + "_" + clsName + "_" + exName + ".log";
         } catch (Exception exception) {
-            fileName = fileName + "_" + getFormat(System.currentTimeMillis());
+            fileName = fileName + "_" + clsName + "_" + exName + ".log";
             exception.printStackTrace();
         }
 
@@ -58,13 +59,13 @@ public class ExFiles {
         FileWriter fileWriter = null;
         PrintWriter printWriter = null;
         try {
-            fileWriter = new FileWriter(path + File.separator + fileName); // 创建文件写入器
-            printWriter = new PrintWriter(fileWriter); // 创建打印写入器
-            printWriter.println("Crash Time: " + new Date().toString()); // 写入崩溃时间
-            printWriter.println("Device Info: " + ExDevices.getDeviceInfo(context)); // 写入设备信息
-            e.printStackTrace(printWriter); // 写入错误信息
+            fileWriter = new FileWriter(path + File.separator + fileName);
+            printWriter = new PrintWriter(fileWriter);
+            printWriter.println("Crash Time: " + new Date());
+            printWriter.println("Device Info: " + ExDevices.getDeviceInfo(context));
+            e.printStackTrace(printWriter);
             Throwable cause = e.getCause();
-            while (cause != null) { // 写入错误原因信息
+            while (cause != null) {
                 cause.printStackTrace(printWriter);
                 cause = cause.getCause();
             }
@@ -72,7 +73,9 @@ public class ExFiles {
             ex.printStackTrace();
         } finally {
             try {
+                assert fileWriter != null;
                 fileWriter.close(); // 关闭文件写入器
+                assert printWriter != null;
                 printWriter.close(); // 关闭打印写入器
             } catch (IOException ex) {
                 ex.printStackTrace();
@@ -83,7 +86,6 @@ public class ExFiles {
     private static String getFormat(long timestamp) {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmss");
         sdf.setTimeZone(TimeZone.getTimeZone("Asia/Shanghai"));
-        String dateTime = sdf.format(new Date(timestamp));
-        return dateTime;
+        return sdf.format(new Date(timestamp));
     }
 }

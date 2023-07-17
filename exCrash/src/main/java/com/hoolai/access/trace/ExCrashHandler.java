@@ -2,20 +2,20 @@ package com.hoolai.access.trace;
 
 import android.content.Context;
 import com.hoolai.access.log.LogUtils;
-import java.lang.reflect.InvocationTargetException;
+import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 
 /**
  * @author gaor
  * @date 2023/5/10
- * @description 类描述
+ * @description crash异常上报
  */
 public class ExCrashHandler implements Thread.UncaughtExceptionHandler {
 
-    private static ExCrashHandler instance; // 单例模式
-    private Context mContext; // 上下文对象
-    private Thread.UncaughtExceptionHandler defaultHandler; // 系统默认处理器
+    private static ExCrashHandler instance;
+    private Context mContext;
+    private Thread.UncaughtExceptionHandler defaultHandler;
+    private Thread.UncaughtExceptionHandler sysDefaultHandler;
 
-    // 私有构造方法
     private ExCrashHandler() {
     }
 
@@ -32,67 +32,61 @@ public class ExCrashHandler implements Thread.UncaughtExceptionHandler {
 
     /**
      * 初始化
-     *
      * @param context
      */
     public void init(Context context) {
         this.mContext = context;
-        defaultHandler = Thread.getDefaultUncaughtExceptionHandler(); // 获取系统默认处理器
-        Thread.setDefaultUncaughtExceptionHandler(this); // 设置当前类为默认处理器
-        //NativeBreakpad.init(context.getFilesDir().getAbsolutePath()); // 初始化native层崩溃收集器
+        Thread.UncaughtExceptionHandler uncaughtExceptionHandler = Thread.getDefaultUncaughtExceptionHandler();
+        if (uncaughtExceptionHandler != null) {
+            String name = uncaughtExceptionHandler.getClass().getName();
+            LogUtils.i("uncaughtExceptionHandler:" + name);
+            if (getClass().getName().equals(uncaughtExceptionHandler.getClass().getName())) {
+                return;
+            }
+
+            if ("com.android.internal.os.RuntimeInit$KillApplicationHandler".equals(name)) {
+                LogUtils.i("backup system java handler:" + uncaughtExceptionHandler);
+                sysDefaultHandler = uncaughtExceptionHandler;
+            } else {
+                LogUtils.i("backup java handler: :" + uncaughtExceptionHandler);
+                defaultHandler = uncaughtExceptionHandler;
+            }
+        }
+        Thread.setDefaultUncaughtExceptionHandler(this);
     }
 
     @Override
-    public void uncaughtException(Thread t, Throwable e) {
-        String name = t.getName();
-        LogUtils.e("Exception ThreadId:" + t.getId() + ",ThreadName:" + name);
-        if ("main".equals(name)) {
-            mainThread(t, e);
+    public void uncaughtException(Thread thread, Throwable th) {
+        LogUtils.e("Java Crash Happen cause by ThreadId:" + thread.getId() + ",ThreadName:" + thread.getName());
+        try {
+            ThreadPoolManager.CACHED_EXECUTOR.execute(() -> {
+                LogUtils.i("save crashInfo");
+                ExFiles.getInstance().saveCrashInfoToFile(mContext, th);
+            });
+        } catch (Exception e) {
+            LogUtils.i("save crash exception:" + e);
+        }
+        if (sysDefaultHandler != null) {
+            LogUtils.i("call system uncaughtException");
+            Thread.setDefaultUncaughtExceptionHandler(sysDefaultHandler);
+            sysDefaultHandler.uncaughtException(thread, th);
+        } else if (defaultHandler != null) {
+            Thread.setDefaultUncaughtExceptionHandler(defaultHandler);
+            LogUtils.i("call defaultHandler uncaughtException");
+            defaultHandler.uncaughtException(thread, th);
         } else {
-            LogUtils.e("save exception crash.log");
-            ExFiles.getInstance().saveCrashInfoToFile(mContext, e);
-            t.interrupt();
+            android.os.Process.killProcess(android.os.Process.myPid());
+            System.exit(1);
         }
-    }
-
-    private void mainThread(Thread t, Throwable e) {
-        if (!handleException(e) && defaultHandler != null) {
-            defaultHandler.uncaughtException(t, e);
-        }
-    }
-
-    /**
-     * 判断是否是自定义异常
-     *
-     * @param e
-     * @return
-     */
-    private boolean handleException(Throwable e) {
-        if (e == null) { // 如果没有异常，则返回false
-            return false;
-        }
-        //记录当前异常信息
-        ExFiles.getInstance().saveCrashInfoToFile(mContext, e);
-
-        Throwable targetException = ((InvocationTargetException) e.getCause()).getTargetException();
-        //如果是自定义异常重启应用或kill当前程序
-        if (targetException instanceof ExCustomException) {
-            killApp();
-            /*int code = ((CustomException) targetException).getCode();
-            if (code != CustomException.KNOWN_EXCEPTION) {
-                restartApp();
-            } else {
-                killApp();
-            }*/
-            return true;
-        }
-        return false;
     }
 
     private void killApp() {
         LogUtils.e("拦截到自定义崩溃异常!程序即将kill退出");
         try {
-            Thread.sleep(500); // 延迟1秒退出,确保当前确保当前异常信息已经保存到本地
+            /**
+             * 延迟1秒退出,确保当前确保当前异常信息已经保存到本地
+             */
+            Thread.sleep(500);
         } catch (InterruptedException interruptedException) {
             interruptedException.printStackTrace();
         }
