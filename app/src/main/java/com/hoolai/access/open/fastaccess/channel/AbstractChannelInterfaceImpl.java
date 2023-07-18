@@ -162,14 +162,15 @@ public abstract class AbstractChannelInterfaceImpl {
 
     protected abstract void logout();
 
-    protected void checkParams(PayParams payParams){
+    protected boolean checkParams(PayParams payParams){
 
         String itemId = payParams.getItemId();
         int amount = payParams.getAmount();
         if (TextUtils.isEmpty(itemId) || amount <= 0){
             hlPaymentListener.onPayFailed("支付参数不可为空");
-            return;
+            return false;
         }
+        return true;
     }
 
     protected void exitSuccess(String result){

@@ -260,8 +260,9 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             public void run() {
                 Logger.i("ChannelInterfaceProxy.pay:" + payParams.toString());
                 AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_PAY);
-                mImpl.checkParams(payParams);
-                mImpl.pay(payParams);
+                if(mImpl.checkParams(payParams)){
+                    mImpl.pay(payParams);
+                }
             }
         });
     }
