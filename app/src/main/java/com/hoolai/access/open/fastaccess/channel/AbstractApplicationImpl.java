@@ -107,8 +107,6 @@ public abstract class AbstractApplicationImpl{
         String sandboxPath = filesDir.getAbsolutePath();
         String resPath = application.getExternalFilesDir("").getAbsolutePath();
 
-        AccessConfigMgr.cfgInstance().SetContext(application);
-
         //获取代理配置文件并设置
         JSONObject jsonObject = JSON.parseObject(AssetCopyUtils.getProxyInfo(resPath));
         if (null != jsonObject){

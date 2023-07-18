@@ -363,8 +363,11 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
             @Override
             public void LoadSystemSuccess() {
-                Logger.i("loadSystemSuccess");
                 //与隐私弹框时机相同，但只回调其中一个
+                Logger.i("loadSystemSuccess");
+                initCrashSight(activity.getApplicationContext());
+                AccessConfigMgr.cfgInstance().SetContext(mImpl.mActivity.getApplicationContext());
+
                 updateDeviceInfo(activity);
                 String oaid = SPUtils.getInstance().getStringValue("OAID");
                 Logger.i("缓存的oaid:" + oaid);

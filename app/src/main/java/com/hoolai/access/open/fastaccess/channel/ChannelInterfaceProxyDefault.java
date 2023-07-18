@@ -162,8 +162,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     }
 
     private void initJNI(Activity activity) {
-        AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
-
         File filesDir = activity.getApplicationContext().getFilesDir();
         String sandboxPath = filesDir.getAbsolutePath();
         String resPath = activity.getApplicationContext().getExternalFilesDir("").getAbsolutePath();
@@ -623,7 +621,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
             @Override
             public void LoadSystemSuccess() {
+                Logger.i("LoadSystemSuccess");
                 //与隐私弹框时机相同，但只回调其中一个
+                initCrashSight(activity.getApplicationContext());
+                AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
+
                 updateDeviceInfo(activity);
                 String oaid = SPUtils.getInstance().getStringValue("OAID");
                 Logger.i("缓存的oaid:" + oaid);
@@ -846,5 +848,20 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             toLanguageTags = "zh-Hans-CN";
         }
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Language, toLanguageTags);
+    }
+
+    public static void initCrashSight(Context context){
+        String areaUrl = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashServerUrl");
+        String crashAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashSightId");
+        if (TextUtils.isEmpty(areaUrl) || TextUtils.isEmpty(crashAppId)){
+            Logger.i("crash参数为空");
+        }else{
+            Logger.i("crash初始化url：" + areaUrl);
+            Logger.i("crash初始化appId：" + crashAppId);
+            if (context == null){
+                context = AbsActivityManager.getInstance().getCurrentActivity().getApplicationContext();
+            }
+            CrashSightUtils.init(context, areaUrl, crashAppId, false);
+        }
     }
 }

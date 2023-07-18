@@ -1,6 +1,7 @@
 package com.hoolai.access.open.fastaccess.channel;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
@@ -26,6 +27,7 @@ import com.access.platform.library.model.DynamicType;
 import com.access.platform.library.model.MethodInvoke;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
@@ -413,10 +415,9 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         File filesDir = activity.getApplicationContext().getFilesDir();
         String sandboxPath = filesDir.getAbsolutePath();
         String resPath = activity.getApplicationContext().getExternalFilesDir("").getAbsolutePath();
-        ThreadPoolManager.CACHED_EXECUTOR.execute(() -> {
-            Logger.i("进行JNI初始化，参数false ---"+ Thread.currentThread().getName());
-            AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
-        });
+
+        Logger.i("JNI proxy 参数false ---"+ Thread.currentThread().getName());
+        AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
         Logger.i("进行JNI代理设置");
         try {
             Intent intent = activity.getIntent();
@@ -437,8 +438,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         }catch (Exception e){
             e.printStackTrace();
         }
-
-        AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
 
         Logger.i("ChannelInterfaceProxy.沙箱路径 ： " + sandboxPath);
         Logger.i("ChannelInterfaceProxy.资源路径 ： " + resPath);
@@ -469,5 +468,18 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         }
     }
 
-
+    public static void initCrashSight(Context context){
+        String areaUrl = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashServerUrl");
+        String crashAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashSightId");
+        if (TextUtils.isEmpty(areaUrl) || TextUtils.isEmpty(crashAppId)){
+            Logger.i("crash参数为空");
+        }else{
+            Logger.i("crash初始化url：" + areaUrl);
+            Logger.i("crash初始化appId：" + crashAppId);
+            if (context == null){
+                context = AbsActivityManager.getInstance().getCurrentActivity().getApplicationContext();
+            }
+            CrashSightUtils.init(context, areaUrl, crashAppId, false);
+        }
+    }
 }
