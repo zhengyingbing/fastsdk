@@ -73,10 +73,12 @@ public class ExFiles {
             ex.printStackTrace();
         } finally {
             try {
-                assert fileWriter != null;
-                fileWriter.close(); // 关闭文件写入器
-                assert printWriter != null;
-                printWriter.close(); // 关闭打印写入器
+                if(fileWriter != null){
+                    fileWriter.close(); // 关闭文件写入器
+                }
+                if(printWriter != null){
+                    printWriter.close(); // 关闭打印写入器
+                }
             } catch (IOException ex) {
                 ex.printStackTrace();
             }
