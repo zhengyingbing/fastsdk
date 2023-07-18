@@ -61,4 +61,11 @@ public class SPUtils {
         return sharedPreferences.getString(key, "");
     }
 
+    public void setIntValue(String key, final int value) {
+        sharedPreferences.edit().putInt(key, value).apply();
+    }
+
+    public int getIntValue(String key){
+        return sharedPreferences.getInt(key, -1);
+    }
 }

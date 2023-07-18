@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 
@@ -160,6 +161,17 @@ public abstract class AbstractChannelInterfaceImpl {
     protected abstract void pay(PayParams payParams);
 
     protected abstract void logout();
+
+    protected boolean checkParams(PayParams payParams){
+
+        String itemId = payParams.getItemId();
+        int amount = payParams.getAmount();
+        if (TextUtils.isEmpty(itemId) || amount <= 0){
+            hlPaymentListener.onPayFailed("支付参数不可为空");
+            return false;
+        }
+        return true;
+    }
 
     protected void exitSuccess(String result){
         FastSdk.hlSystemListener.onExitSuccess(result);

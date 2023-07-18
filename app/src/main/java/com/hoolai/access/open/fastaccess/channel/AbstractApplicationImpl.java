@@ -15,7 +15,7 @@ import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
-import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
+import com.hoolai.access.trace.ExCrashHandler;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -67,8 +67,8 @@ public abstract class AbstractApplicationImpl{
     }
 
     private static void initOtherCfg(Application application) {
-        //ExCrashHandler.getInstance().init(application);
         Context context = application.getApplicationContext();
+        ExCrashHandler.getInstance().init(context);
         if (context != null){
             SPUtils.getInstance().init(context);
             PatchManager.loadDex(context);
@@ -128,10 +128,8 @@ public abstract class AbstractApplicationImpl{
             Logger.e("配置文件不存在!");
             return;
         }
-        ThreadPoolManager.CACHED_EXECUTOR.execute(() -> {
-            Logger.i("init setConfig---"+Thread.currentThread().getName());
-            AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
-        });
+        Logger.i("init setConfig false ---"+Thread.currentThread().getName());
+        AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
 
         String areaUrl = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashServerUrl");
         String crashAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashSightId");

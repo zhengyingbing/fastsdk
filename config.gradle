@@ -4,8 +4,8 @@ ext {
     // false app模块为application 上传apk
     isLibrary = false
 
-    //是否开启上传远程库,开启后默认引入的类库为远程库,maven推送时不允许引入本地aar或library类库
-    isPushMavenNexus = false
+    //true 引入本地依赖库（maven推送时不允许引入本地aar或library类库应为false）
+    isUseLocalLibs = true
 
     android = [
             compileSdkVersion: 29,
@@ -16,12 +16,12 @@ ext {
     version = [
             fastjson    : '1.2.78',
             accessNative: '0.1.2.1407-rc-4',
-            crash       : '4.2.11',
+            crash       : '4.3.1.1',
     ]
     dependencies = [
             fastjson    : "com.alibaba:fastjson:${version.fastjson}",
             accessNative: "com.hoolai.access.platform:access-native:${version.accessNative}",
-            hoolaiCrash : "com.hoolai.access.crash:hoolai-crash:${version.crash}@aar"
+            hoolaiCrash : "com.hoolai.access.crash:hoolai-crash:${version.crash}"
 
     ]
 
@@ -34,7 +34,7 @@ ext {
     fastsdk = [
             groupId: 'com.hoolai.access.open',
             name   : 'hoolai-core',
-            version: '1.0.3.1'
+            version: '1.0.3.3.3'
     ]
 
     exCrash = [

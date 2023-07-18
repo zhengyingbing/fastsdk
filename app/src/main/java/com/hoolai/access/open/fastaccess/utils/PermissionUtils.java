@@ -3,13 +3,17 @@ package com.hoolai.access.open.fastaccess.utils;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.provider.Settings;
 import android.text.TextUtils;
 
 import com.access.platform.library.AccessFetchMgr;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
 
 import java.lang.reflect.Method;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * @author: zhengyingbing
@@ -19,110 +23,80 @@ import java.lang.reflect.Method;
 public class PermissionUtils {
 
     public static final String SHOW_REFUSED_TIP = "showRefusedTip";
+    private static CopyOnWriteArrayList<String> permissionList = new CopyOnWriteArrayList<>();
 
     public static boolean checkPermission(Activity activity, String permission, boolean showRefusedTip){
-        Logger.i("该权限" + permission + "显示拒绝提示框：" + showRefusedTip);
-        try {
-            Logger.i("已接入Android support-V4,开始申请权限");
-            Class contextCompat = Class.forName("android.support.v4.content.ContextCompat");
-            Method checkSelfPermission = contextCompat.getMethod("checkSelfPermission", Context.class, String.class);
-            int permissionCheck = (Integer) checkSelfPermission.invoke(null, activity, permission);
-            if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
-                //判断是否弹出过该权限，未弹过才进行申请
-                if (SPUtils.getInstance().getStatus(permission) && showRefusedTip){
+        Logger.i("name：" + permission + ", show dialog：" + showRefusedTip);
+        //1.检测该权限是否已被允许
+        if (!checkPermissionGranted(activity, permission)){
+            //2.判断是否申请过该权限
+            if (SPUtils.getInstance().getStatus(permission)){
+                //判断此次打开是否申请过
+                if (!permissionList.contains(permission) && showRefusedTip) {
                     showDialog(activity, permission);
-                }else{
-                    int code = permission.hashCode();
-                    Class activityCompat = Class.forName("android.support.v4.app.ActivityCompat");
-                    Method requestPermissions = activityCompat.getMethod("requestPermissions", Activity.class, String[].class, int.class);
-                    requestPermissions.invoke(null, activity, new String[]{permission}, Math.abs(code));
-                    SPUtils.getInstance().setStatus(permission, true);
+                    permissionList.add(permission);
                 }
-                return false;
-            }
-            return true;
-        }catch (Exception ignore){
-            Logger.i("未接入Android support-V4,开始检测androidx");
-            try {
-                Class contextCompat = Class.forName("androidx.core.content.ContextCompat");
-                Method checkSelfPermission = contextCompat.getMethod("checkSelfPermission", Context.class, String.class);
-                int permissionCheck = (Integer) checkSelfPermission.invoke(null, activity.getApplicationContext(), permission);
-                if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
-                    if (SPUtils.getInstance().getStatus(permission) && showRefusedTip){
-                        showDialog(activity, permission);
-                    }else{
-                        int code = permission.hashCode();
-                        Class activityCompat = Class.forName("androidx.core.app.ActivityCompat");
-                        Method requestPermissions = activityCompat.getMethod("requestPermissions", Activity.class, String[].class, int.class);
-                        requestPermissions.invoke(null, activity, new String[]{permission}, Math.abs(code));
-                        SPUtils.getInstance().setStatus(permission, true);
-                    }
-                    return false;
-                }
-                return true;
-            }catch (Exception e1){
-                ToastUtils.toast("未接入权限申请相关库，无法进行权限申请");
-                Logger.i("未接入androidx.core相关库，无法进行权限申请\n" + e1.getLocalizedMessage());
-                return false;
+            }else{
+                SPUtils.getInstance().setStatus(permission, true);
+                requestPermissions(activity, new String[]{permission});
+                permissionList.add(permission);
             }
         }
+        return true;
     }
 
+    public static void removePermission(String permission) {
+        permissionList.remove(permission);
+    }
+
+    /**
+     * @param activity
+     * @param permissions
+     * @param showRefusedTip 表示只申请一次，被拒绝后提示自定义弹框
+     */
     public static void checkPermissions(Activity activity, String[] permissions, boolean showRefusedTip){
-        String[] temp = new String[permissions.length];
-        int index = 0;
+        Logger.i("real check permissions: " + permissions.toString());
+        if (permissions.length <= 0){
+            return;
+        }
         for (String permission : permissions){
             if (SPUtils.getInstance().getStatus(permission)){
-                temp = new String[temp.length - 1];
-                try{
-                    Class contextCompat = Class.forName("android.support.v4.content.ContextCompat");
-                    Method checkSelfPermission = contextCompat.getMethod("checkSelfPermission", Context.class, String.class);
-                    int permissionCheck = (Integer) checkSelfPermission.invoke(null, activity, permission);
-                    // 被拒过且必须授权时进行弹框提醒
-                    if (permissionCheck != PackageManager.PERMISSION_GRANTED && showRefusedTip) {
-                        showDialog(activity, permission);
-                    }
-                }catch (Exception e){
-                    try {
-                        Class contextCompat = Class.forName("androidx.core.content.ContextCompat");
-                        Method checkSelfPermission = contextCompat.getMethod("checkSelfPermission", Context.class, String.class);
-                        int permissionCheck = (Integer) checkSelfPermission.invoke(null, activity.getApplicationContext(), permission);
-                        // 被拒过且必须授权时进行弹框提醒
-                        if (permissionCheck != PackageManager.PERMISSION_GRANTED && showRefusedTip) {
+                if (!permissionList.contains(permission)){
+                    permissionList.add(permission);
+                    if(!checkPermissionGranted(activity, permission)){
+                        if (showRefusedTip){
                             showDialog(activity, permission);
                         }
-                    }catch (Exception ignore){
-
                     }
                 }
             }else{
-                temp[index] = permission;
-                index++;
+                //设置该权限
                 SPUtils.getInstance().setStatus(permission, true);
+                requestPermissions(activity, permissions);
             }
         }
 
-        if (temp.length <= 0){
-            return;
-        }
-        StringBuffer sb = new StringBuffer();
-        for (String p : temp){
-            sb.append(p).append(", ");
-        }
-        Logger.i("真正申请的权限：" + sb.toString());
+    }
+
+    /**
+     * 批量权限申请
+     * @param activity
+     * @param permissions
+     */
+    private static void requestPermissions(Activity activity, String[] permissions){
         try {
-            Logger.i("support-V4申请权限");
+            Logger.i("support-V4");
             int code = permissions[0].hashCode();
             Class activityCompat = Class.forName("android.support.v4.app.ActivityCompat");
             Method requestPermissions = activityCompat.getMethod("requestPermissions", Activity.class, String[].class, int.class);
-            requestPermissions.invoke(null, activity, temp, Math.abs(code));
+            requestPermissions.invoke(null, activity, permissions, Math.abs(code));
         }catch (Exception e){
-            Logger.i("androidx申请权限");
+            Logger.i("androidx");
             try {
                 int code = permissions[0].hashCode();
                 Class activityCompat = Class.forName("androidx.core.app.ActivityCompat");
                 Method requestPermissions = activityCompat.getMethod("requestPermissions", Activity.class, String[].class, int.class);
-                requestPermissions.invoke(null, activity, temp, Math.abs(code));
+                requestPermissions.invoke(null, activity, permissions, Math.abs(code));
             }catch (Exception e1){
                 ToastUtils.toast("未接入权限申请相关库，无法进行权限申请");
                 e1.printStackTrace();
@@ -130,7 +104,38 @@ public class PermissionUtils {
             }
         }
     }
+    /**
+     * 检测权限是否已被授予
+     * @param activity
+     * @param permission
+     * @return
+     */
+    private static boolean checkPermissionGranted(Activity activity, String permission){
+        try{
+            Class contextCompat = Class.forName("android.support.v4.content.ContextCompat");
+            Method checkSelfPermission = contextCompat.getMethod("checkSelfPermission", Context.class, String.class);
+            int permissionCheck = (Integer) checkSelfPermission.invoke(null, activity, permission);
+            // 被拒过且必须授权时进行弹框提醒
+            return permissionCheck == PackageManager.PERMISSION_GRANTED;
+        }catch (Exception e){
+            try {
+                Class contextCompat = Class.forName("androidx.core.content.ContextCompat");
+                Method checkSelfPermission = contextCompat.getMethod("checkSelfPermission", Context.class, String.class);
+                int permissionCheck = (Integer) checkSelfPermission.invoke(null, activity.getApplicationContext(), permission);
+                // 被拒过且必须授权时进行弹框提醒
+                return permissionCheck == PackageManager.PERMISSION_GRANTED;
+            }catch (Exception ignore){
 
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 自定义弹框提示
+     * @param activity
+     * @param permission
+     */
     public static void showDialog(Activity activity, String permission){
         String content = AccessFetchMgr.fetchInstance().LocalizationDes("checkPermissionTip");
         if (TextUtils.isEmpty(content)){
@@ -146,7 +151,16 @@ public class PermissionUtils {
                 .setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
                     @Override
                     public void confirm() {
-
+                        removePermission(permission);
+                    }
+                })
+                .setCancelBtnStr("跳转到设置")
+                .setCancelClickListener(new CommonDialog.OnCancelClickListener() {
+                    @Override
+                    public void cancel() {
+                        Uri packageURI = Uri.parse("package:" + activity.getPackageName());
+                        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageURI);
+                        activity.startActivity(intent);
                     }
                 })
                 .show();

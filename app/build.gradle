@@ -40,16 +40,15 @@ dependencies {
     implementation dependencies.fastjson
     implementation dependencies.accessNative
     implementation dependencies.hoolaiCrash
-
-    if (ext.isLibrary && !ext.isPushMavenNexus){
+    if (ext.isUseLocalLibs){
         implementation project(':uTools')
         implementation project(":logTag")
-        //implementation project(':exCrash')
+        implementation project(':exCrash')
         implementation project(':hotfix')
     }else{
         //注意远程依赖库的版本
-        implementation 'com.hoolai.access.open.fastaccess.utils:uTools:+@aar'
-        //implementation 'com.hoolai.access.trace:exCrash:+@aar'
+        implementation 'com.hoolai.access.open.fastaccess.utils:uTools:1.0.0.1@aar'
+        implementation 'com.hoolai.access.trace:exCrash:+@aar'
         implementation 'com.hoolai.access.log:logTag:+@aar'
         implementation 'com.hoolai.access.hotfix:hotfix:+@aar'
     }
@@ -57,9 +56,12 @@ dependencies {
 
 //上传到nexus
 uploadArchives {
-    if (ext.isLibrary && !ext.isPushMavenNexus){
-        println("检查本地依赖库引入!!!")
-    } else {
+    doFirst{
+        if (ext.isUseLocalLibs){
+            throw new Exception("无法上传,检查library引用")
+        }
+    }
+    if (ext.isLibrary && !ext.isUseLocalLibs){
         repositories.mavenDeployer {
             repository(url: PROJ_UPLOADE_URL) {
                 authentication(userName: PROJ_UPLOADE_USERNAME, password: PROJ_UPLOADE_PASSWORD)
@@ -69,6 +71,7 @@ uploadArchives {
             pom.artifactId = fastsdk.name
             pom.groupId = fastsdk.groupId
         }
+    }else{
+        println("检查本地依赖库引入!!!")
     }
-
 }

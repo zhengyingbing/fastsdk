@@ -198,6 +198,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
                     PermissionUtils.showDialog(mImpl.mActivity, permission);
                 }
             }
+            PermissionUtils.removePermission(permission);
         }
         mImpl.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
@@ -257,9 +258,11 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         mImpl.mActivity.runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                Logger.i("ChannelInterfaceProxy.pay:"+payParams.toString());
+                Logger.i("ChannelInterfaceProxy.pay:" + payParams.toString());
                 AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_PAY);
-                mImpl.pay(payParams);
+                if(mImpl.checkParams(payParams)){
+                    mImpl.pay(payParams);
+                }
             }
         });
     }
