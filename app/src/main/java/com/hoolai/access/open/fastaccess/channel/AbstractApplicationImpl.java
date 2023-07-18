@@ -4,6 +4,7 @@ import android.app.Application;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.text.TextUtils;
+import com.access.platform.library.AccessConfigMgr;
 import com.access.platform.library.AccessDynamicMgr;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
@@ -120,7 +121,10 @@ public abstract class AbstractApplicationImpl{
         if (!copyAssetAndWrite(application, "access.config", resPath)
                 || !copyAssetAndWrite(application, "access_localization.ini", resPath)) {
             Logger.e("配置文件不存在!");
+            return;
         }
+        Logger.i("1 init setConfig false ---"+Thread.currentThread().getName());
+        AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
     }
 
     private static boolean copyAssetAndWrite(Context context, String fileName, String resPath) {
