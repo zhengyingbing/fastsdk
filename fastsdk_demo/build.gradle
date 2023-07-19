@@ -30,15 +30,21 @@ android {
             storePassword 'hoolai2022'
             keyAlias 'wlzq'
         }
+        qsmy { //todo 需要换成正确的keystore
+            storeFile file("..\\keystoreFile\\qsmy.keystore")
+            keyPassword 'huyu98'
+            storePassword 'huyu98'
+            keyAlias 'huyu99'
+        }
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.sds
+            signingConfig signingConfigs.qsmy
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
-            signingConfig signingConfigs.sds
+            signingConfig signingConfigs.qsmy
         }
     }
     compileOptions {
