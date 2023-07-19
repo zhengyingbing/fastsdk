@@ -461,10 +461,8 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             Logger.e("配置文件不存在!");
         }else{
             register(activity);
-            ThreadPoolManager.CACHED_EXECUTOR.execute(() -> {
-                Logger.i("init setConfig ---"+Thread.currentThread().getName());
-                AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, true);
-            });
+            Logger.i("init setConfig ---"+Thread.currentThread().getName());
+            AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, true);
         }
     }
 
