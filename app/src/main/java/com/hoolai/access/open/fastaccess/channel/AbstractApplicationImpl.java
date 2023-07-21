@@ -12,8 +12,6 @@ import com.hoolai.access.hotfix.PatchManager;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
-import com.hoolai.access.trace.ExCrashHandler;
-
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -65,7 +63,6 @@ public abstract class AbstractApplicationImpl{
 
     private static void initOtherCfg(Application application) {
         Context context = application.getApplicationContext();
-        ExCrashHandler.getInstance().init(context);
         if (context != null){
             SPUtils.getInstance().init(context);
             PatchManager.loadDex(context);
