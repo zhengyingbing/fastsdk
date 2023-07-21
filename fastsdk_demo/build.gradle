@@ -60,7 +60,7 @@ dependencies {
     if (ext.isLibrary) {
         implementation project(":app")
         implementation project(":logTag")
-        implementation project(':exCrash')
+        //implementation project(':exCrash')
         implementation project(':uTools')
         def dependencies = ext.dependencies
         implementation dependencies.fastjson
