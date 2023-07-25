@@ -600,6 +600,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     public void checkPermissions(Activity activity, String[] permissions, boolean showRefusedTip) {
         if (activity == null){
             Logger.i("checkPermission: Activity can not be null!");
+            return;
         }
         PermissionUtils.checkPermissions(activity, permissions, showRefusedTip);
     }
