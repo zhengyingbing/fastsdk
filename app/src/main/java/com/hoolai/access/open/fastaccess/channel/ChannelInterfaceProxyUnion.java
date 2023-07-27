@@ -365,8 +365,13 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             public void LoadSystemSuccess() {
                 //与隐私弹框时机相同，但只回调其中一个
                 Logger.i("loadSystemSuccess");
-                initCrashSight(activity.getApplicationContext());
-                AccessConfigMgr.cfgInstance().SetContext(mImpl.mActivity.getApplicationContext());
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        initCrashSight(activity.getApplicationContext());
+                    }
+                });
+                AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
 
                 updateDeviceInfo(activity);
                 String oaid = SPUtils.getInstance().getStringValue("OAID");
@@ -600,6 +605,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     public void checkPermissions(Activity activity, String[] permissions, boolean showRefusedTip) {
         if (activity == null){
             Logger.i("checkPermission: Activity can not be null!");
+            return;
         }
         PermissionUtils.checkPermissions(activity, permissions, showRefusedTip);
     }
