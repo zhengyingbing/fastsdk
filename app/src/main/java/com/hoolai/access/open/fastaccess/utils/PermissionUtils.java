@@ -14,7 +14,7 @@ import com.hoolai.access.open.fastaccess.view.CommonDialog;
 
 import java.lang.reflect.Method;
 import java.util.Arrays;
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CopyOnWriteArraySet;
 
 /**
  * @author: zhengyingbing
@@ -24,8 +24,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class PermissionUtils {
 
     public static final String SHOW_REFUSED_TIP = "showRefusedTip";
-    private static CopyOnWriteArrayList<String> permissionList = new CopyOnWriteArrayList<>();
+    private static CopyOnWriteArraySet<String> permissionList = new CopyOnWriteArraySet<>();
 
+    private static boolean isShowDialog;
     /**
      * 单个权限申请，当同时调用两次或多次时，确保只有第一次生效，其余的申请被拦截
      * @param activity
@@ -33,21 +34,20 @@ public class PermissionUtils {
      * @param showRefusedTip
      * @return
      */
-    public static boolean checkPermission(Activity activity, String permission, boolean showRefusedTip){
+    public static synchronized boolean checkPermission(Activity activity, String permission, boolean showRefusedTip){
         Logger.i("name：" + permission + ", show dialog：" + showRefusedTip);
         //1.检测该权限是否已被允许
         if (!checkPermissionGranted(activity, permission)){
             //2.判断是否申请过该权限
             if (SPUtils.getInstance().getStatus(permission)){
                 //3.判断打开本次游戏后是否申请过
-                if (!permissionList.contains(permission) && showRefusedTip) {
+                if (!permissionList.contains(permission) && showRefusedTip && !isShowDialog) {
                     showDialog(activity, permission);
-                    permissionList.add(permission);
                 }
             }else{
+                permissionList.add(permission);
                 SPUtils.getInstance().setStatus(permission, true);
                 requestPermissions(activity, new String[]{permission});
-                permissionList.add(permission);
             }
         }
         return true;
@@ -66,7 +66,7 @@ public class PermissionUtils {
      * @param permissions
      * @param showRefusedTip 表示只申请一次，被拒绝后提示自定义弹框
      */
-    public static void checkPermissions(Activity activity, String[] permissions, boolean showRefusedTip){
+    public static synchronized void checkPermissions(Activity activity, String[] permissions, boolean showRefusedTip){
         Logger.i("real check permissions: " + Arrays.toString(permissions));
         if (permissions.length <= 0){
             return;
@@ -74,14 +74,13 @@ public class PermissionUtils {
         for (String permission : permissions){
             if(!checkPermissionGranted(activity, permission)){
                 if (SPUtils.getInstance().getStatus(permission)){
-                    if (!permissionList.contains(permission) && showRefusedTip) {
+                    if (!permissionList.contains(permission) && showRefusedTip && !isShowDialog) {
                         showDialog(activity, permission);
-                        permissionList.add(permission);
                     }
                 }else{
+                    permissionList.add(permission);
                     SPUtils.getInstance().setStatus(permission, true);
                     requestPermissions(activity, new String[]{permission});
-                    permissionList.add(permission);
                 }
             }
         }
@@ -146,6 +145,7 @@ public class PermissionUtils {
      * @param permission
      */
     public static void showDialog(Activity activity, String permission){
+        isShowDialog = true;
         String content = AccessFetchMgr.fetchInstance().LocalizationDes("checkPermissionTip");
         if (TextUtils.isEmpty(content)){
             content = "由于您已拒绝%权限，开启该功能需要打开“设置”>“权限管理”进行授权";
@@ -160,6 +160,7 @@ public class PermissionUtils {
                 .setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
                     @Override
                     public void confirm() {
+                        isShowDialog = false;
                         removePermission(permission);
                     }
                 })
@@ -167,9 +168,12 @@ public class PermissionUtils {
                 .setCancelClickListener(new CommonDialog.OnCancelClickListener() {
                     @Override
                     public void cancel() {
+                        isShowDialog = false;
                         Uri packageUri = Uri.parse("package:" + activity.getPackageName());
                         Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri);
-                        activity.startActivity(intent);
+                        if(intent.resolveActivity(activity.getPackageManager()) != null){
+                            activity.startActivity(intent);
+                        }
                     }
                 })
                 .show();
