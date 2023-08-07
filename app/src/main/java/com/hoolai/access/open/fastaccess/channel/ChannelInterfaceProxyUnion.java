@@ -47,6 +47,7 @@ import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
+import com.hoolai.access.open.fastaccess.utils.MetaUtil;
 import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
@@ -257,15 +258,20 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
                 if (service == DialogService.POLICY_AUTH){
                     activity.runOnUiThread(() -> {
-                        //是否使用渠道隐私弹框
-                        String channelPolicy = AccessFetchMgr.fetchInstance().LocalConfigVal("channelPolicyType");
-                        Logger.i("隐私弹框开关：" + channelPolicy);
-                        //空字符串或none：使用自有弹框
-                        //every：渠道隐私弹框每次都会调用
-                        if (TextUtils.isEmpty(channelPolicy) || TextUtils.equals("none", channelPolicy)){
-                            agreementListener.noPolicy(dialog.getMap());
-                        }else{
-                            mImpl.showChannelAgreement(dialog.getMap(), agreementListener);
+                        if (MetaUtil.isWeiduanCloudGames(activity)){
+                            Logger.i("云端包不显示隐私协议");
+                            AccessDynamicMgr.dynamicInstance().FinishDialog();
+                        }else {
+                            //是否使用渠道隐私弹框
+                            String channelPolicy = AccessFetchMgr.fetchInstance().LocalConfigVal("channelPolicyType");
+                            Logger.i("隐私弹框开关：" + channelPolicy);
+                            //空字符串或none：使用自有弹框
+                            //every：渠道隐私弹框每次都会调用
+                            if (TextUtils.isEmpty(channelPolicy) || TextUtils.equals("none", channelPolicy)) {
+                                agreementListener.noPolicy(dialog.getMap());
+                            } else {
+                                mImpl.showChannelAgreement(dialog.getMap(), agreementListener);
+                            }
                         }
                     });
                 }else if (service == DialogService.COMMON_TIP){
