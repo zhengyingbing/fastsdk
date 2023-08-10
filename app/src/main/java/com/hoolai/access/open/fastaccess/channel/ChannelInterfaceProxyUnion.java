@@ -73,6 +73,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     public static boolean isRefresh = false;
     private static String FANGZHOU_SDK_CLASS_NAME = "com.hoolai.access.open.fastaccess.channel.data.FzDataReport";
     private Activity mTopActivity;//最顶层的Activity
+    private boolean isCloudEnv;
 
     public ChannelInterfaceProxyUnion(AbstractChannelInterfaceImpl abstractChannelInterfaceImpl) {
         super(abstractChannelInterfaceImpl);
@@ -84,6 +85,15 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
         mImpl.hlSystemListener = systemListener;
         mImpl.hlAccountListener = accountListener;
         mImpl.hlPaymentListener = paymentListener;
+        try {
+            ApplicationInfo appInfo = activity.getPackageManager().getApplicationInfo(
+                    activity.getPackageName(), PackageManager.GET_META_DATA);
+            if (appInfo.metaData != null){
+                isCloudEnv = appInfo.metaData.getBoolean(GlobalConfig.CLOUD_ENV);
+            }
+        } catch (PackageManager.NameNotFoundException e) {
+            e.printStackTrace();
+        }
     }
 
     protected ChannelSystemListener systemListener = new ChannelSystemListener() {
@@ -127,12 +137,17 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
         @Override
         public void noPolicy(Map<String, String> map) {
-            Logger.i("无渠道隐私协议，开始执行自有隐私协议");
-            try {
-                showAgreementDialog(mImpl.mActivity, map);
-            }catch (Exception e){
-                CrashSightUtils.report(mImpl.mActivity.getApplicationContext(), e);
-                Logger.i("关闭隐私弹框时异常：" + e.getMessage());
+            if (isCloudEnv){
+                Logger.i("云环境，无隐私弹框");
+                AccessDynamicMgr.dynamicInstance().FinishDialog();
+            }else{
+                Logger.i("无渠道隐私协议，开始执行自有隐私协议");
+                try {
+                    showAgreementDialog(mImpl.mActivity, map);
+                }catch (Exception e){
+                    CrashSightUtils.report(mImpl.mActivity.getApplicationContext(), e);
+                    Logger.i("关闭隐私弹框时异常：" + e.getMessage());
+                }
             }
         }
     };
