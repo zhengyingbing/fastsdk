@@ -10,12 +10,14 @@ import android.view.MotionEvent;
 
 import com.access.platform.library.AccessDataMgr;
 import com.access.platform.library.AccessDynamicMgr;
+import com.access.platform.library.AccessPayMgr;
 import com.access.platform.library.AccessUserMgr;
 import com.access.platform.library.model.AppStatus;
 import com.access.platform.library.model.DataFlag;
 import com.access.platform.library.model.DataType;
 import com.access.platform.library.model.MethodInvoke;
 import com.access.platform.library.model.OrderInfo;
+import com.access.platform.library.model.PayInfo;
 import com.access.platform.library.model.PayType;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
@@ -34,6 +36,7 @@ import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.Logger;
+import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 
 import java.lang.reflect.Constructor;
 import java.util.HashMap;
@@ -158,7 +161,22 @@ public abstract class AbstractChannelInterfaceImpl {
         mActivity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginFailed(reason));
     }
 
-    protected abstract void pay(PayParams payParams);
+    protected void pay(PayParams payParams) {
+        ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
+            @Override
+            public void run() {
+                PayInfo mPayInfo = new PayInfo();
+                mPayInfo.setGoodsName(payParams.getItemName());
+                mPayInfo.setGoodsId(payParams.getItemId());
+                mPayInfo.setPrice(payParams.getAmount());
+                String currency = payParams.getCurrency();
+                mPayInfo.setCurrency(TextUtils.isEmpty(currency) ? "CNY" : currency);
+                mPayInfo.setGameInfo(payParams.getCallbackInfo());
+                mPayInfo.setNotifyUrl(payParams.getNotifyUrl());
+                AccessPayMgr.payInstance().CheckPay(mPayInfo);
+            }
+        });
+    }
 
     protected abstract void logout();
 

@@ -23,6 +23,9 @@
             android:name="com.hoolai.access.open.fastaccess.webview.HLBrowserActivity"
             android:theme="@style/HlAccountTransparent"
             android:screenOrientation="unspecified"/>
+        <meta-data
+            android:name="cloudEnv"
+            android:value="false"/>
     </application>
 
 </manifest>
