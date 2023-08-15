@@ -222,8 +222,9 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     @Override
     public void onConfigurationChanged(Activity activity, Configuration newConfig, Resources res) {
         Logger.i("ChannelInterfaceProxy.onConfigurationChanged");
-        if (newConfig.fontScale != 1)//非默认值
+        if (newConfig.fontScale != 1){
             getResources(res);
+        }
         mImpl.onConfigurationChanged(activity, newConfig);
     }
 
