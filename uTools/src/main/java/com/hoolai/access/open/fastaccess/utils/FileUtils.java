@@ -39,7 +39,6 @@ public class FileUtils {
             if (!exits){
                 return false;
             }
-            Logger.i("copy文件"+fileName);
             InputStream is = assetManager.open(fileName);
             FileOutputStream fos = new FileOutputStream(outFile);
             byte[] buffer = new byte[1024];
