@@ -177,9 +177,14 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             }
         }
         AccessDynamicMgr.dynamicInstance().SetOutputLevel(3);
+        boolean assetAndWrite = FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "develop.config", resPath);
+        if (assetAndWrite){
+            Logger.i("develop.config write ok!");
+        }
         if (!FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access.config", resPath)
                 || !FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access_localization.ini", resPath)) {
             Logger.e("配置文件不存在!");
+            FastSdk.hlSystemListener.onInitFailed("初始化失败!配置文件不存在!");
         }else{
             register(activity);
             Logger.i("init setConfig --- "+Thread.currentThread().getName());
