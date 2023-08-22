@@ -383,9 +383,13 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     }
 
     @Override
-    public void setProxy(String pwd, String host, String port) {
+    public void setProxy(int type, String pwd, String host, String port) {
         Logger.i("设置代理setProxy：" + host);
-        AccessDynamicMgr.dynamicInstance().ConfigProxy(pwd, host, port);
+        if (type == 0){
+            AccessDynamicMgr.dynamicInstance().ConfigProxy(pwd, host, port);
+        }else if (type == 1){
+            AccessConfigMgr.cfgInstance().StartSocket(host, Integer.parseInt(port), pwd);
+        }
     }
 
     @Override

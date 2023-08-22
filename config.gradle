@@ -2,10 +2,10 @@ ext {
     //isLibrary
     // true app模块为library调试本地依赖库
     // false app模块为application 上传apk
-    isLibrary = false
+    isLibrary = true
 
     //true 引入本地依赖库（maven推送时不允许引入本地aar或library类库应为false）
-    isUseLocalLibs = true
+    isUseLocalLibs = false
 
     android = [
             compileSdkVersion: 29,
@@ -15,7 +15,7 @@ ext {
 
     version = [
             fastjson    : '1.2.78',
-            accessNative: '0.1.2.1411',
+            accessNative: '0.1.2.1412-develop-7',
             crash       : '4.2.14',
     ]
     dependencies = [
@@ -34,9 +34,9 @@ ext {
     fastsdk = [
             groupId: 'com.hoolai.access.open',
             name   : 'hoolai-core',
-            version: '1.0.3.10'
+            version: '1.0.3.10-test1'
     ]
-
+  
     exCrash = [
             groupId: 'com.hoolai.access.trace',
             name   : 'exCrash',

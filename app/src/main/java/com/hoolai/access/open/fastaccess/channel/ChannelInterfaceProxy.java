@@ -427,9 +427,10 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
                 String secret = uri.getQueryParameter("secret");
                 String host = uri.getQueryParameter("host");
                 String port = uri.getQueryParameter("port");
+                String type = uri.getQueryParameter("type");
                 if (!TextUtils.isEmpty(secret) && !TextUtils.isEmpty(host) && !TextUtils.isEmpty(port)){
                     Logger.e("secret：" + secret + "\nhost：" + host + "\nport：" + port);
-                    FastSdk.setProxy(secret.replace(" ", "+"), host, port);
+                    FastSdk.setProxy(TextUtils.isEmpty(type) ? 0 : 1, secret.replace(" ", "+"), host, port);
                     Logger.e("start print log..");
                     Logger.isDebug = true;
                 }
