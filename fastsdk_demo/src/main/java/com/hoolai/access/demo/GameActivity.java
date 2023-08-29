@@ -66,7 +66,7 @@ public class GameActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        AccessConfigMgr.cfgInstance().StartSocket("10.1.65.16", 3333, "aaa");
+//        AccessConfigMgr.cfgInstance().StartSocket("10.1.65.16", 3333, "aaa");
         Logger.i("--------------------------------------------StartSocket");
         View decorView = getWindow().getDecorView();
         int uiOptions = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
@@ -599,7 +599,7 @@ public class GameActivity extends Activity {
         String host = et_ip_host.getText().toString();
         String port = et_ip_port.getText().toString();
         if (!TextUtils.isEmpty(host) && !TextUtils.isEmpty(pwd) && !TextUtils.isEmpty(port)) {
-            FastSdk.setProxy(1, pwd, host, port);
+//            FastSdk.setProxy(1, pwd, host, port);
             ToastUtils.toast("设置代理:"+host+",pwd:"+pwd+",prot:"+port);
             hoolaiSdkInit();
         } else {
