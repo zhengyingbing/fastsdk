@@ -1,6 +1,7 @@
 package com.hoolai.access.open.fastaccess.utils;
 
 import android.content.Context;
+import android.content.res.AssetManager;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -26,7 +27,19 @@ public class FileUtils {
             if (outFile.exists()) {
                 outFile.delete();
             }
-            InputStream is = context.getAssets().open(fileName);
+            boolean exits = false;
+            AssetManager assetManager = context.getAssets();
+            String[] list = assetManager.list("");
+            for (String asFile : list) {
+                if (fileName.equals(asFile)){
+                    exits = true;
+                    break;
+                }
+            }
+            if (!exits){
+                return false;
+            }
+            InputStream is = assetManager.open(fileName);
             FileOutputStream fos = new FileOutputStream(outFile);
             byte[] buffer = new byte[1024];
             int byteCount;

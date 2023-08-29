@@ -92,17 +92,6 @@
             android:orientation="horizontal">
 
 
-
-            <Button
-                style="@style/DemoBtn"
-                android:onClick="doPay"
-                android:text="支付1分钱" />
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:orientation="horizontal">
-
             <EditText
                 android:id="@+id/et_main"
                 android:layout_width="match_parent"
@@ -116,6 +105,27 @@
                 android:inputType="number"
                 android:textColor="@android:color/holo_red_light"
                 android:textSize="18sp" />
+            <EditText
+                android:id="@+id/et_itemId"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:hint="商品id"
+                android:textColorHint="#dddddd"
+                android:maxLines="1"
+                android:textColor="@android:color/holo_red_light"
+                android:textSize="18sp" />
+
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:orientation="horizontal">
+            <Button
+                style="@style/DemoBtn"
+                android:onClick="doPay"
+                android:text="支付1分钱" />
             <Button
                 style="@style/DemoBtn"
                 android:onClick="customPay"
@@ -134,9 +144,20 @@
                 android:onClick="onExit"
                 android:text="退出" />
             <Button
+                android:id="@+id/fragment_accountmanage"
+                style="@style/DemoBtn"
+                android:onClick="onClickAccountmanage"
+                android:text="账号管理" />
+            <Button
                 style="@style/DemoBtn"
                 android:onClick="testCrash"
+                android:visibility="gone"
                 android:text="模拟异常" />
+            <Button
+                style="@style/DemoBtn"
+                android:onClick="testCrashJava"
+                android:visibility="gone"
+                android:text="JAVA异常" />
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"

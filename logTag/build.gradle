@@ -11,8 +11,8 @@ android {
         minSdkVersion android.minSdkVersion
         targetSdkVersion android.targetSdkVersion
 
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles "consumer-rules.pro"
+//        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+//        consumerProguardFiles "consumer-rules.pro"
     }
 
     buildTypes {
@@ -30,8 +30,9 @@ android {
 dependencies {
     def testUtils = rootProject.ext.testUtils
     testImplementation testUtils.testImplementation
-    androidTestImplementation testUtils.androidTestImplementation
-    androidTestImplementation testUtils.androidTestImplementation
+    compileOnly rootProject.ext.dependencies.accessNative
+//    androidTestImplementation testUtils.androidTestImplementation
+//    androidTestImplementation testUtils.androidTestImplementation
 }
 
 

@@ -157,15 +157,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="44dp"
                 android:orientation="horizontal">
-                <Button
-                    style="@style/DemoBtn"
-                    android:onClick="doPay"
-                    android:text="支付1分" />
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:orientation="horizontal">
                 <EditText
                     android:id="@+id/et_main"
                     android:layout_width="match_parent"
@@ -180,6 +171,28 @@
                     android:inputType="number"
                     android:textColor="@android:color/holo_red_light"
                     android:textSize="18sp" />
+                <EditText
+                    android:id="@+id/et_itemId"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/shape_et"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:hint="商品id"
+                    android:textColorHint="#dddddd"
+                    android:maxLines="1"
+                    android:textColor="@android:color/holo_red_light"
+                    android:textSize="18sp" />
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="44dp"
+                android:orientation="horizontal">
+                <Button
+                    style="@style/DemoBtn"
+                    android:onClick="doPay"
+                    android:text="支付1分" />
+
                 <Button
                     style="@style/DemoBtn"
                     android:onClick="customPay"
@@ -211,6 +224,14 @@
                     style="@style/DemoBtn"
                     android:onClick="onExit"
                     android:text="退出" />
+                <Button
+                    style="@style/DemoBtn"
+                    android:onClick="testCrash"
+                    android:text="模拟JNI异常" />
+                <Button
+                    style="@style/DemoBtn"
+                    android:onClick="testCrashJava"
+                    android:text="模拟JAVA异常" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

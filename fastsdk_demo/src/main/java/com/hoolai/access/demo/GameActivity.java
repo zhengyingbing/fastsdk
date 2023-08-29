@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.content.res.Resources;
+import android.media.AudioManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.TextUtils;
@@ -22,9 +23,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.access.platform.library.AccessDataMgr;
-import com.access.platform.library.model.DataFlag;
-import com.access.platform.library.model.DataType;
+import com.access.platform.library.AccessConfigMgr;
 import com.access.platform.library.service.NetworkNative;
 import com.hoolai.access.open.fastaccess.channel.FastSdk;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
@@ -37,12 +36,11 @@ import com.hoolai.access.open.fastaccess.interf.HLAccountListener;
 import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
-import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
+import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 
-import java.util.HashMap;
+import java.io.IOException;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -54,7 +52,7 @@ public class GameActivity extends Activity {
     private TextView contentTv;
     private LoginResult userResponse;
     private Button initBtn, loginBtn, logoutBtn;
-    private EditText et_tv, et_rpc, et_pwd;
+    private EditText et_tv, et_rpc, et_pwd,et_itemId;
     private EditText et_ip_host, et_ip_pwd, et_ip_port;
     private boolean isInit;
     private int height;
@@ -63,10 +61,13 @@ public class GameActivity extends Activity {
     private StringBuffer sb = new StringBuffer();
     private ScrollView scrollView;
     private LinearLayout linearLayout;
-
+    private static final String ITME_ID = "itemId";
+    AudioFocusManager mAudioFocusManager;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        AccessConfigMgr.cfgInstance().StartSocket("10.1.65.16", 3333, "aaa");
+        Logger.i("--------------------------------------------StartSocket");
         View decorView = getWindow().getDecorView();
         int uiOptions = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
@@ -77,6 +78,7 @@ public class GameActivity extends Activity {
         et_tv = findViewById(R.id.et_main);
         et_rpc = findViewById(R.id.et_rpc);
         et_pwd = findViewById(R.id.et_pwd);
+        et_itemId = findViewById(R.id.et_itemId);
         et_ip_host = findViewById(R.id.et_ip_host);
         et_ip_port = findViewById(R.id.et_ip_port);
         et_ip_pwd = findViewById(R.id.et_ip_pwd);
@@ -90,6 +92,39 @@ public class GameActivity extends Activity {
         this.width = displayMetrics.widthPixels;
         this.height = displayMetrics.heightPixels;
         hoolaiSdkInit();
+        et_itemId.setText("1");
+        String itemId = SPUtils.getInstance().getStringValue(ITME_ID);
+        if (!TextUtils.isEmpty(itemId)){
+            et_itemId.setText(itemId);
+        }
+        mAudioFocusManager = new AudioFocusManager(this);
+        mAudioFocusManager.requestAudioFocus(new AudioFocusManager.AudioListener() {
+            @Override
+            public void onAudioPlay() {
+
+                Logger.i("恢复了");
+                try {
+                    AudioTrackUtils.getInstance().startPlay(getAssets().open("a.mp3"));
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+
+            @Override
+            public void onAudioPause() {
+                Logger.i("暂停了");
+            }
+
+            @Override
+            public void onAudioStop() {
+                Logger.i("停止了");
+                AudioTrackUtils.getInstance().stopPlay();
+            }
+        });
+        FastSdk.checkPermission(this, "android.permission.READ_EXTERNAL_STORAGE", true);
+        FastSdk.checkPermission(this, "android.permission.READ_EXTERNAL_STORAGE", true);
+//        FastSdk.checkPermissions(this, new String[] {"android.permission.READ_EXTERNAL_STORAGE", "android.permission.READ_PHONE_STATE"
+//                , "android.permission.CAMERA", "android.permission.ACCESS_FINE_LOCATION"}, true);
     }
     @Override
     public Resources.Theme getTheme() {
@@ -114,17 +149,28 @@ public class GameActivity extends Activity {
         Logger.i("游戏页面onResume");
         super.onResume();
         FastSdk.onResume(this);
+
     }
 
     @Override
     protected void onStop() {
         super.onStop();
         FastSdk.onStop(this);
+
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+        AudioManager audioManager= (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+//先判断后台是否再播放音乐
+        if (audioManager.isMusicActive()) {
+            KeyEvent keyEvent = new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE);
+            Intent intent = new Intent(Intent.ACTION_MEDIA_BUTTON);
+            intent.putExtra(Intent.EXTRA_KEY_EVENT, keyEvent);
+            sendOrderedBroadcast(intent, null);
+        }
+        mAudioFocusManager.releaseAudioFocus();
         FastSdk.onPause(this);
     }
 
@@ -199,6 +245,7 @@ public class GameActivity extends Activity {
                 }
                 LogUtil.i("Hoolai sdk初始化成功:");
                 Toast.makeText(GameActivity.this, "初始化成功！", Toast.LENGTH_SHORT).show();
+               //                FastSdk.checkPermission(GameActivity.this, "android.permission.BLUETOOTH_SCAN");
             }
 
             @Override
@@ -327,7 +374,6 @@ public class GameActivity extends Activity {
 //                    payParams.addExtendParam("isSupportThirdPayment", "true");//是否支持google之外的三方支付
 //                    payParams.addExtendParam("payType", "1");// 1 钱包(默认此类型) 2 点卡,短代类支付,需要通过FastSdk.supportShortterm查询
 //                    payParams.addExtendParam("currency", payInfo.getShowTag());//币种
-
                             FastSdk.pay(GameActivity.this, payParams);
                         });
                         builder.setView(listView);
@@ -353,6 +399,7 @@ public class GameActivity extends Activity {
      * @param view
      */
     public void onClickLogin(View view) {
+//        SystemClock.sleep(50000);
         if (isInit){
             FastSdk.login();
         }else {
@@ -393,13 +440,15 @@ public class GameActivity extends Activity {
         }
 
         FastSdk.queryGoodsInfo();
+//        FastSdk.checkPermissions(GameActivity.this, new String[]{"android.permission.BLUETOOTH_SCAN"});
+
     }
 
     /**
      * 支付调用，必接
      */
     public void doPay(View view) {
-        pay(1);
+        pay(0);
     }
 
 
@@ -423,14 +472,20 @@ public class GameActivity extends Activity {
         }
 
         PayParams payParams = new PayParams();
-        payParams.setItemId("aaa.bbb.cc");//商品，要保证游戏内各个商品唯一（可以不传）
+        payParams.setItemId(et_itemId.getText().toString());//商品，要保证游戏内各个商品唯一（可以不传）
         //ItemName要求：这些特殊符号都不要有: + % # “ & / ? $ ^ *:) \ < > , |。否则会造成某些渠道支付报错如：华为渠道
         payParams.setItemName("钻石");//购买物品名称
         payParams.setAmount(amount);//金额(分)
         payParams.setCount(1);//购买商品数量，例如50元宝，传值50
         payParams.setCallbackInfo("callbackInfo");//扩展信息，回调时原样返回,因为各渠道回调参数限制不一致。回调参数暂时只支持长度50。callBackInfo中不要使用这些符号：“|”、“=”、“+”、“/”。
         payParams.setCurrency("CNY");//国内可不传或CNY
+        payParams.setNotifyUrl("https://sdkhub-test.webapp.163.com/api/v1/test/notify/aebfw63ihmaaaaab");
+//        payParams.setNotifyUrl("");
+//        Map<String, String> map = new HashMap<>();
+//        map.put("key", "");
+//        payParams.setOpt(map);
         FastSdk.pay(GameActivity.this, payParams);
+        SPUtils.getInstance().setStringValue(ITME_ID, et_itemId.getText().toString());
         //支付服务端回调地址,请在产品信息里配置。
     }
 
@@ -438,6 +493,7 @@ public class GameActivity extends Activity {
      * 退出接口调用，必接
      */
     public void onExit(View view) {
+//        AudioTrackUtils.getInstance().stopPlay();
         exit();
     }
 
@@ -452,6 +508,11 @@ public class GameActivity extends Activity {
      */
     public void onClickAccountmanage(View view) {      // 管理账号接口
         LogUtil.i("施工中..");
+        try {
+            AudioTrackUtils.getInstance().startPlay(getAssets().open("a.mp3"));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
 //        WebviewActivity.start(this);
 //        if(userResponse==null){
 //            Toast.makeText(this,"请先登录!",Toast.LENGTH_SHORT).show();
@@ -484,12 +545,13 @@ public class GameActivity extends Activity {
         sendPlayRoleInfo(EventType.EnterServer);
     }
     public void levelUp(View view) {
-        if (userResponse == null) {
-            Toast.makeText(this, "请先登录!", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        Logger.i("上报升级");
-        sendPlayRoleInfo(EventType.LevelUp);
+        TestActivity.start(this);
+//        if (userResponse == null) {
+//            Toast.makeText(this, "请先登录!", Toast.LENGTH_SHORT).show();
+//            return;
+//        }
+//        Logger.i("上报升级");
+//        sendPlayRoleInfo(EventType.LevelUp);
     }
 
     public void share(View view) {
@@ -497,7 +559,9 @@ public class GameActivity extends Activity {
 //        bundle.putString(HLBaseActivity.FRAGMENT_TAG, RealNameFragment.class.getName());
 //        HLAccountActivity.start(this, bundle);
 //        ShareActivity.start(this);
-        LogUtil.i("施工中..");
+//        LogUtil.i("施工中..");
+//        TestActivity.start(this);
+        FastSdk.checkPermission(this, "android.permission.READ_EXTERNAL_STORAGE", true);
     }
 
     private void sendPlayRoleInfo(EventType eventType) {
@@ -535,7 +599,7 @@ public class GameActivity extends Activity {
         String host = et_ip_host.getText().toString();
         String port = et_ip_port.getText().toString();
         if (!TextUtils.isEmpty(host) && !TextUtils.isEmpty(pwd) && !TextUtils.isEmpty(port)) {
-            FastSdk.setProxy(pwd, host, port);
+            FastSdk.setProxy(1, pwd, host, port);
             ToastUtils.toast("设置代理:"+host+",pwd:"+pwd+",prot:"+port);
             hoolaiSdkInit();
         } else {
@@ -582,6 +646,43 @@ public class GameActivity extends Activity {
 
     public void testCrash(View view) {
         NetworkNative.test();
-        //int i = 1 / 0;
     }
+
+    public void testCrashJava(View v){
+        ToastUtils.toast("验证码信息不正确！");
+        int i = 1 / 0;
+    }
+
+//    @Override
+//    public void registerActivityLifecycleCallbacks(@NonNull Application.ActivityLifecycleCallbacks callback) {
+//        super.registerActivityLifecycleCallbacks(callback);
+//        LogUtils.i("registerActivityLifecycleCallbacks:" + callback);
+//    }
+
+
+    private void reportTest() {
+        PlayerInfo playerInfo = new PlayerInfo();
+        playerInfo.setRoleId("null");//角色唯一标识id
+        playerInfo.setRoleName("null");
+        playerInfo.setRoleLevel("0");
+        playerInfo.setZoneId("null");
+        playerInfo.setZoneName("null");
+        playerInfo.setServerId("null");
+        playerInfo.setServerName("null");
+        playerInfo.setBalance("0");
+        playerInfo.setVip("0");
+        playerInfo.setPartyName("null");
+        playerInfo.setClassField("ok");
+        playerInfo.setExtendAction("game_init_result");
+//        playerInfo.setExtra("");//扩展信息,格式:key:value,key:value
+        playerInfo.setPhylum("9");
+        playerInfo.setAppVersion("");
+        playerInfo.setAppResVersion("");
+        playerInfo.setRoleCreateTime("");
+        sb.append(EventType.CustomerAction + "：\n" + playerInfo);
+        refreshView();
+        FastSdk.report(EventType.CustomerAction, playerInfo);
+    }
+
+
 }

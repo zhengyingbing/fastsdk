@@ -644,8 +644,12 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     }
 
     @Override
-    public void setProxy(String pwd, String host, String port) {
-        AccessDynamicMgr.dynamicInstance().ConfigProxy(pwd, host, port);
+    public void setProxy(int type, String pwd, String host, String port) {
+        if (type == 0){
+            AccessDynamicMgr.dynamicInstance().ConfigProxy(pwd, host, port);
+        }else if (type == 1){
+            AccessConfigMgr.cfgInstance().StartSocket(host, Integer.parseInt(port), pwd);
+        }
     }
 
     @Override

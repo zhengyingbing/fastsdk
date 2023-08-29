@@ -74,7 +74,7 @@ public interface ChannelInterface {
 
     void setRpc(String pwd, String host);
 
-    void setProxy(String pwd, String host, String port);
+    void setProxy(int type, String pwd, String host, String port);
 
     void setOutputLevel();
 
