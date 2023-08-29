@@ -23,7 +23,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.access.platform.library.AccessConfigMgr;
 import com.access.platform.library.service.NetworkNative;
 import com.hoolai.access.open.fastaccess.channel.FastSdk;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
@@ -39,7 +38,6 @@ import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 
-import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
@@ -62,7 +60,6 @@ public class GameActivity extends Activity {
     private ScrollView scrollView;
     private LinearLayout linearLayout;
     private static final String ITME_ID = "itemId";
-    AudioFocusManager mAudioFocusManager;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -97,30 +94,6 @@ public class GameActivity extends Activity {
         if (!TextUtils.isEmpty(itemId)){
             et_itemId.setText(itemId);
         }
-        mAudioFocusManager = new AudioFocusManager(this);
-        mAudioFocusManager.requestAudioFocus(new AudioFocusManager.AudioListener() {
-            @Override
-            public void onAudioPlay() {
-
-                Logger.i("恢复了");
-                try {
-                    AudioTrackUtils.getInstance().startPlay(getAssets().open("a.mp3"));
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-
-            @Override
-            public void onAudioPause() {
-                Logger.i("暂停了");
-            }
-
-            @Override
-            public void onAudioStop() {
-                Logger.i("停止了");
-                AudioTrackUtils.getInstance().stopPlay();
-            }
-        });
         FastSdk.checkPermission(this, "android.permission.READ_EXTERNAL_STORAGE", true);
         FastSdk.checkPermission(this, "android.permission.READ_EXTERNAL_STORAGE", true);
 //        FastSdk.checkPermissions(this, new String[] {"android.permission.READ_EXTERNAL_STORAGE", "android.permission.READ_PHONE_STATE"
@@ -170,7 +143,6 @@ public class GameActivity extends Activity {
             intent.putExtra(Intent.EXTRA_KEY_EVENT, keyEvent);
             sendOrderedBroadcast(intent, null);
         }
-        mAudioFocusManager.releaseAudioFocus();
         FastSdk.onPause(this);
     }
 
@@ -508,11 +480,6 @@ public class GameActivity extends Activity {
      */
     public void onClickAccountmanage(View view) {      // 管理账号接口
         LogUtil.i("施工中..");
-        try {
-            AudioTrackUtils.getInstance().startPlay(getAssets().open("a.mp3"));
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
 //        WebviewActivity.start(this);
 //        if(userResponse==null){
 //            Toast.makeText(this,"请先登录!",Toast.LENGTH_SHORT).show();
@@ -545,23 +512,16 @@ public class GameActivity extends Activity {
         sendPlayRoleInfo(EventType.EnterServer);
     }
     public void levelUp(View view) {
-        TestActivity.start(this);
-//        if (userResponse == null) {
-//            Toast.makeText(this, "请先登录!", Toast.LENGTH_SHORT).show();
-//            return;
-//        }
-//        Logger.i("上报升级");
-//        sendPlayRoleInfo(EventType.LevelUp);
+        if (userResponse == null) {
+            Toast.makeText(this, "请先登录!", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Logger.i("上报升级");
+        sendPlayRoleInfo(EventType.LevelUp);
     }
 
     public void share(View view) {
-//        Bundle bundle = new Bundle();
-//        bundle.putString(HLBaseActivity.FRAGMENT_TAG, RealNameFragment.class.getName());
-//        HLAccountActivity.start(this, bundle);
-//        ShareActivity.start(this);
-//        LogUtil.i("施工中..");
-//        TestActivity.start(this);
-        FastSdk.checkPermission(this, "android.permission.READ_EXTERNAL_STORAGE", true);
+//        FastSdk.checkPermission(this, "android.permission.READ_EXTERNAL_STORAGE", true);
     }
 
     private void sendPlayRoleInfo(EventType eventType) {
