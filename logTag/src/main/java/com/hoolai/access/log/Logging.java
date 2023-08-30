@@ -3,6 +3,8 @@ package com.hoolai.access.log;
 import android.text.TextUtils;
 import android.util.Log;
 
+import com.access.platform.library.AccessDataMgr;
+
 import java.io.File;
 
 
@@ -72,6 +74,7 @@ public class Logging {
     }
 
     public static void printLog(String tag, String msg, int level){
+        AccessDataMgr.dataInstance().SendLog(tag + ":" + msg);
         switch (level){
             case 1:
                 Log.v(tag, msg);
@@ -91,6 +94,7 @@ public class Logging {
             case 6:
                 Log.println(Log.ASSERT,tag,msg);
                 break;
+            default:
         }
         String path = FILE_PATH+ File.separator+LOCAL_FILE_NAME;
         if (isWriteFile && !TextUtils.isEmpty(path)) {

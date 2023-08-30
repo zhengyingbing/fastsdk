@@ -21,6 +21,8 @@ import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.utils.ViewUtils;
 
+import java.util.Arrays;
+
 /**
  * @author: zhengyingbing
  * @desc: 客户端统一调用工具类
@@ -34,6 +36,8 @@ public class FastSdk {
     public static HLShareListener hlShareListener;
 
     private static ChannelInterface channelInterface;
+    
+    private static final String TAG = "fastsdk_socket"; 
 
     private static synchronized ChannelInterface getChannelInterface() {
         if (channelInterface == null) {
@@ -47,6 +51,7 @@ public class FastSdk {
      * @param activity
      */
     public static void onCreate(Activity activity) {
+        Logger.data(TAG, "FastSdk.onCreate");
         activity.runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -70,6 +75,7 @@ public class FastSdk {
      * 登录账号
      */
     public static void login() {
+        Logger.data(TAG, "FastSdk.login");
         if (!ViewUtils.isFastDoubleClick("fastSdkLogin")) {
             getChannelInterface().login();
         }
@@ -79,6 +85,7 @@ public class FastSdk {
      * 注销账号
      */
     public static void logout() {
+        Logger.data(TAG, "FastSdk.logout");
         getChannelInterface().logout();
     }
 
@@ -87,7 +94,17 @@ public class FastSdk {
      * @param activity
      * @param payParams
      */
+    @Deprecated
     public static void pay(Activity activity, PayParams payParams) {
+        Logger.data(TAG, "FastSdk.oldPay - " + payParams.toString());
+        pay(payParams);
+    }
+    /**
+     * 支付
+     * @param payParams
+     */
+    public static void pay(PayParams payParams) {
+        Logger.data(TAG, "FastSdk.pay - " + payParams.toString());
         if (hlPaymentListener == null){
             ToastUtils.toast("请检查代码, 是否实例化支付回调接口!");
             return;
@@ -96,6 +113,7 @@ public class FastSdk {
     }
 
     public static void queryGoodsInfo(){
+        Logger.data(TAG, "FastSdk.queryGoodsInfo");
         if (hlPaymentListener == null){
             ToastUtils.toast("请检查代码, 是否实例化商品列表回调接口!");
             return;
@@ -106,6 +124,7 @@ public class FastSdk {
      * 退出程序
      */
     public static void exit() {
+        Logger.data(TAG, "FastSdk.exit");
         getChannelInterface().exit();
     }
 
@@ -115,64 +134,79 @@ public class FastSdk {
      * @param playerInfo
      */
     public static void report(EventType eventType, PlayerInfo playerInfo) {
+        Logger.data(TAG, "FastSdk.report - " + playerInfo.toString());
         getChannelInterface().report(eventType, playerInfo);
     }
 
     public static void onStart(Activity activity) {
+        Logger.data(TAG, "FastSdk.onStart");
         getChannelInterface().onStart(activity);
     }
 
     public static void onResume(Activity activity) {
+        Logger.data(TAG, "FastSdk.onResume");
         getChannelInterface().onResume(activity);
     }
 
     public static void onPause(Activity activity) {
+        Logger.data(TAG, "FastSdk.onPause");
         getChannelInterface().onPause(activity);
     }
 
     public static void onStop(Activity activity) {
+        Logger.data(TAG, "FastSdk.onStop");
         getChannelInterface().onStop(activity);
     }
 
     public static void onRestart(Activity activity) {
+        Logger.data(TAG, "FastSdk.onRestart");
         getChannelInterface().onRestart(activity);
     }
 
     public static void onDestroy(Activity activity) {
+        Logger.data(TAG, "FastSdk.onDestroy");
         getChannelInterface().onDestroy(activity);
     }
 
     public static Resources getResources(Resources res) {
+        Logger.data(TAG, "FastSdk.getResources");
         return getChannelInterface().getResources(res);
     }
 
     public static void onActivityResult(Activity activity, int requestCode, int resultCode, Intent data) {
+        Logger.data(TAG, "FastSdk.onActivityResult - " + requestCode + ", " + resultCode);
         getChannelInterface().onActivityResult(activity, requestCode, resultCode, data);
     }
 
     public static void onNewIntent(Intent intent) {
+        Logger.data(TAG, "FastSdk.onNewIntent");
         getChannelInterface().onNewIntent(intent);
     }
 
     public static void onSaveInstanceState(Bundle outState) {
+        Logger.data(TAG, "FastSdk.onSaveInstanceState");
         getChannelInterface().onSaveInstanceState(outState);
     }
 
     public static void onBackPressed() {
+        Logger.data(TAG, "FastSdk.onBackPressed");
         getChannelInterface().onBackPressed();
     }
 
     public static void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        Logger.data(TAG, "FastSdk.onRequestPermissionsResult - " + Arrays.toString(permissions));
         getChannelInterface().onRequestPermissionsResult(requestCode,permissions,grantResults);
     }
 
     public static boolean hasPermission(int requestCode, String permission, int[] grantResults) {
+        Logger.data(TAG, "FastSdk.hasPermission - " + permission);
         if (requestCode == Math.abs(permission.hashCode())){
             return grantResults[0] == PackageManager.PERMISSION_GRANTED;
         }
         return false;
     }
     public static boolean hasPermission(int requestCode, int position, String[] permissions, int[] grantResults) {
+        Logger.data(TAG, "FastSdk.hasPermission - " + Arrays.toString(permissions));
         int code = Math.abs(permissions[0].hashCode());
         if (requestCode == code){
             return grantResults[position] == PackageManager.PERMISSION_GRANTED;
@@ -181,36 +215,42 @@ public class FastSdk {
     }
 
     public static void onApplicationCreate(Application application){
+        Logger.data(TAG, "FastSdk.onApplicationCreate");
         AbsActivityManager.getInstance().registerActivityListener(application);
         AbstractApplicationImpl.getInstance(application).onApplicationCreate(application);
     }
     public static void attachBaseContext(Application application, Context context){
+        Logger.data(TAG, "FastSdk.attachBaseContext");
         AbstractApplicationImpl.getInstance(application).attachBaseContext(application, context);
     }
     public static void onConfigurationChanged(Activity activity, Configuration configuration, Resources res) {
+        Logger.data(TAG, "FastSdk.onConfigurationChanged");
         getChannelInterface().onConfigurationChanged(activity, configuration, res);
     }
     public static void onConfigurationChanged(Application application, Configuration configuration) {
+        Logger.data(TAG, "FastSdk.onConfigurationChanged");
         AbstractApplicationImpl.getInstance(application).onConfigurationChanged(application, configuration);
 
     }
 
     public static void onTerminate(Application application){
+        Logger.data(TAG, "FastSdk.onTerminate");
         AbstractApplicationImpl.getInstance(application).onApplicationTerminate(application);
     }
 
     public static void setRpc(String pwd, String host){
-        Logger.i("设置rpc: pwd" + pwd+",host:"+host);
+        Logger.data(TAG, "setRpc - pwd" + pwd+", host: " + host);
         getChannelInterface().setRpc(pwd, host);
     }
 
-    public static void setProxy(String pwd, String host, String port){
-        Logger.i("设置代理结果：pwd:" +  pwd+",host:"+host+",port:"+port);
-        getChannelInterface().setProxy(pwd, host, port);
+    public static void setProxy(int type, String pwd, String host, String port){
+        Logger.data(TAG, "setProxy - pwd: " + pwd + ", host: " + host+", port: "+port + ", type: " + type);
+        getChannelInterface().setProxy(type, pwd, host, port);
     }
 
     //返回false，表示已经申请过不再申请，此时不执行权限回调方法
     public static boolean checkPermission(Activity activity, String permission){
+        Logger.data(TAG, "FastSdk.checkPermission - " + permission);
         return getChannelInterface().checkPermission(activity, permission, false);
     }
 
@@ -219,37 +259,30 @@ public class FastSdk {
     单个权限申请，被拒绝后设置是否弹出提示框
      */
     public static boolean checkPermission(Activity activity, String permission, boolean showRefusedTip){
+        Logger.data(TAG, "FastSdk.checkPermission - " + permission + ", showRefusedTip: " + showRefusedTip);
         return getChannelInterface().checkPermission(activity, permission, showRefusedTip);
     }
 
     //当该权限不影响功能运行时，值为false，表示不显示拒绝提示框
     public static void checkPermissions(Activity activity, String[] permissions, boolean showRefusedTip){
+        Logger.data(TAG, "FastSdk.checkPermissions - " + Arrays.toString(permissions) + ", showRefusedTip: " + showRefusedTip);
         getChannelInterface().checkPermissions(activity, permissions, showRefusedTip);
     }
 
     public static void checkPermissions(Activity activity, String[] permissions){
+        Logger.data(TAG, "FastSdk.checkPermissions - " + Arrays.toString(permissions));
         getChannelInterface().checkPermissions(activity, permissions, false);
     }
 
     //第三方分享
     public static void share(Activity activity, ShareType shareType, ShareParams shareParams){
-        Logger.i("share params: " + shareType.getDesc() + "， " + shareParams.toString());
+        Logger.data(TAG, "share params - " + shareType.getDesc() + ", " + shareParams.toString());
         activity.runOnUiThread(new Runnable() {
             @Override
             public void run() {
                 if (hlShareListener == null){
-                    Logger.i("客户端未创建分享回调");
-                    hlShareListener = new HLShareListener() {
-                        @Override
-                        public void onShareSuccess() {
-
-                        }
-
-                        @Override
-                        public void onShareFailed(String reason) {
-
-                        }
-                    };
+                    ToastUtils.toast("请先实例化分享接口!");
+                    return;
                 }
                 getChannelInterface().share(activity, shareType, shareParams, hlShareListener);
             }

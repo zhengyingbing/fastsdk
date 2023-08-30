@@ -12,8 +12,8 @@ android {
         applicationId "com.hoolai.wlzq"
         minSdkVersion 21
         targetSdkVersion 32
-        versionCode 1
-        versionName "1.0"
+        versionCode 24
+        versionName "1.2.4"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -68,6 +68,6 @@ dependencies {
         implementation dependencies.hoolaiCrash
     }else{
         //注意远程依赖库的版本
-        implementation "com.hoolai.access.open:hoolai-core:1.0.3.3"
+        implementation "com.hoolai.access.open:hoolai-core:1.0.3.9"
     }
 }

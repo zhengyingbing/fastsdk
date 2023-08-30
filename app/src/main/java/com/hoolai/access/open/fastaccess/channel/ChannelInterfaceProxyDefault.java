@@ -177,9 +177,14 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             }
         }
         AccessDynamicMgr.dynamicInstance().SetOutputLevel(3);
+        boolean assetAndWrite = FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "develop.config", resPath);
+        if (assetAndWrite){
+            Logger.i("develop.config write ok!");
+        }
         if (!FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access.config", resPath)
                 || !FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access_localization.ini", resPath)) {
             Logger.e("配置文件不存在!");
+            FastSdk.hlSystemListener.onInitFailed("初始化失败!配置文件不存在!");
         }else{
             register(activity);
             Logger.i("init setConfig --- "+Thread.currentThread().getName());
@@ -383,9 +388,13 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     }
 
     @Override
-    public void setProxy(String pwd, String host, String port) {
+    public void setProxy(int type, String pwd, String host, String port) {
         Logger.i("设置代理setProxy：" + host);
-        AccessDynamicMgr.dynamicInstance().ConfigProxy(pwd, host, port);
+        if (type == 0){
+            AccessDynamicMgr.dynamicInstance().ConfigProxy(pwd, host, port);
+        }else if (type == 1){
+            AccessConfigMgr.cfgInstance().StartSocket(host, Integer.parseInt(port), pwd);
+        }
     }
 
     @Override
