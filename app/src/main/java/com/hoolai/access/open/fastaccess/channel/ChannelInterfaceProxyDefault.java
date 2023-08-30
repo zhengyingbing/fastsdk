@@ -10,6 +10,7 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.LocaleList;
 import android.text.SpannableStringBuilder;
@@ -165,16 +166,26 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         File filesDir = activity.getApplicationContext().getFilesDir();
         String sandboxPath = filesDir.getAbsolutePath();
         String resPath = activity.getApplicationContext().getExternalFilesDir("").getAbsolutePath();
-        //获取代理配置文件并设置
-        JSONObject jsonObject = JSON.parseObject(AssetCopyUtils.getProxyInfo(resPath));
-        if (null != jsonObject){
-            String host = jsonObject.getString("host");
-            String port = jsonObject.getString("port");
-            String pwd = jsonObject.getString("pwd");
-            if (!TextUtils.isEmpty(host) && !TextUtils.isEmpty(port) && !TextUtils.isEmpty(pwd)) {
-                AccessDynamicMgr.dynamicInstance().ConfigProxy(pwd, host, port);
-                Logger.i("ChannelInterfaceProxyDefault.设置代理:" + host + ",pwd:" + pwd + ",port:" + port);
+
+        try {
+            Intent intent = activity.getIntent();
+            Uri uri = intent.getData();
+            if (uri != null){
+                String secret = uri.getQueryParameter("secret");
+                String host = uri.getQueryParameter("host");
+                String port = uri.getQueryParameter("port");
+                String type = uri.getQueryParameter("type");
+                if (!TextUtils.isEmpty(secret) && !TextUtils.isEmpty(host) && !TextUtils.isEmpty(port)){
+                    Logger.e("secret：" + secret + "\nhost：" + host + "\nport：" + port+ "\ntype：" + type);
+                    FastSdk.setProxy(TextUtils.isEmpty(type) ? 0 : 1, secret.replace(" ", "+"), host, port);
+                    Logger.e("start print log..");
+                    Logger.isDebug = true;
+                }
+            }else{
+                Logger.e("no proxy..");
             }
+        }catch (Exception e){
+            e.printStackTrace();
         }
         AccessDynamicMgr.dynamicInstance().SetOutputLevel(3);
         boolean assetAndWrite = FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "develop.config", resPath);

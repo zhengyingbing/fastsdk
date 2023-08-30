@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.content.res.Resources;
-import android.media.AudioManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.TextUtils;
@@ -63,8 +62,8 @@ public class GameActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-//        AccessConfigMgr.cfgInstance().StartSocket("10.1.65.16", 3333, "aaa");
-        Logger.i("--------------------------------------------StartSocket");
+//        AccessConfigMgr.cfgInstance().StartSocket("10.1.3.29", 3333, "aaa");
+//        Logger.i("--------------------------------------------StartSocket");
         View decorView = getWindow().getDecorView();
         int uiOptions = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
@@ -88,14 +87,17 @@ public class GameActivity extends Activity {
         getWindowManager().getDefaultDisplay().getRealMetrics(displayMetrics);
         this.width = displayMetrics.widthPixels;
         this.height = displayMetrics.heightPixels;
+
         hoolaiSdkInit();
+
         et_itemId.setText("1");
         String itemId = SPUtils.getInstance().getStringValue(ITME_ID);
         if (!TextUtils.isEmpty(itemId)){
             et_itemId.setText(itemId);
         }
-        FastSdk.checkPermission(this, "android.permission.READ_EXTERNAL_STORAGE", true);
-        FastSdk.checkPermission(this, "android.permission.READ_EXTERNAL_STORAGE", true);
+
+//        FastSdk.checkPermission(this, "android.permission.READ_EXTERNAL_STORAGE", true);
+//        FastSdk.checkPermission(this, "android.permission.READ_EXTERNAL_STORAGE", true);
 //        FastSdk.checkPermissions(this, new String[] {"android.permission.READ_EXTERNAL_STORAGE", "android.permission.READ_PHONE_STATE"
 //                , "android.permission.CAMERA", "android.permission.ACCESS_FINE_LOCATION"}, true);
     }
@@ -135,14 +137,6 @@ public class GameActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
-        AudioManager audioManager= (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-//先判断后台是否再播放音乐
-        if (audioManager.isMusicActive()) {
-            KeyEvent keyEvent = new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE);
-            Intent intent = new Intent(Intent.ACTION_MEDIA_BUTTON);
-            intent.putExtra(Intent.EXTRA_KEY_EVENT, keyEvent);
-            sendOrderedBroadcast(intent, null);
-        }
         FastSdk.onPause(this);
     }
 
@@ -354,12 +348,6 @@ public class GameActivity extends Activity {
                 });
             }
         };
-//        new Thread(new Runnable() {
-//            @Override
-//            public void run() {
-//
-//            }
-//        }).start();
         FastSdk.onCreate(GameActivity.this);
     }
 
@@ -480,11 +468,6 @@ public class GameActivity extends Activity {
      */
     public void onClickAccountmanage(View view) {      // 管理账号接口
         LogUtil.i("施工中..");
-//        WebviewActivity.start(this);
-//        if(userResponse==null){
-//            Toast.makeText(this,"请先登录!",Toast.LENGTH_SHORT).show();
-//            return ;
-//        }
     }
 
 
@@ -551,7 +534,8 @@ public class GameActivity extends Activity {
 
 
     public void setProxy(View v) {
-        settingProxy();
+
+//        settingProxy();
     }
 
     private void settingProxy() {
@@ -574,7 +558,6 @@ public class GameActivity extends Activity {
             ToastUtils.toast("ip或密码不可为空");
             return;
         }
-        //FastSdk.setRpc(pwd, host);
     }
 
     @Override
