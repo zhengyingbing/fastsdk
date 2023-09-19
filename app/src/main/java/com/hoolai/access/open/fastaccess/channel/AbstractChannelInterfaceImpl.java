@@ -288,6 +288,14 @@ public abstract class AbstractChannelInterfaceImpl {
 
     }
 
+    protected void onRestoreInstanceState(Bundle bundle) {
+
+    }
+
+    protected void onWindowFocusChanged(boolean hasFocus) {
+
+    }
+
     protected void onBackPressed() {
 
     }

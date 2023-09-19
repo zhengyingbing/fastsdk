@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.os.Bundle;
 import android.text.TextUtils;
 
 import com.access.platform.library.AccessChannelMgr;
@@ -40,11 +41,12 @@ import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
+import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
+import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
-import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
@@ -103,12 +105,22 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             initResult.setGameId(mInitInfo.getGameId());
             initResult.setChannel(mInitInfo.getChannel());
             mImpl.initSuccess(initResult);
+            PlayerInfo playerInfo = new PlayerInfo();
+            playerInfo.setClassField("ok");
+            playerInfo.setExtendAction("channel_init_success");
+            playerInfo.setPhylum("1.0");
+            report(EventType.CustomerAction, playerInfo);
             FastSdk.hlSystemListener.onInitSuccess(initResult);
         }
 
         @Override
         public void onInitFailed(String reason) {
-            FastSdk.hlSystemListener.onInitFailed(reason);
+            PlayerInfo playerInfo = new PlayerInfo();
+            playerInfo.setClassField(TextUtils.isEmpty(reason) ? "failed" : reason);
+            playerInfo.setExtendAction("channel_init_failed");
+            playerInfo.setPhylum("1.3");
+            report(EventType.CustomerAction, playerInfo);
+            mImpl.hlSystemListener.onInitFailed(reason);
         }
 
         @Override
@@ -399,6 +411,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     setOaid(activity);
                     setOaid(2000);
                 } else {
+                    CrashSightUtils.setUserId(oaid);
                     AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, oaid);
                 }
 
@@ -437,7 +450,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             public void InitFailed() {
                 Logger.i("JNI初始化失败");
                 activity.runOnUiThread(() -> {
-                    mImpl.initFailed();
+                    systemListener.onInitFailed("JNI初始化失败");
                 });
             }
 
@@ -573,6 +586,16 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             isRefresh = false;
         }
         mImpl.onResume();
+    }
+
+    @Override
+    public void onRestoreInstanceState(Bundle bundle) {
+        mImpl.onRestoreInstanceState(bundle);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        mImpl.onWindowFocusChanged(hasFocus);
     }
 
     @Override
