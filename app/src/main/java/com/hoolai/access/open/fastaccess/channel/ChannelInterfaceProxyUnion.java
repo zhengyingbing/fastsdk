@@ -120,7 +120,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             playerInfo.setExtendAction("channel_init_failed");
             playerInfo.setPhylum("1.3");
             report(EventType.CustomerAction, playerInfo);
-            mImpl.hlSystemListener.onInitFailed(reason);
+            mImpl.initFailed();
         }
 
         @Override
