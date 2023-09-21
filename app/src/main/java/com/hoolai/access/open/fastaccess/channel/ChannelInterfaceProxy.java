@@ -40,7 +40,6 @@ import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.SysUtil;
-import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.VersionUtils;
 import com.hoolai.access.open.fastaccess.view.HLAgreementDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
@@ -99,6 +98,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
                 if (!TextUtils.isEmpty(str)){
                     SPUtils.getInstance().setStringValue("OAID", str);
                     if (System.currentTimeMillis() - startTime <= 2000){
+                        CrashSightUtils.setUserId(str);
                         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
                         mImpl.mOaid = str;
                     }
@@ -368,30 +368,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
 
     }
 
-    public static String getMacFromHardware() {
-        try {
-            ArrayList<NetworkInterface> all = Collections.list(NetworkInterface.getNetworkInterfaces());
-            for (NetworkInterface nif : all) {
-                if (!nif.getName().equals("wlan0"))
-                    continue;
-                byte macBytes[] = nif.getHardwareAddress();
-                if (macBytes == null) return "";
-                StringBuilder res1 = new StringBuilder();
-                for (Byte b : macBytes) {
-                    res1.append(String.format("%02X:", b));
-                }
-                if (!TextUtils.isEmpty(res1)) {
-                    res1.deleteCharAt(res1.length() - 1);
-                }
-                return res1.toString();
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
-        return "";
-    }
-
 //    private String getSdkVersion(Context context) {
 //        AssetManager assets = context.getAssets();
 //        InputStream stream = null;
@@ -464,6 +440,11 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         if (!FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access.config", resPath)
                 || !FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access_localization.ini", resPath)) {
             Logger.e("配置文件不存在!");
+            PlayerInfo playerInfo = new PlayerInfo();
+            playerInfo.setClassField("configuration file does not exist!");
+            playerInfo.setExtendAction("channel_init_failed");
+            playerInfo.setPhylum("1.3");
+            report(EventType.CustomerAction, playerInfo);
             FastSdk.hlSystemListener.onInitFailed("初始化失败!配置文件不存在!");
         }else{
             register(activity);

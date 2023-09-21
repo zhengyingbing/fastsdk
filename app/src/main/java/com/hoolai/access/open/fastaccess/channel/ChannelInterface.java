@@ -42,6 +42,10 @@ public interface ChannelInterface {
 
     void onSaveInstanceState(Bundle outState);
 
+    void onRestoreInstanceState(Bundle bundle);
+
+    void onWindowFocusChanged(boolean hasFocus);
+
     void onBackPressed();
 
     void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults);

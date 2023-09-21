@@ -114,6 +114,9 @@ public abstract class AbstractChannelInterfaceImpl {
 
     }
 
+    /**
+     * 由代理层调用，渠道需要报送此点位时需要重写此方法
+     */
     protected void initFailed(){
         mActivity.runOnUiThread(() -> FastSdk.hlSystemListener.onInitFailed("初始化失败!"));
     }
@@ -285,6 +288,14 @@ public abstract class AbstractChannelInterfaceImpl {
     }
 
     protected void onSaveInstanceState(Bundle outState) {
+
+    }
+
+    protected void onRestoreInstanceState(Bundle bundle) {
+
+    }
+
+    protected void onWindowFocusChanged(boolean hasFocus) {
 
     }
 

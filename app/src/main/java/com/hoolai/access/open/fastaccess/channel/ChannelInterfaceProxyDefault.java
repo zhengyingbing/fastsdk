@@ -50,7 +50,6 @@ import com.access.platform.library.model.notify.CoreUINotify;
 import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
@@ -211,6 +210,16 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void onSaveInstanceState(Bundle outState) {
         Logger.i("default.onSaveInstanceState");
+    }
+
+    @Override
+    public void onRestoreInstanceState(Bundle bundle) {
+        Logger.i("default.onRestoreInstanceState");
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        Logger.i("default.onWindowFocusChanged");
     }
 
     @Override
