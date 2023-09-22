@@ -37,7 +37,9 @@ import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -628,4 +630,11 @@ public class GameActivity extends Activity {
     }
 
 
+    public void gameInfoData(View view) {
+        String action = "game_xxx";
+        Map<String, Object> hashMap = new HashMap<>();
+        hashMap.put("xxx", 123);
+        hashMap.put("ooo", "321");
+        FastSdk.gameDataReport(action, hashMap);
+    }
 }

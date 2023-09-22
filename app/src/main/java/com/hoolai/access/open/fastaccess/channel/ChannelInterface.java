@@ -14,6 +14,7 @@ import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
+import java.util.Map;
 
 /**
  * @author: zhengyingbing
@@ -63,6 +64,8 @@ public interface ChannelInterface {
     void pay(PayParams payParams);
 
     void report(EventType eventType, PlayerInfo playerInfo);
+
+    void gameDataReport(String action, Map<String, Object> gameInfo);
 
     void onConfigurationChanged(Activity activity, Configuration newConfig, Resources res);
 

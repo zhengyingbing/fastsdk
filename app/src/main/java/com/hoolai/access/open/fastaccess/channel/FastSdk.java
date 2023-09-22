@@ -22,6 +22,7 @@ import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.utils.ViewUtils;
 
 import java.util.Arrays;
+import java.util.Map;
 
 /**
  * @author: zhengyingbing
@@ -296,5 +297,15 @@ public class FastSdk {
             }
         });
 
+    }
+
+    /**
+     * 数据报送
+     * @param action 事件名称 action 不可为空或为null
+     * @param gameInfo Map<String, Object> 注意value字段不可为空或null
+     */
+    public static void gameDataReport(String action, Map<String, Object> gameInfo){
+        Logger.data(TAG, "gameDataReport action - " + action);
+        getChannelInterface().gameDataReport(action, gameInfo);
     }
 }
