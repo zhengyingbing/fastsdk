@@ -18,6 +18,8 @@ public class FzDataInfo {
     private static String FANGZHOU_SENDINFO_CLASS_NAME = "com.hoolai.access.open.fastaccess.channel.data.AnalyseSysUtil";
 
     private static FzDataInfo mFzDataInfo;
+    private Class<?> fzClass;
+    private Object mFzobj;
 
     public static FzDataInfo getInstance() {
         if (mFzDataInfo == null) {
@@ -35,10 +37,10 @@ public class FzDataInfo {
      */
     public void init(Activity activity) {
         try {
-            Class<?> fzClass = Class.forName(FANGZHOU_SDK_CLASS_NAME);
-            Object obj = fzClass.newInstance();
+            fzClass = Class.forName(FANGZHOU_SDK_CLASS_NAME);
+            mFzobj = fzClass.newInstance();
             Method declaredMethod = fzClass.getMethod("update", Activity.class);
-            declaredMethod.invoke(obj, activity);
+            declaredMethod.invoke(mFzobj, activity);
         } catch (Exception e) {
             Logger.d(" fangzhou sdk configuration not exit!");
         }
@@ -50,9 +52,13 @@ public class FzDataInfo {
      * @param action
      * @param gameInfo
      */
-    public void sendData(Context context, String action, Map<String, Object> gameInfo) {
+    public void sendData(Activity activity, String action, Map<String, Object> gameInfo) {
         try {
-            if (context == null){
+            if (fzClass == null && mFzobj ==null){
+                Logger.i("fangzhou not init!");
+            }
+
+            if (activity == null){
                 Logger.e("gameInfo sendData context is null!");
                 return;
             }
@@ -66,10 +72,8 @@ public class FzDataInfo {
                 Logger.e("gameInfo sendData size is 0!");
                 return;
             }
-            Class<?> fzClass = Class.forName(FANGZHOU_SENDINFO_CLASS_NAME);
-            Object obj = fzClass.newInstance();
-            Method declaredMethod = fzClass.getMethod("track", Context.class, String.class, Map.class);
-            declaredMethod.invoke(obj, context, action, gameInfo);
+            Method declaredMethod = fzClass.getMethod("track", Activity.class, String.class, Map.class);
+            declaredMethod.invoke(mFzobj, activity, action, gameInfo);
         } catch (Exception e) {
             e.printStackTrace();
             Logger.d("game sendData fangzhou error!");
