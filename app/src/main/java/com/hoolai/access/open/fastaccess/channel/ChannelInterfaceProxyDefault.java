@@ -347,6 +347,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     }
 
     @Override
+    public void gameDataReport(String action, Map<String, Object> gameInfo) {
+
+    }
+
+    @Override
     public void onConfigurationChanged(Activity activity, Configuration newConfig, Resources res) {
         Logger.i("default.onConfigurationChanged");
         if (newConfig.fontScale != 1){
