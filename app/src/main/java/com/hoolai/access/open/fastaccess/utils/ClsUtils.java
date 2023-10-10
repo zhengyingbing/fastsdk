@@ -14,7 +14,7 @@ import com.tencentcloudapi.cls.plugin.network_diagnosis.CLSNetDiagnosisPlugin;
 
 public class ClsUtils {
 
-    private static final String TAG = "fastsdk_cls";
+    private static final String TAG = "cls";
     private static boolean isInit;
 
     public static void init(Context context){
@@ -67,7 +67,7 @@ public class ClsUtils {
                 CLSNetDiagnosis.getInstance().ping(str[1],  new CLSNetDiagnosis.Output(){
                     @Override
                     public void write(String line) {
-                        Log.i(TAG, "write : " + line);
+//                        Log.i(TAG, "write : " + line);
                     }
                 }, new CLSNetDiagnosis.Callback() {
                     @Override
@@ -82,7 +82,7 @@ public class ClsUtils {
                     CLSNetDiagnosis.getInstance().tcpPing(str[1], port, new CLSNetDiagnosis.Output(){
                         @Override
                         public void write(String line) {
-                            Log.i(TAG, "write : " + line);
+//                            Log.i(TAG, "write : " + line);
                         }
                     }, new CLSNetDiagnosis.Callback() {
                         @Override
