@@ -49,6 +49,7 @@ import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.data.FzDataInfo;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
+import com.hoolai.access.open.fastaccess.utils.ClsUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
@@ -389,12 +390,19 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
             @Override
             public void LoadSystemSuccess() {
-                //与隐私弹框时机相同，但只回调其中一个
                 Logger.i("loadSystemSuccess");
                 activity.runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
                         initCrashSight(activity.getApplicationContext());
+                        ClsUtils.init(activity.getApplicationContext());
+                        /*try {
+                            Class<?> cls = Class.forName("com.hoolai.access.open.fastaccess.utils.ClsUtils");
+                            Method method = cls.getDeclaredMethod("init", new Class[]{Context.class});
+                            method.invoke(cls.newInstance(), new Object[]{activity.getApplicationContext()});
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }*/
                     }
                 });
                 AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
