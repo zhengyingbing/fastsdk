@@ -33,6 +33,7 @@ import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.interf.OaidHandler;
 import com.hoolai.access.open.fastaccess.utils.AppUtils;
+import com.hoolai.access.open.fastaccess.utils.ClsUtils;
 import com.hoolai.access.open.fastaccess.utils.FileUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.NetUtils;
@@ -48,9 +49,9 @@ import com.hoolai.access.open.fastaccess.webview.HLBrowserActivity;
 import java.io.File;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
-import java.net.NetworkInterface;
 import java.util.ArrayList;
-import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -64,6 +65,15 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
 
     AbstractChannelInterfaceImpl mImpl;
     private boolean isOaidCallback;
+    private static final Pattern pattern = Pattern.compile("([\\w\\.]+:[\\w\\.@\\\\]+,)*([\\w\\.]+:[\\w\\.@\\\\]+)");
+    /**
+     * 缓存网络探测过的url
+     */
+    List<String> urlList = new ArrayList<>();
+    /**
+     * cls网络探测功能需要解析的指定字段
+     */
+    private static final String[] urlKeys = {"gameResourceUrl", "gameLoginServerUrl", "gameServerUrl"};
 
     public ChannelInterfaceProxy(AbstractChannelInterfaceImpl abstractChannelInterfaceImpl) {
         mImpl = abstractChannelInterfaceImpl;
@@ -274,6 +284,37 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     public void report(EventType eventType, PlayerInfo playerInfo) {
         Logger.i("ChannelInterfaceProxy.PlayerInfo:"+playerInfo.toString());
         mImpl.report(eventType, playerInfo);
+        try{
+            String extra = playerInfo.getExtra();
+            if (TextUtils.isEmpty(extra)){
+                return;
+            }
+//            if (!pattern.matcher(extra).find()){
+//                return;
+//            }
+            Map<String, String> map = new HashMap<>();
+            String[] pairs = extra.split(",");
+            for(String pair : pairs) {
+                String[] kv = pair.split(":");
+                map.put(kv[0].trim(), kv[1].trim());
+            }
+            for (String urlKey : urlKeys){
+                String urlValue = map.get(urlKey);
+                if (!TextUtils.isEmpty(urlValue) && !urlList.contains(urlValue)){
+                    ClsUtils.ping(urlValue);
+//                    try {
+//                        Class<?> cls = Class.forName("com.hoolai.access.open.fastaccess.utils.ClsUtils");
+//                        Method method = cls.getDeclaredMethod("ping", new Class[]{String.class});
+//                        method.invoke(cls.newInstance(), new Object[]{urlValue});
+//                    } catch (Exception e) {
+//                        e.printStackTrace();
+//                    }
+                    urlList.add(urlValue);
+                }
+            }
+        }catch (Exception ignore){
+
+        }
     }
 
     //第三方统计报送的初始化时机
