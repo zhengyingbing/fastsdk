@@ -289,19 +289,25 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             if (TextUtils.isEmpty(extra)){
                 return;
             }
-//            if (!pattern.matcher(extra).find()){
-//                return;
-//            }
-            Map<String, String> map = new HashMap<>();
-            String[] pairs = extra.split(",");
-            for(String pair : pairs) {
-                String[] kv = pair.split(":");
-                map.put(kv[0].trim(), kv[1].trim());
+            if(extra.contains(urlKeys[0]) || extra.contains(urlKeys[1]) ||extra.contains(urlKeys[2])){
+                clsReport(extra);
             }
-            for (String urlKey : urlKeys){
-                String urlValue = map.get(urlKey);
-                if (!TextUtils.isEmpty(urlValue) && !urlList.contains(urlValue)){
-                    ClsUtils.ping(urlValue);
+        }catch (Exception ignore){
+
+        }
+    }
+
+    private synchronized void clsReport(String param){
+        Map<String, String> map = new HashMap<>();
+        String[] pairs = param.split(",");
+        for(String pair : pairs) {
+            String[] kv = pair.split(":");
+            map.put(kv[0].trim(), kv[1].trim());
+        }
+        for (String urlKey : urlKeys){
+            String urlValue = map.get(urlKey);
+            if (!TextUtils.isEmpty(urlValue) && !urlList.contains(urlValue)){
+                ClsUtils.ping(urlValue);
 //                    try {
 //                        Class<?> cls = Class.forName("com.hoolai.access.open.fastaccess.utils.ClsUtils");
 //                        Method method = cls.getDeclaredMethod("ping", new Class[]{String.class});
@@ -309,14 +315,10 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
 //                    } catch (Exception e) {
 //                        e.printStackTrace();
 //                    }
-                    urlList.add(urlValue);
-                }
+                urlList.add(urlValue);
             }
-        }catch (Exception ignore){
-
         }
     }
-
     //第三方统计报送的初始化时机
     protected abstract void register(Activity activity);
 
