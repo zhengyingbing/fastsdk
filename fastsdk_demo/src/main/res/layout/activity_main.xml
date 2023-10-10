@@ -197,6 +197,10 @@
                     style="@style/DemoBtn"
                     android:onClick="customPay"
                     android:text="自定义支付" />
+                <Button
+                    style="@style/DemoBtn"
+                    android:onClick="gameInfoData"
+                    android:text="方舟报送"/>
             </LinearLayout>
             <LinearLayout
                 android:layout_width="match_parent"

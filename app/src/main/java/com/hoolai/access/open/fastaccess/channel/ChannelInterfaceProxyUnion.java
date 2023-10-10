@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.os.Bundle;
 import android.text.TextUtils;
 
 import com.access.platform.library.AccessChannelMgr;
@@ -40,11 +41,13 @@ import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
+import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
+import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
-import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
+import com.hoolai.access.open.fastaccess.data.FzDataInfo;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
@@ -55,7 +58,6 @@ import com.hoolai.access.open.fastaccess.utils.VersionUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
 
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -70,7 +72,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     private volatile String message = "";//来自JNI层的消息通知
     public InitInfo mInitInfo;
     public static boolean isRefresh = false;
-    private static String FANGZHOU_SDK_CLASS_NAME = "com.hoolai.access.open.fastaccess.channel.data.FzDataReport";
     private Activity mTopActivity;//最顶层的Activity
     private boolean isCloudEnv;
 
@@ -103,12 +104,22 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             initResult.setGameId(mInitInfo.getGameId());
             initResult.setChannel(mInitInfo.getChannel());
             mImpl.initSuccess(initResult);
+            PlayerInfo playerInfo = new PlayerInfo();
+            playerInfo.setClassField("ok");
+            playerInfo.setExtendAction("channel_init_success");
+            playerInfo.setPhylum("1.0");
+            report(EventType.CustomerAction, playerInfo);
             FastSdk.hlSystemListener.onInitSuccess(initResult);
         }
 
         @Override
         public void onInitFailed(String reason) {
-            FastSdk.hlSystemListener.onInitFailed(reason);
+            PlayerInfo playerInfo = new PlayerInfo();
+            playerInfo.setClassField(TextUtils.isEmpty(reason) ? "failed" : reason);
+            playerInfo.setExtendAction("channel_init_failed");
+            playerInfo.setPhylum("1.3");
+            report(EventType.CustomerAction, playerInfo);
+            mImpl.initFailed();
         }
 
         @Override
@@ -399,6 +410,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     setOaid(activity);
                     setOaid(2000);
                 } else {
+                    mImpl.mOaid = oaid;
+                    CrashSightUtils.setUserId(oaid);
                     AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, oaid);
                 }
 
@@ -409,14 +422,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             }
 
             private void registOtherDataSend(Activity activity) {
-                try {
-                    Class<?> fzClass = Class.forName(FANGZHOU_SDK_CLASS_NAME);
-                    Object obj = fzClass.newInstance();
-                    Method declaredMethod = fzClass.getMethod("update", Activity.class);
-                    declaredMethod.invoke(obj, activity);
-                } catch (Exception e) {
-                    Logger.d(" fangzhou sdk configuration not exit!");
-                }
+                FzDataInfo.getInstance().init(activity);
             }
 
             @Override
@@ -437,7 +443,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             public void InitFailed() {
                 Logger.i("JNI初始化失败");
                 activity.runOnUiThread(() -> {
-                    mImpl.initFailed();
+                    systemListener.onInitFailed("JNI初始化失败");
                 });
             }
 
@@ -576,6 +582,16 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     }
 
     @Override
+    public void onRestoreInstanceState(Bundle bundle) {
+        mImpl.onRestoreInstanceState(bundle);
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        mImpl.onWindowFocusChanged(hasFocus);
+    }
+
+    @Override
     public void login() {
         Logger.i("login");
         mImpl.mActivity.runOnUiThread(new Runnable() {
@@ -600,6 +616,11 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 }
             }
         });
+    }
+
+    @Override
+    public void gameDataReport(String action, Map<String, Object> gameInfo) {
+        FzDataInfo.getInstance().sendData(mImpl.mActivity, action, gameInfo);
     }
 
     @Override

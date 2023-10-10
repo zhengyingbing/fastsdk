@@ -10,6 +10,7 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.LocaleList;
 import android.text.SpannableStringBuilder;
@@ -49,7 +50,6 @@ import com.access.platform.library.model.notify.CoreUINotify;
 import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
@@ -64,6 +64,7 @@ import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.interf.OaidHandler;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.AppUtils;
+import com.hoolai.access.open.fastaccess.utils.ClsUtils;
 import com.hoolai.access.open.fastaccess.utils.FileUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.NetUtils;
@@ -101,6 +102,14 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     private boolean isOaidCallback;
     private float amount;
     private static final Pattern pattern = Pattern.compile("《(.*?)》");
+    /**
+     * 缓存网络探测过的url
+     */
+    List<String> urlList = new ArrayList<>();
+    /**
+     * cls网络探测功能需要解析的指定字段
+     */
+    private static final String[] urlKeys = {"gameResourceUrl", "gameLoginServerUrl", "gameServerUrl"};
 
     public ChannelInterfaceProxyDefault(AbstractChannelInterfaceImpl abstractChannelInterface) {
     }
@@ -111,6 +120,14 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         activity.getApplicationContext().registerReceiver(receiver, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());
+        ClsUtils.init(activity.getApplicationContext());
+//        try {
+//            Class<?> cls = Class.forName("com.hoolai.access.open.fastaccess.utils.ClsUtils");
+//            Method method = cls.getDeclaredMethod("init", new Class[]{Context.class});
+//            method.invoke(cls.newInstance(), new Object[]{activity.getApplicationContext()});
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//        }
         mTopActivity = activity;
         if (isShowedSplash){
             initJNI(activity);
@@ -165,16 +182,26 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         File filesDir = activity.getApplicationContext().getFilesDir();
         String sandboxPath = filesDir.getAbsolutePath();
         String resPath = activity.getApplicationContext().getExternalFilesDir("").getAbsolutePath();
-        //获取代理配置文件并设置
-        JSONObject jsonObject = JSON.parseObject(AssetCopyUtils.getProxyInfo(resPath));
-        if (null != jsonObject){
-            String host = jsonObject.getString("host");
-            String port = jsonObject.getString("port");
-            String pwd = jsonObject.getString("pwd");
-            if (!TextUtils.isEmpty(host) && !TextUtils.isEmpty(port) && !TextUtils.isEmpty(pwd)) {
-                AccessDynamicMgr.dynamicInstance().ConfigProxy(pwd, host, port);
-                Logger.i("ChannelInterfaceProxyDefault.设置代理:" + host + ",pwd:" + pwd + ",port:" + port);
+
+        try {
+            Intent intent = activity.getIntent();
+            Uri uri = intent.getData();
+            if (uri != null){
+                String secret = uri.getQueryParameter("secret");
+                String host = uri.getQueryParameter("host");
+                String port = uri.getQueryParameter("port");
+                String type = uri.getQueryParameter("type");
+                if (!TextUtils.isEmpty(secret) && !TextUtils.isEmpty(host) && !TextUtils.isEmpty(port)){
+                    Logger.e("secret：" + secret + "\nhost：" + host + "\nport：" + port+ "\ntype：" + type);
+                    FastSdk.setProxy(TextUtils.isEmpty(type) ? 0 : 1, secret.replace(" ", "+"), host, port);
+                    Logger.e("start print log..");
+                    Logger.isDebug = true;
+                }
+            }else{
+                Logger.e("no proxy..");
             }
+        }catch (Exception e){
+            e.printStackTrace();
         }
         AccessDynamicMgr.dynamicInstance().SetOutputLevel(3);
         boolean assetAndWrite = FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "develop.config", resPath);
@@ -200,6 +227,16 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void onSaveInstanceState(Bundle outState) {
         Logger.i("default.onSaveInstanceState");
+    }
+
+    @Override
+    public void onRestoreInstanceState(Bundle bundle) {
+        Logger.i("default.onRestoreInstanceState");
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        Logger.i("default.onWindowFocusChanged");
     }
 
     @Override
@@ -288,6 +325,38 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void report(EventType eventType, PlayerInfo playerInfo) {
         Logger.d("default.report.PlayerInfo:" + playerInfo.toString());
+        try{
+            String extra = playerInfo.getExtra();
+            if (TextUtils.isEmpty(extra)){
+                return;
+            }
+//            if (!pattern.matcher(extra).find()){
+//                return;
+//            }
+            Map<String, String> map = new HashMap<>();
+            String[] pairs = extra.split(",");
+            for(String pair : pairs) {
+                String[] kv = pair.split(":");
+                map.put(kv[0].trim(), kv[1].trim());
+            }
+            for (String urlKey : urlKeys){
+                String urlValue = map.get(urlKey);
+                if (!TextUtils.isEmpty(urlValue) && !urlList.contains(urlValue)){
+                    ClsUtils.ping(urlValue);
+//                    try {
+//                        Class<?> cls = Class.forName("com.hoolai.access.open.fastaccess.utils.ClsUtils");
+//                        Method method = cls.getDeclaredMethod("ping", new Class[]{String.class});
+//                        method.invoke(cls.newInstance(), new Object[]{urlValue});
+//                    } catch (Exception e) {
+//                        e.printStackTrace();
+//                    }
+                    urlList.add(urlValue);
+                }
+            }
+        }catch (Exception ignore){
+
+        }
+
         Map<DataFlag, String> data = new HashMap<>();
         data.put(DataFlag.ZONE_NAME,playerInfo.getZoneName());
         data.put(DataFlag.ZONE_ID,playerInfo.getZoneId());
@@ -324,6 +393,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         }else {
             ToastUtils.toast("mTopActivity是空的");
         }
+    }
+
+    @Override
+    public void gameDataReport(String action, Map<String, Object> gameInfo) {
+
     }
 
     @Override
