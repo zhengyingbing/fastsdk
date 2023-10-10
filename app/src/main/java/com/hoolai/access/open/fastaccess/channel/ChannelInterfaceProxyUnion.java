@@ -691,4 +691,9 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     public void share(Activity activity, ShareType shareType, ShareParams shareParams, HLShareListener shareListener) {
         mImpl.share(activity, shareType, shareParams, shareListener);
     }
+
+    @Override
+    public void share(ShareType shareType, ShareType.ChildType childType, ShareParams shareParams, HLShareListener shareListener) {
+        mImpl.share(shareType, childType, shareParams, shareListener);
+    }
 }
