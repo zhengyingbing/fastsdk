@@ -410,6 +410,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     setOaid(activity);
                     setOaid(2000);
                 } else {
+                    mImpl.mOaid = oaid;
                     CrashSightUtils.setUserId(oaid);
                     AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, oaid);
                 }
