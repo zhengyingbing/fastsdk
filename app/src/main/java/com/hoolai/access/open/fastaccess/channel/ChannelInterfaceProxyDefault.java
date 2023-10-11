@@ -120,14 +120,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         activity.getApplicationContext().registerReceiver(receiver, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());
-        ClsUtils.init(activity.getApplicationContext());
-//        try {
-//            Class<?> cls = Class.forName("com.hoolai.access.open.fastaccess.utils.ClsUtils");
-//            Method method = cls.getDeclaredMethod("init", new Class[]{Context.class});
-//            method.invoke(cls.newInstance(), new Object[]{activity.getApplicationContext()});
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//        }
         mTopActivity = activity;
         if (isShowedSplash){
             initJNI(activity);
@@ -702,6 +694,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                 Logger.i("LoadSystemSuccess");
                 //与隐私弹框时机相同，但只回调其中一个
                 initCrashSight(activity.getApplicationContext());
+                ClsUtils.init(activity.getApplicationContext());
                 AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
 
                 updateDeviceInfo(activity);

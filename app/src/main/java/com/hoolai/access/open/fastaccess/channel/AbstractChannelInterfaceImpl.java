@@ -374,4 +374,8 @@ public abstract class AbstractChannelInterfaceImpl {
     protected void share(Activity activity, ShareType shareType, ShareParams shareParams, HLShareListener shareListener) {
 
     }
+
+    protected void share(ShareType shareType, ShareType.ChildType childType, ShareParams shareParams, HLShareListener shareListener) {
+
+    }
 }
