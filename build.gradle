@@ -7,9 +7,12 @@ buildscript {
         maven {
             url 'https://sdk.wdyxgames.com/nexus/repository/sdk-public/'
         }
+        mavenCentral()
         maven { url "https://mirrors.tencent.com/repository/maven/tencent_public" }
         maven { url "https://mirrors.tencent.com/repository/maven/thirdparty" }
         maven { url "https://mirrors.tencent.com/repository/maven/thirdparty-snapshots" }
+        google()
+        mavenCentral()
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:4.0.2'
@@ -24,6 +27,8 @@ allprojects {
         maven { url "https://mirrors.tencent.com/repository/maven/tencent_public" }
         maven { url "https://mirrors.tencent.com/repository/maven/thirdparty" }
         maven { url "https://mirrors.tencent.com/repository/maven/thirdparty-snapshots" }
+        google()
+        mavenCentral()
     }
 }
 

@@ -38,7 +38,7 @@ public class FastSdk {
 
     private static ChannelInterface channelInterface;
     
-    private static final String TAG = "fastsdk_socket"; 
+    private static final String TAG = "socket";
 
     private static synchronized ChannelInterface getChannelInterface() {
         if (channelInterface == null) {
@@ -307,5 +307,26 @@ public class FastSdk {
     public static void gameDataReport(String action, Map<String, Object> gameInfo){
         Logger.data(TAG, "gameDataReport action - " + action);
         getChannelInterface().gameDataReport(action, gameInfo);
+    }
+
+    //第三方分享
+    public static void share(ShareType shareType, ShareType.ChildType childType, ShareParams shareParams){
+        Logger.i("share params: " + shareType.getDesc() + "， " + shareParams.toString());
+        if (hlShareListener == null){
+            Logger.i("客户端未创建分享回调");
+            hlShareListener = new HLShareListener() {
+                @Override
+                public void onShareSuccess() {
+
+                }
+
+                @Override
+                public void onShareFailed(String reason) {
+
+                }
+            };
+        }
+        getChannelInterface().share(shareType, childType, shareParams, hlShareListener);
+
     }
 }

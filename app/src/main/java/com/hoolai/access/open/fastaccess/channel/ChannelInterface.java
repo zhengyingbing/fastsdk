@@ -87,4 +87,8 @@ public interface ChannelInterface {
 
     default void share(Activity activity, ShareType shareType, ShareParams shareParams,
                HLShareListener shareListener){};
+
+    default void share(ShareType shareType, ShareType.ChildType childType, ShareParams shareParams,
+                       HLShareListener shareListener){};
+
 }
