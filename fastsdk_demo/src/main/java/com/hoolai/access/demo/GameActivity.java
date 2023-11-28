@@ -22,7 +22,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.access.platform.library.service.NetworkNative;
 import com.hoolai.access.open.fastaccess.channel.FastSdk;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
@@ -410,7 +409,7 @@ public class GameActivity extends Activity {
      * 支付调用，必接
      */
     public void doPay(View view) {
-        pay(0);
+        pay(1);
     }
 
 
@@ -575,6 +574,7 @@ public class GameActivity extends Activity {
         contentTv.setText(sb);
         Handler mHandler = new Handler();
         mHandler.postDelayed(new Runnable() {
+            @Override
             public void run() {
                 if (scrollView== null || linearLayout == null) {
                     return;
@@ -590,45 +590,8 @@ public class GameActivity extends Activity {
     }
 
     public void testCrash(View view) {
-        NetworkNative.test();
+
     }
-
-    public void testCrashJava(View v){
-        ToastUtils.toast("验证码信息不正确！");
-        int i = 1 / 0;
-    }
-
-//    @Override
-//    public void registerActivityLifecycleCallbacks(@NonNull Application.ActivityLifecycleCallbacks callback) {
-//        super.registerActivityLifecycleCallbacks(callback);
-//        LogUtils.i("registerActivityLifecycleCallbacks:" + callback);
-//    }
-
-
-    private void reportTest() {
-        PlayerInfo playerInfo = new PlayerInfo();
-        playerInfo.setRoleId("null");//角色唯一标识id
-        playerInfo.setRoleName("null");
-        playerInfo.setRoleLevel("0");
-        playerInfo.setZoneId("null");
-        playerInfo.setZoneName("null");
-        playerInfo.setServerId("null");
-        playerInfo.setServerName("null");
-        playerInfo.setBalance("0");
-        playerInfo.setVip("0");
-        playerInfo.setPartyName("null");
-        playerInfo.setClassField("ok");
-        playerInfo.setExtendAction("game_init_result");
-//        playerInfo.setExtra("");//扩展信息,格式:key:value,key:value
-        playerInfo.setPhylum("9");
-        playerInfo.setAppVersion("");
-        playerInfo.setAppResVersion("");
-        playerInfo.setRoleCreateTime("");
-        sb.append(EventType.CustomerAction + "：\n" + playerInfo);
-        refreshView();
-        FastSdk.report(EventType.CustomerAction, playerInfo);
-    }
-
 
     public void gameInfoData(View view) {
         String action = "game_xxx";
