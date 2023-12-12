@@ -11,6 +11,7 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.LocaleList;
 import android.text.SpannableStringBuilder;
@@ -117,7 +118,14 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void onCreate(Activity activity) {
         HomeKeyReceiver receiver = new HomeKeyReceiver();
-        activity.getApplicationContext().registerReceiver(receiver, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
+        filter.addAction(Intent.ACTION_SCREEN_OFF);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            activity.getApplicationContext().registerReceiver(receiver, filter,Context.RECEIVER_NOT_EXPORTED);
+        }else{
+            activity.getApplicationContext().registerReceiver(receiver, filter);
+        }
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());
         mTopActivity = activity;

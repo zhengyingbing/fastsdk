@@ -6,6 +6,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.widget.Toast;
 
 import com.access.platform.library.AccessChannelMgr;
 import com.access.platform.library.AccessConfigMgr;
@@ -14,6 +15,7 @@ import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessFetchMgr;
 import com.access.platform.library.AccessPayMgr;
 import com.access.platform.library.AccessUserMgr;
+import com.access.platform.library.model.AccountType;
 import com.access.platform.library.model.AdType;
 import com.access.platform.library.model.AppInfoType;
 import com.access.platform.library.model.ChildAccount;
@@ -255,8 +257,9 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 if (TextUtils.isEmpty(message)){
                     return;
                 }
-                activity.runOnUiThread(() -> {
-                    ToastUtils.toast(message);
+                mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                mTopActivity.runOnUiThread(() -> {
+                    ToastUtils.showToast(message, Toast.LENGTH_LONG);
                 });
             }
 
@@ -344,7 +347,35 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                         );
                     }
                     return;
-                }else{
+                } else if (service == DialogService.CONFIRM_INTERACTION) {
+                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                    mTopActivity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
+                            if (TextUtils.isEmpty(title)){
+                                title = "提示";
+                            }
+                            CommonDialog commonDialog = new CommonDialog(mTopActivity);
+                            commonDialog.setTitle(title).setContent(message).setConfirmClickListener(() -> {
+                                try{
+                                    Class<?> bindClass = Class.forName("com.hoolai.oversea.activity.BindAccountActivity");
+                                    AbsActivityManager.getInstance().finishActivity(bindClass);
+                                    Class<?> switchClass = Class.forName("com.hoolai.oversea.activity.SwitchAccountActivity");
+                                    AbsActivityManager.getInstance().finishActivity(switchClass);
+                                }catch (Exception e){
+                                    e.printStackTrace();
+                                }
+                                AccessDynamicMgr.dynamicInstance().FinishDialog();
+                            }).setCancelClickListener(new CommonDialog.OnCancelClickListener() {
+                                @Override
+                                public void cancel() {
+                                    AccessDynamicMgr.dynamicInstance().CancelDialog();
+                                }
+                            }).show();
+                        }
+                    });
+                } else{
                     if (TextUtils.isEmpty(message)){
                         message = "这里展示了一个message回调为空的dialog通知";
                     }
@@ -500,6 +531,12 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 Logger.i("登出logout");
                 activity.runOnUiThread(() -> mImpl.sdkLogoutSuccess());
             }
+
+            @Override
+            public void Binding(AccountType accountType, boolean result) {
+                Logger.i("bindAccount");
+                activity.runOnUiThread(() -> mImpl.binding(accountType,result));
+            }
         });
 
         //支付回调
@@ -553,6 +590,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                         productInfo.setItemName(item.getItemName());
                         productInfo.setShowTag(item.getShowTag());
                         productInfo.setItemCount(item.getItemCount());
+                        productInfo.setCurrency(item.getCurrency());
                         products.add(productInfo);
                     }
                     mImpl.queryGoodsInfo(products);

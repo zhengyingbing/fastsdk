@@ -111,7 +111,12 @@ public class ToastUtils extends Toast {
         }
     }
 
-    private static void showToast(CharSequence text, int time) {
+    /**
+     * show
+     * @param text 自定义文本
+     * @param time Toast.LENGTH_LONG or Toast.LENGTH_SHORT
+     */
+    public static void showToast(CharSequence text, int time) {
         // 初始化一个新的Toast对象
         initToast(AppUtils.getApp(), text);
 

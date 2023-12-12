@@ -28,7 +28,12 @@ android {
 }
 
 dependencies {
-    implementation project(":logTag")
+    def ext = rootProject.ext
+    if (ext.isUseLocalLibs){
+        implementation project(":logTag")
+    }else{
+        implementation 'com.hoolai.access.log:logTag:+@aar'
+    }
 
     def testUtils = rootProject.ext.testUtils
     testImplementation testUtils.testImplementation

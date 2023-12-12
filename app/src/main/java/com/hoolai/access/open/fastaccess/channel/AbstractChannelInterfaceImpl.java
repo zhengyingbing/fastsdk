@@ -12,6 +12,7 @@ import com.access.platform.library.AccessDataMgr;
 import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessPayMgr;
 import com.access.platform.library.AccessUserMgr;
+import com.access.platform.library.model.AccountType;
 import com.access.platform.library.model.AppStatus;
 import com.access.platform.library.model.DataFlag;
 import com.access.platform.library.model.DataType;
@@ -376,6 +377,10 @@ public abstract class AbstractChannelInterfaceImpl {
     }
 
     protected void share(ShareType shareType, ShareType.ChildType childType, ShareParams shareParams, HLShareListener shareListener) {
+
+    }
+
+    public void binding(AccountType accountType, boolean result) {
 
     }
 }
