@@ -232,6 +232,10 @@ public class FastSdk {
         Logger.data(TAG, "FastSdk.attachBaseContext");
         AbstractApplicationImpl.getInstance(application).attachBaseContext(application, context);
     }
+    public static void onTrimMemory(Application application, int level){
+        Logger.data(TAG, "FastSdk.onTrimMemory");
+        AbstractApplicationImpl.getInstance(application).onTrimMemory(application, level);
+    }
     public static void onConfigurationChanged(Activity activity, Configuration configuration, Resources res) {
         Logger.data(TAG, "FastSdk.onConfigurationChanged");
         getChannelInterface().onConfigurationChanged(activity, configuration, res);
