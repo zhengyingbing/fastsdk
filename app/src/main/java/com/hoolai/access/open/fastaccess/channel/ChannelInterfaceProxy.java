@@ -146,7 +146,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     public void onStart(Activity activity) {
         Logger.i("ChannelInterfaceProxy.onStart");
         mImpl.onStart();
-        HomeKeyReceiver.stop = false;
     }
 
 
@@ -171,7 +170,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     public void onStop(Activity activity) {
         Logger.i("ChannelInterfaceProxy.onStop");
         mImpl.onStop();
-        HomeKeyReceiver.stop = true;
     }
 
     @Override

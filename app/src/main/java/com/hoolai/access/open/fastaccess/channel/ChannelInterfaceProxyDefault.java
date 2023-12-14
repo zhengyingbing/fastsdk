@@ -143,7 +143,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void onStart(Activity activity) {
         Logger.i("default.onStart");
-        HomeKeyReceiver.stop = false;
     }
 
     @Override
@@ -164,7 +163,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void onStop(Activity activity) {
         Logger.i("default.onStop");
-        HomeKeyReceiver.stop = true;
     }
 
     @Override
