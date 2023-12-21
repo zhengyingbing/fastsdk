@@ -383,4 +383,12 @@ public abstract class AbstractChannelInterfaceImpl {
     public void binding(AccountType accountType, boolean result) {
 
     }
+
+    public void openAccountCenter(Activity activity) {
+
+    }
+
+    public void openService(Activity activity) {
+
+    }
 }

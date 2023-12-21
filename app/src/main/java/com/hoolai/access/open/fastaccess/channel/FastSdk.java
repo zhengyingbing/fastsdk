@@ -333,4 +333,12 @@ public class FastSdk {
         getChannelInterface().share(shareType, childType, shareParams, hlShareListener);
 
     }
+
+    public static void openAccountCenter(Activity activity){
+        getChannelInterface().openAccountCenter(activity);
+    }
+
+    public static void openService(Activity activity){
+        getChannelInterface().openService(activity);
+    }
 }

@@ -5,7 +5,7 @@ ext {
     isLibrary = true
 
     //true 引入本地依赖库（maven推送时不允许引入本地aar或library类库应为false）
-    isUseLocalLibs = true
+    isUseLocalLibs = false
 
     android = [
             compileSdkVersion: 34,
@@ -34,7 +34,7 @@ ext {
     fastsdk = [
             groupId: 'com.hoolai.access.open',
             name   : 'hoolai-core',
-            version: '1.0.0.0-global6'
+            version: '1.0.0.0-global7'
     ]
 
     exCrash = [
@@ -58,7 +58,7 @@ ext {
     uTools = [
             groupId: 'com.hoolai.access.open.fastaccess.utils',
             name   : 'uTools',
-            version: '1.0.0.2'
+            version: '1.0.0.3'
     ]
 
 }

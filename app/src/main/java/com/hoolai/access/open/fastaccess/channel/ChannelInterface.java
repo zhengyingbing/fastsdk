@@ -91,4 +91,7 @@ public interface ChannelInterface {
     default void share(ShareType shareType, ShareType.ChildType childType, ShareParams shareParams,
                        HLShareListener shareListener){};
 
+    void openAccountCenter(Activity activity);
+
+    void openService(Activity activity);
 }

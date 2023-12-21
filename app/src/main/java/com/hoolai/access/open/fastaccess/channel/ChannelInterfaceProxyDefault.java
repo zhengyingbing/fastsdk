@@ -534,6 +534,16 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         }
     }
 
+    @Override
+    public void openAccountCenter(Activity activity) {
+
+    }
+
+    @Override
+    public void openService(Activity activity) {
+
+    }
+
     protected void register(final Activity activity) {
 
         try {
