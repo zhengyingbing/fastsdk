@@ -499,6 +499,12 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
         //登录回调
         AccessConfigMgr.cfgInstance().Register(new CoreUserNotify() {
             @Override
+            public void ChannelAuth(AccountType accountType) {
+                activity.runOnUiThread(() -> {
+                    mImpl.channelAuth(accountType);
+                });
+            }
+            @Override
             public void LoginSuccess(UserInfo userInfo) {
                 Logger.i("register 登录成功:"+userInfo.toString());
                 //这里应该是去判断一下当前小号界面和登录界面是否已经关闭,如果未关闭需要执行关闭操作

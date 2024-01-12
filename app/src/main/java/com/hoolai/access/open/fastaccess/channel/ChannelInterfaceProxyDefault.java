@@ -28,6 +28,7 @@ import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessFetchMgr;
 import com.access.platform.library.AccessPayMgr;
 import com.access.platform.library.AccessUserMgr;
+import com.access.platform.library.model.AccountType;
 import com.access.platform.library.model.AdType;
 import com.access.platform.library.model.AppInfoType;
 import com.access.platform.library.model.ChildAccount;
@@ -760,6 +761,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         //登录回调
         AccessConfigMgr.cfgInstance().Register(new CoreUserNotify() {
             @Override
+            public void ChannelAuth(AccountType accountType) {
+                Logger.i("register ChannelAuth:"+accountType.toString());
+            }
+
+            @Override
             public void LoginSuccess(UserInfo userInfo) {
                 Logger.i("register 登录成功:"+userInfo.toString());
                 //这里应该是去判断一下当前小号界面和登录界面是否已经关闭,如果未关闭需要执行关闭操作
@@ -801,6 +807,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             public void Logout() {
                 Logger.i("登出logout");
                 activity.runOnUiThread(() -> FastSdk.hlAccountListener.onLogout(""));
+            }
+
+            @Override
+            public void Binding(AccountType accountType, boolean result) {
+                Logger.i("Binding:"+accountType.toString());
             }
         });
 

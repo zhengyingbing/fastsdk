@@ -391,4 +391,8 @@ public abstract class AbstractChannelInterfaceImpl {
     public void openService(Activity activity) {
 
     }
+
+    public void channelAuth(AccountType accountType) {
+
+    }
 }
