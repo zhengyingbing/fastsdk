@@ -27,18 +27,7 @@ public class FileUtils {
             if (outFile.exists()) {
                 outFile.delete();
             }
-            boolean exits = false;
             AssetManager assetManager = context.getAssets();
-            String[] list = assetManager.list("");
-            for (String asFile : list) {
-                if (fileName.equals(asFile)){
-                    exits = true;
-                    break;
-                }
-            }
-            if (!exits){
-                return false;
-            }
             InputStream is = assetManager.open(fileName);
             FileOutputStream fos = new FileOutputStream(outFile);
             byte[] buffer = new byte[1024];
@@ -51,9 +40,9 @@ public class FileUtils {
             fos.close();
             return true;
         } catch (IOException e) {
-            e.printStackTrace();
+            //e.printStackTrace();
+            Logger.i(fileName+" is not exit! write fail! msg:"+e.getMessage());
         }
-
         return false;
     }
 
