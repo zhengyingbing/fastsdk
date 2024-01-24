@@ -42,6 +42,7 @@ import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelDeepLinkListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
@@ -88,6 +89,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
         mImpl.hlSystemListener = systemListener;
         mImpl.hlAccountListener = accountListener;
         mImpl.hlPaymentListener = paymentListener;
+        mImpl.hlDeepLinkListener = deepLinkListener;
         try {
             ApplicationInfo appInfo = activity.getPackageManager().getApplicationInfo(
                     activity.getPackageName(), PackageManager.GET_META_DATA);
@@ -206,6 +208,13 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
         @Override
         public void onPayFailed(String reason) {
             FastSdk.hlPaymentListener.onPayFailed(reason);
+        }
+    };
+
+    protected ChannelDeepLinkListener deepLinkListener = new ChannelDeepLinkListener() {
+        @Override
+        public void deepLinkSuccess(String result) {
+            FastSdk.hlDeepLinkListener.onDeepLinkSuccess(result);
         }
     };
 

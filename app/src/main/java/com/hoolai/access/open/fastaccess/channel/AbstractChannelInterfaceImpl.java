@@ -25,6 +25,7 @@ import com.access.platform.library.model.UserInfo;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelDeepLinkListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
@@ -53,6 +54,7 @@ public abstract class AbstractChannelInterfaceImpl {
 
     public static final int SPLASH_REQUEST_CODE = 1001;
     private static ChannelInterface singleton;
+    protected ChannelDeepLinkListener hlDeepLinkListener;
     protected ChannelSystemListener hlSystemListener;
     protected ChannelAccountListener hlAccountListener;
     public ChannelPaymentListener hlPaymentListener;

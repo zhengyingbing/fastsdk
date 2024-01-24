@@ -14,6 +14,7 @@ import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.interf.HLAccountListener;
+import com.hoolai.access.open.fastaccess.interf.HLDeepLinkListener;
 import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
@@ -35,6 +36,7 @@ public class FastSdk {
     public static HLAccountListener hlAccountListener;
     public static HLPaymentListener hlPaymentListener;
     public static HLShareListener hlShareListener;
+    public static HLDeepLinkListener hlDeepLinkListener;
 
     private static ChannelInterface channelInterface;
     
