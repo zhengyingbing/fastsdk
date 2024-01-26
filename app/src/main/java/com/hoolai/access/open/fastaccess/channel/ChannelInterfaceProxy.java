@@ -349,6 +349,10 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         if (TextUtils.isEmpty(toLanguageTags)) {
             toLanguageTags = "zh-Hans-CN";
         }
+        if (toLanguageTags.contains(",")){
+            toLanguageTags = toLanguageTags.split(",")[0];
+        }
+        Logger.i("languageTags:"+toLanguageTags);
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Language, toLanguageTags);
     }
 
