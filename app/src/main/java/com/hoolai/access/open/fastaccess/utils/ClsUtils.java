@@ -16,40 +16,41 @@ public class ClsUtils {
     private static final String TAG = "cls";
     private static boolean isInit;
 
-    public static void init(Context context){
-        String accessKeyId = AccessFetchMgr.fetchInstance().LocalConfigVal("accessKeyId");
-        String accessKeySecret = AccessFetchMgr.fetchInstance().LocalConfigVal("accessKeySecret");
-        String pluginAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("appUniqueId");
-        String endpoint = AccessFetchMgr.fetchInstance().LocalConfigVal("endpoint");
-        String topicId = AccessFetchMgr.fetchInstance().LocalConfigVal("topicId");
-        if (TextUtils.isEmpty(accessKeyId) || TextUtils.isEmpty(accessKeySecret) ||
-                TextUtils.isEmpty(pluginAppId) || TextUtils.isEmpty(endpoint) || TextUtils.isEmpty(topicId)){
-            Logger.data(TAG, "cls参数配置不正确");
-            return;
-        }
-
-        CLSAdapter adapter = CLSAdapter.getInstance();
-        // 添加网络探测插件。
-        adapter.addPlugin(new CLSNetDiagnosisPlugin());
-        CLSConfig config = new CLSConfig(context);
-        config.endpoint = endpoint;
-        config.accessKeyId = accessKeyId;
-        config.accessKeySecret = accessKeySecret;
-        config.pluginAppId = pluginAppId;
-        config.topicId = topicId;
+    public static void init(Context context) {
         try {
+            String accessKeyId = AccessFetchMgr.fetchInstance().LocalConfigVal("accessKeyId");
+            String accessKeySecret = AccessFetchMgr.fetchInstance().LocalConfigVal("accessKeySecret");
+            String pluginAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("appUniqueId");
+            String endpoint = AccessFetchMgr.fetchInstance().LocalConfigVal("endpoint");
+            String topicId = AccessFetchMgr.fetchInstance().LocalConfigVal("topicId");
+            if (TextUtils.isEmpty(accessKeyId) || TextUtils.isEmpty(accessKeySecret) ||
+                    TextUtils.isEmpty(pluginAppId) || TextUtils.isEmpty(endpoint) || TextUtils.isEmpty(topicId)) {
+                Logger.data(TAG, "cls参数配置不正确");
+                return;
+            }
+
+            CLSAdapter adapter = CLSAdapter.getInstance();
+            // 添加网络探测插件。
+            adapter.addPlugin(new CLSNetDiagnosisPlugin());
+            CLSConfig config = new CLSConfig(context);
+            config.endpoint = endpoint;
+            config.accessKeyId = accessKeyId;
+            config.accessKeySecret = accessKeySecret;
+            config.pluginAppId = pluginAppId;
+            config.topicId = topicId;
             PackageManager manager = context.getPackageManager();
             config.appName = manager.getApplicationLabel(context.getApplicationInfo()).toString();
             PackageInfo pi = manager.getPackageInfo(context.getPackageName(), PackageManager.GET_CONFIGURATIONS);
             config.appVersion = pi.versionCode + "";
-        } catch (Exception ignore) {
 
+            // 发布时，建议关闭，即配置为config.debuggable = false。
+            config.debuggable = false;
+            adapter.init(config);
+            isInit = true;
+            Logger.data(TAG, "cls init success ");
+        } catch (Exception e) {
+            Logger.data(TAG, "cls exception! message: "+ e.getMessage());
         }
-        // 发布时，建议关闭，即配置为config.debuggable = false。
-        config.debuggable = false;
-        adapter.init(config);
-        isInit = true;
-        Logger.data(TAG, "cls init success ");
     }
 
     public static void ping(String domain){
