@@ -81,6 +81,7 @@ import com.hoolai.access.open.fastaccess.view.LoadingManager;
 import com.hoolai.access.open.fastaccess.webview.HLBrowserActivity;
 
 import java.io.File;
+import java.io.IOException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
@@ -121,14 +122,29 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());
         mTopActivity = activity;
-        if (isShowedSplash){
+        Configuration mConfiguration = activity.getResources().getConfiguration();
+        int ori = mConfiguration.orientation;
+        boolean isLandscape = ori == Configuration.ORIENTATION_LANDSCAPE;
+        String assetDir = "hl_splash_images";
+        if (isLandscape) {
+            assetDir += "/landscape";
+        } else {
+            assetDir += "/portrait";
+        }
+        try {
+            String[] list = activity.getAssets().list(assetDir);
+            if (list.length > 0) {
+                isShowedSplash = true;
+                Intent intent = new Intent(activity, HLSplashActivity.class);
+                intent.putExtra(HLSplashActivity.IS_GAME_APK, true);
+                intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, android.R.color.white);
+                activity.startActivityForResult(intent, AbstractChannelInterfaceImpl.SPLASH_REQUEST_CODE);
+            }else {
+                initJNI(activity);
+            }
+        } catch (IOException e) {
+            Logger.i("load assets no splash");
             initJNI(activity);
-        }else{
-            isShowedSplash = true;
-            Intent intent = new Intent(activity, HLSplashActivity.class);
-            intent.putExtra(HLSplashActivity.IS_GAME_APK, true);
-            intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, android.R.color.white);
-            activity.startActivityForResult(intent, AbstractChannelInterfaceImpl.SPLASH_REQUEST_CODE);
         }
     }
 
