@@ -51,7 +51,7 @@ dependencies {
         implementation project(':hotfix')
     }else{
         //注意远程依赖库的版本
-        implementation 'com.hoolai.access.open.fastaccess.utils:uTools:1.0.0.1@aar'
+        implementation 'com.hoolai.access.open.fastaccess.utils:uTools:1.0.0.4-global@aar'
         //implementation 'com.hoolai.access.trace:exCrash:+@aar'
         implementation 'com.hoolai.access.log:logTag:+@aar'
         implementation 'com.hoolai.access.hotfix:hotfix:+@aar'

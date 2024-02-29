@@ -11,6 +11,7 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.LocaleList;
 import android.text.SpannableStringBuilder;
@@ -27,6 +28,7 @@ import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessFetchMgr;
 import com.access.platform.library.AccessPayMgr;
 import com.access.platform.library.AccessUserMgr;
+import com.access.platform.library.model.AccountType;
 import com.access.platform.library.model.AdType;
 import com.access.platform.library.model.AppInfoType;
 import com.access.platform.library.model.ChildAccount;
@@ -117,7 +119,14 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void onCreate(Activity activity) {
         HomeKeyReceiver receiver = new HomeKeyReceiver();
-        activity.getApplicationContext().registerReceiver(receiver, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
+        filter.addAction(Intent.ACTION_SCREEN_OFF);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            activity.getApplicationContext().registerReceiver(receiver, filter,Context.RECEIVER_NOT_EXPORTED);
+        }else{
+            activity.getApplicationContext().registerReceiver(receiver, filter);
+        }
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());
         mTopActivity = activity;
@@ -128,14 +137,13 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             Intent intent = new Intent(activity, HLSplashActivity.class);
             intent.putExtra(HLSplashActivity.IS_GAME_APK, true);
             intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, android.R.color.white);
-            activity.startActivityForResult(intent, AbstractChannelInterfaceImpl.SPLASH_REQUEST_CODE);
+            activity.startActivity(intent);
         }
     }
 
     @Override
     public void onStart(Activity activity) {
         Logger.i("default.onStart");
-        HomeKeyReceiver.stop = false;
     }
 
     @Override
@@ -156,7 +164,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void onStop(Activity activity) {
         Logger.i("default.onStop");
-        HomeKeyReceiver.stop = true;
     }
 
     @Override
@@ -528,6 +535,16 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         }
     }
 
+    @Override
+    public void openAccountCenter(Activity activity) {
+
+    }
+
+    @Override
+    public void openService(Activity activity) {
+
+    }
+
     protected void register(final Activity activity) {
 
         try {
@@ -744,6 +761,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         //登录回调
         AccessConfigMgr.cfgInstance().Register(new CoreUserNotify() {
             @Override
+            public void ChannelAuth(AccountType accountType) {
+                Logger.i("register ChannelAuth:"+accountType.toString());
+            }
+
+            @Override
             public void LoginSuccess(UserInfo userInfo) {
                 Logger.i("register 登录成功:"+userInfo.toString());
                 //这里应该是去判断一下当前小号界面和登录界面是否已经关闭,如果未关闭需要执行关闭操作
@@ -785,6 +807,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             public void Logout() {
                 Logger.i("登出logout");
                 activity.runOnUiThread(() -> FastSdk.hlAccountListener.onLogout(""));
+            }
+
+            @Override
+            public void Binding(AccountType accountType, boolean result) {
+                Logger.i("Binding:"+accountType.toString());
             }
         });
 
@@ -918,6 +945,10 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         if (TextUtils.isEmpty(toLanguageTags)) {
             toLanguageTags = "zh-Hans-CN";
         }
+        if (toLanguageTags.contains(",")){
+            toLanguageTags = toLanguageTags.split(",")[0];
+        }
+        Logger.i("languageTags:"+toLanguageTags);
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Language, toLanguageTags);
     }
 

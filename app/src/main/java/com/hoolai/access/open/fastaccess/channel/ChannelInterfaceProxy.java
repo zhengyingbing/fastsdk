@@ -9,6 +9,7 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.LocaleList;
 import android.text.SpannableStringBuilder;
@@ -85,9 +86,15 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         Logger.i("ChannelInterfaceProxy.onCreate");
         AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_INIT);
         mImpl.onCreate(activity);
-//        activity.getApplicationContext().registerReceiver(mHomeKeyEventReceiver, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
         HomeKeyReceiver receiver = new HomeKeyReceiver();
-        activity.getApplicationContext().registerReceiver(receiver, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS));
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
+        filter.addAction(Intent.ACTION_SCREEN_OFF);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            activity.getApplicationContext().registerReceiver(receiver, filter,Context.RECEIVER_NOT_EXPORTED);
+        }else{
+            activity.getApplicationContext().registerReceiver(receiver, filter);
+        }
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());
         setConfig(activity);
@@ -139,7 +146,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     public void onStart(Activity activity) {
         Logger.i("ChannelInterfaceProxy.onStart");
         mImpl.onStart();
-        HomeKeyReceiver.stop = false;
     }
 
 
@@ -164,7 +170,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     public void onStop(Activity activity) {
         Logger.i("ChannelInterfaceProxy.onStop");
         mImpl.onStop();
-        HomeKeyReceiver.stop = true;
     }
 
     @Override
@@ -344,6 +349,10 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         if (TextUtils.isEmpty(toLanguageTags)) {
             toLanguageTags = "zh-Hans-CN";
         }
+        if (toLanguageTags.contains(",")){
+            toLanguageTags = toLanguageTags.split(",")[0];
+        }
+        Logger.i("languageTags:"+toLanguageTags);
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Language, toLanguageTags);
     }
 

@@ -24,23 +24,20 @@ public class HomeKeyReceiver extends BroadcastReceiver {
         String action = intent.getAction();
         if (action.equals(Intent.ACTION_CLOSE_SYSTEM_DIALOGS)) {
             String reason = intent.getStringExtra(SYSTEM_REASON);
+            Logger.i("Homekey reason:" + reason);
             //按home键是立即到后台，其他键需要多等待一些时间
             ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
                 @Override
                 public void run() {
-                    try {
-                        Thread.sleep(500);
-                        synchronized (HomeKeyReceiver.class) {
-                            if (SYSTEM_HOME_KEY.equals(reason) && stop && System.currentTimeMillis() - timeStamp > 1000) {
-                                stop = false;
-                                timeStamp = System.currentTimeMillis();
-                                AccessDynamicMgr.dynamicInstance().AppStatus(AppStatus.BACKGROUND);
-                                Logger.i("程序进入后台");
-                                isBackHome = true;
-                            }
+                    synchronized (HomeKeyReceiver.class) {
+                        boolean homeStatus = SYSTEM_RECENT_APPS.equals(reason) ? true : SYSTEM_HOME_KEY.equals(reason);
+                        if (homeStatus && stop && System.currentTimeMillis() - timeStamp > 1000) {
+                            stop = false;
+                            timeStamp = System.currentTimeMillis();
+                            AccessDynamicMgr.dynamicInstance().AppStatus(AppStatus.BACKGROUND);
+                            Logger.i("程序进入后台");
+                            isBackHome = true;
                         }
-                    } catch (InterruptedException e) {
-                        e.printStackTrace();
                     }
                 }
             });
