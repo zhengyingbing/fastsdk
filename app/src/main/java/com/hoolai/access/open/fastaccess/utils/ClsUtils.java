@@ -49,37 +49,37 @@ public class ClsUtils {
             isInit = true;
             Logger.data(TAG, "cls init success ");
         } catch (Exception e) {
-            Logger.data(TAG, "cls exception! message: "+ e.getMessage());
+            Logger.data(TAG, "cls exception! message: " + e.getMessage());
         }
     }
 
-    public static void ping(String domain){
-        if (!isInit){
+    public static void ping(String domain) {
+        if (!isInit) {
             Logger.data(TAG, "请先初始化cls");
             return;
         }
-        if (TextUtils.isEmpty(domain)){
+        if (TextUtils.isEmpty(domain)) {
             return;
         }
-        if (domain.contains("@")){
-            String[] str = domain.split("/")[0].split("@");
-            if (str.length == 2){
-                CLSNetDiagnosis.getInstance().ping(str[1],  new CLSNetDiagnosis.Output(){
-                    @Override
-                    public void write(String line) {
+        if (domain.contains("@")) {
+            try {
+                String[] str = domain.split("/")[0].split("@");
+                if (str.length == 2) {
+                    CLSNetDiagnosis.getInstance().ping(str[1], new CLSNetDiagnosis.Output() {
+                        @Override
+                        public void write(String line) {
 //                        Logger.data(TAG, "write : " + line);
-                    }
-                }, new CLSNetDiagnosis.Callback() {
-                    @Override
-                    public void onComplete(String result) {
-                        // result为探测结果，JSON格式。
-                        Logger.data(TAG, "ping : " + result);
-                    }
-                });
-            }else if(str.length == 3){
-                try {
+                        }
+                    }, new CLSNetDiagnosis.Callback() {
+                        @Override
+                        public void onComplete(String result) {
+                            // result为探测结果，JSON格式。
+                            Logger.data(TAG, "ping : " + result);
+                        }
+                    });
+                } else if (str.length == 3) {
                     int port = Integer.parseInt(str[2]);
-                    CLSNetDiagnosis.getInstance().tcpPing(str[1], port, new CLSNetDiagnosis.Output(){
+                    CLSNetDiagnosis.getInstance().tcpPing(str[1], port, new CLSNetDiagnosis.Output() {
                         @Override
                         public void write(String line) {
 //                            Logger.data(TAG, "write : " + line);
@@ -90,9 +90,10 @@ public class ClsUtils {
                             Logger.data(TAG, "tcpPing : " + result);
                         }
                     });
-                }catch (Exception e){
-                    e.printStackTrace();
+
                 }
+            } catch (Exception e) {
+                e.printStackTrace();
             }
         }
     }

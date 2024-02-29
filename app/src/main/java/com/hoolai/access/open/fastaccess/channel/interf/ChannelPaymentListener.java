@@ -13,6 +13,8 @@ public interface ChannelPaymentListener {
 
     void onPaySuccess();
 
+    void onPaySuccess(String orderId);
+
     void onPayFailed(String reason);
 
     default void onQuerySuccess(List<GoodsInfo> products){};

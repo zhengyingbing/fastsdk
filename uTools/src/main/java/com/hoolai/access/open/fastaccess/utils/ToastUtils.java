@@ -8,10 +8,13 @@ import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Message;
+import android.util.DisplayMetrics;
 import android.util.TypedValue;
+import android.view.Display;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -86,21 +89,14 @@ public class ToastUtils extends Toast {
             animator.setRepeatCount(5);
             animator.setDuration(100);
             animator.start();
-            toast_text.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+            toast_text.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
             toast_text.setText(text);
             toastView.setView(layout);
             Configuration mConfiguration = context.getResources().getConfiguration(); //获取设置的配置信息
 
             if(mConfiguration.orientation == Configuration.ORIENTATION_LANDSCAPE){
-                int resourceId = context.getResources().getIdentifier("status_bar_height", "dimen", "android");
-                int dpValue = 0;
-                if (resourceId > 0) {
-                    int pxValue = context.getResources().getDimensionPixelSize(resourceId);
-                    float scale = context.getResources().getDisplayMetrics().density;
-                    dpValue =  (int) (pxValue / scale + 0.5f); // 四舍五入取整
-                }
                 //横屏
-                toastView.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP, -dpValue, 0);
+                toastView.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP, offsetValue(context) / 2, 40);
             }else if (mConfiguration.orientation == Configuration.ORIENTATION_PORTRAIT){
                 //竖屏
                 toastView.setGravity(Gravity.CENTER_HORIZONTAL | Gravity.TOP, 0, 40);
@@ -169,5 +165,63 @@ public class ToastUtils extends Toast {
         public void handleMessage(Message msg) {
             impl.handleMessage(msg);//需要委托给原Handler执行
         }
+    }
+
+    //偏移值
+    private static int offsetValue(Context context) {
+        DisplayMetrics metrics = new DisplayMetrics();
+        WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+        wm.getDefaultDisplay().getMetrics(metrics);
+        int defaultWidth = metrics.widthPixels;
+        int defaultHeight = metrics.heightPixels;
+        //虚拟底部导航高度
+        // 获取导航栏高度
+        int navigationBarHeight = 0;
+        int resourceId1 = context.getResources().getIdentifier("navigation_bar_height", "dimen", "android");
+        if (resourceId1 > 0) {
+            navigationBarHeight = context.getResources().getDimensionPixelSize(resourceId1);
+        }
+        int resourceId2 = context.getResources().getIdentifier("status_bar_height", "dimen", "android");
+        int statusBarHeight = 0;
+        if (resourceId2 > 0) {
+            statusBarHeight = context.getResources().getDimensionPixelSize(resourceId2);
+        }
+        Logger.i("导航栏=" + navigationBarHeight + ", 状态栏=" + statusBarHeight);
+        Display display = wm.getDefaultDisplay();
+        display.getRealMetrics(metrics);
+        int currentWidth = metrics.widthPixels;
+        int currentHeight = metrics.heightPixels;
+        Logger.i("默认分辨率：" + defaultWidth + ",  " + defaultHeight);
+        Logger.i("当前分辨率：" + currentWidth + ",  " + currentHeight);
+        String brand = Build.BRAND;
+        Logger.i("品牌=" + brand);
+        if (Build.BRAND.equalsIgnoreCase("HONOR")){
+            return 0;
+        }else if (brand.equalsIgnoreCase("vivo")){
+            //宽度1541，1457，1438中只有1457需要特殊处理
+            if (defaultWidth == 1457){
+                return statusBarHeight / 2;
+            }else{
+                return -statusBarHeight;
+            }
+        }else if (brand.equalsIgnoreCase("oppo")){
+            //导航栏：不显示=48，显示=132
+            if (navigationBarHeight < 100){
+                return -statusBarHeight;
+            }
+        }else if (brand.equalsIgnoreCase("Xiaomi") || brand.equalsIgnoreCase("Redmi")){
+            //导航栏：不显示=56，显示=165
+            if (navigationBarHeight < 100){
+                return 0;
+            }else{
+                return navigationBarHeight;
+            }
+        }else if (brand.equalsIgnoreCase("huawei")){
+            //横屏全屏时，实际宽度-默认宽度=导航栏高度
+            if (currentWidth - defaultWidth == statusBarHeight){
+                return -statusBarHeight;
+            }
+        }
+        return navigationBarHeight - statusBarHeight;
     }
 }

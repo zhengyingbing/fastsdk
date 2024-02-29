@@ -5,6 +5,8 @@ import android.app.AlertDialog;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.widget.Toast;
 
@@ -41,8 +43,8 @@ import com.alibaba.fastjson.JSON;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
-import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelDeepLinkListener;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
@@ -78,6 +80,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     public static boolean isRefresh = false;
     private Activity mTopActivity;//最顶层的Activity
     private boolean isCloudEnv;
+    //初始化是否收到回调，5s内未收到会进行一次额外报送
+    private boolean hasInitChannel;
 
     public ChannelInterfaceProxyUnion(AbstractChannelInterfaceImpl abstractChannelInterfaceImpl) {
         super(abstractChannelInterfaceImpl);
@@ -104,6 +108,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     protected ChannelSystemListener systemListener = new ChannelSystemListener() {
         @Override
         public void onInitSuccess() {
+            hasInitChannel = true;
             InitResult initResult = new InitResult();
             initResult.setChannelId(mInitInfo.getChannelId());
             initResult.setGameId(mInitInfo.getGameId());
@@ -112,17 +117,18 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             PlayerInfo playerInfo = new PlayerInfo();
             playerInfo.setClassField("ok");
             playerInfo.setExtendAction("channel_init_success");
-            playerInfo.setPhylum("1.0");
+            playerInfo.setPhylum("1.4");
             report(EventType.CustomerAction, playerInfo);
             FastSdk.hlSystemListener.onInitSuccess(initResult);
         }
 
         @Override
         public void onInitFailed(String reason) {
+            hasInitChannel = true;
             PlayerInfo playerInfo = new PlayerInfo();
             playerInfo.setClassField(TextUtils.isEmpty(reason) ? "failed" : reason);
             playerInfo.setExtendAction("channel_init_failed");
-            playerInfo.setPhylum("1.3");
+            playerInfo.setPhylum("1.5");
             report(EventType.CustomerAction, playerInfo);
             mImpl.initFailed();
         }
@@ -200,14 +206,27 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     };
 
     protected ChannelPaymentListener paymentListener = new ChannelPaymentListener() {
+        @Deprecated
         @Override
         public void onPaySuccess() {
             FastSdk.hlPaymentListener.onPaySuccess("支付成功");
         }
 
         @Override
+        public void onPaySuccess(String orderId) {
+            Logger.i("支付成功通知底层，订单号： " + orderId);
+            //此方法放到jni回调中，因为微信支付结果通过jni回调
+//            mImpl.paySuccess("");
+            if (TextUtils.isEmpty(orderId)){
+                AccessPayMgr.payInstance().FinishChannelOrder();
+            }else{
+                AccessPayMgr.payInstance().FinishOptOrder(orderId);
+            }
+        }
+
+        @Override
         public void onPayFailed(String reason) {
-            FastSdk.hlPaymentListener.onPayFailed(reason);
+            mImpl.payFailed(reason);
         }
     };
 
@@ -482,6 +501,23 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     @Override
                     public void run() {
                         mInitInfo = initInfo;
+                        new Handler().postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (!hasInitChannel){
+                                    PlayerInfo playerInfo = new PlayerInfo();
+                                    playerInfo.setExtendAction("channel_init_timeout");
+                                    playerInfo.setPhylum("1.6");
+                                    report(EventType.CustomerAction, playerInfo);
+                                }
+
+                            }
+                        }, 5000);
+                        PlayerInfo playerInfo = new PlayerInfo();
+                        playerInfo.setExtendAction("start_channel_init");
+                        playerInfo.setPhylum("1.3");
+                        playerInfo.setClassField("ok");
+                        report(EventType.CustomerAction, playerInfo);
                         mImpl.applicationInit(activity);
                     }
                 });
@@ -491,7 +527,12 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             public void InitFailed() {
                 Logger.i("JNI初始化失败");
                 activity.runOnUiThread(() -> {
-                    systemListener.onInitFailed("JNI初始化失败");
+                    PlayerInfo playerInfo = new PlayerInfo();
+                    playerInfo.setExtendAction("start_channel_init");
+                    playerInfo.setPhylum("1.3");
+                    playerInfo.setClassField("fail");
+                    report(EventType.CustomerAction, playerInfo);
+                    FastSdk.hlSystemListener.onInitFailed("JNI初始化失败");
                 });
             }
 

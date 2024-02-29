@@ -40,8 +40,8 @@ import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 
-import java.io.IOException;
 import java.lang.reflect.Constructor;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,7 +53,6 @@ import java.util.Map;
  */
 public abstract class AbstractChannelInterfaceImpl {
 
-    public static final int SPLASH_REQUEST_CODE = 1001;
     private static ChannelInterface singleton;
     protected ChannelDeepLinkListener hlDeepLinkListener;
     protected ChannelSystemListener hlSystemListener;
@@ -139,9 +138,12 @@ public abstract class AbstractChannelInterfaceImpl {
             String[] list = mActivity.getAssets().list(assetDir);
             if (list.length > 0) {
                 Logger.i("开始闪屏页");
+                Arrays.sort(list);
                 Intent intent = new Intent(mActivity, HLSplashActivity.class);
                 intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, android.R.color.white);
-                mActivity.startActivityForResult(intent, SPLASH_REQUEST_CODE);
+                intent.putExtra(HLSplashActivity.ASSET_PATH, assetDir);
+                intent.putExtra(HLSplashActivity.IMAGE_PATH, list);
+                mActivity.startActivity(intent);
             }
         }catch (Exception e){
             Logger.i("渠道无闪屏页:"+e.getMessage());
