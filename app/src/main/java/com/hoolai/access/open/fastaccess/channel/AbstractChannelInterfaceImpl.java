@@ -40,6 +40,7 @@ import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 
+import java.io.IOException;
 import java.lang.reflect.Constructor;
 import java.util.HashMap;
 import java.util.List;
@@ -125,14 +126,25 @@ public abstract class AbstractChannelInterfaceImpl {
     }
 
     private void showSplash(){
+        Configuration mConfiguration = mActivity.getResources().getConfiguration();
+        int ori = mConfiguration.orientation;
+        boolean isLandscape = ori == Configuration.ORIENTATION_LANDSCAPE;
+        String assetDir = "hl_splash_images";
+        if (isLandscape) {
+            assetDir += "/landscape";
+        } else {
+            assetDir += "/portrait";
+        }
         try {
-            Logger.i("开始闪屏页");
-            Intent intent = new Intent(mActivity, HLSplashActivity.class);
-            intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, android.R.color.white);
-            mActivity.startActivityForResult(intent, SPLASH_REQUEST_CODE);
+            String[] list = mActivity.getAssets().list(assetDir);
+            if (list.length > 0) {
+                Logger.i("开始闪屏页");
+                Intent intent = new Intent(mActivity, HLSplashActivity.class);
+                intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, android.R.color.white);
+                mActivity.startActivityForResult(intent, SPLASH_REQUEST_CODE);
+            }
         }catch (Exception e){
-            Logger.i("闪屏页异常");
-            e.printStackTrace();
+            Logger.i("渠道无闪屏页:"+e.getMessage());
         }
     }
 

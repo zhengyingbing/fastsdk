@@ -659,7 +659,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                     List<ChildAccount> childAccounts = AccessFetchMgr.fetchInstance().AccountChildren();
                     Logger.i("获取小号列表，数量：" + childAccounts.size());
 //                    if (childAccounts.size() > 0){
-                        //跳转到HLSubAccountActivity
+                    //跳转到HLSubAccountActivity
 //                    }
                     return;
                 }else{
