@@ -92,9 +92,6 @@ public abstract class AbstractApplicationImpl{
 
     public void onTrimMemory(Application application, int level) {
         Logger.i("onTrimMemory:"+level);
-        if (level == application.TRIM_MEMORY_UI_HIDDEN){
-            Logger.i("home事件已被触发!需要将报送相关迁移到此处");
-        }
     }
 
     public void onConfigurationChanged(Application application, Configuration newConfig) {
