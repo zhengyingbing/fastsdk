@@ -90,11 +90,11 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         IntentFilter filter = new IntentFilter();
         filter.addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
         filter.addAction(Intent.ACTION_SCREEN_OFF);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            activity.getApplicationContext().registerReceiver(receiver, filter,Context.RECEIVER_NOT_EXPORTED);
-        }else{
-            activity.getApplicationContext().registerReceiver(receiver, filter);
-        }
+//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+//            activity.getApplicationContext().registerReceiver(receiver, filter,Context.RECEIVER_NOT_EXPORTED);
+//        }else{
+//        }
+        activity.getApplicationContext().registerReceiver(receiver, filter);
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());
         setConfig(activity);
