@@ -2,15 +2,15 @@ ext {
     //isLibrary
     // true app模块为library调试本地依赖库
     // false app模块为application 上传apk
-    isLibrary = true
+    isLibrary = false
 
     //true 引入本地依赖库（maven推送时不允许引入本地aar或library类库应为false）
-    isUseLocalLibs = false
+    isUseLocalLibs = true
 
     android = [
-            compileSdkVersion: 34,
+            compileSdkVersion: 30,
             minSdkVersion    : 21,
-            targetSdkVersion : 34
+            targetSdkVersion : 30
     ]
 
     version = [
