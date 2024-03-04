@@ -2,7 +2,6 @@ package com.hoolai.access.open.fastaccess.splash;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Build;
@@ -24,11 +23,12 @@ import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Arrays;
 
 public class HLSplashActivity extends Activity {
 
     public static final String BACKGROUND_COLOR = "hl_backgroundColor";
+    public static final String IMAGE_PATH = "hl_imagePath";
+    public static final String ASSET_PATH = "hl_assetPath";
     public static final String IS_GAME_APK = "hl_isGameApk";
     ImageView mImageView;
 
@@ -40,49 +40,30 @@ public class HLSplashActivity extends Activity {
                 | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
         decorView.setSystemUiVisibility(uiOptions);
         Intent intent = getIntent();
+        //是否母包
         boolean isGameApk = intent.getBooleanExtra(IS_GAME_APK, false);
-        Configuration mConfiguration = getResources().getConfiguration();
-        int ori = mConfiguration.orientation;
-        boolean isLandscape = ori == Configuration.ORIENTATION_LANDSCAPE;
+        String[] imagePaths = intent.getStringArrayExtra(IMAGE_PATH);
+        String assetPath = intent.getStringExtra(ASSET_PATH);
         setContentView(ResUtils.getLayoutId("hl_splash"));
         mImageView = findViewById(ResUtils.getViewId("hl_splash_iv"));
         TextView tv = findViewById(ResUtils.getViewId("hl_splash_tv"));
-        if (isGameApk){//是否母包
+        if (isGameApk){
             mImageView.setVisibility(View.GONE);
             new Handler().postDelayed(new Runnable() {
                 @Override
                 public void run() {
-                    setResult(1001);
                     finish();
                 }
             }, 1000);
         }else{
             tv.setVisibility(View.GONE);
-            addSplash(isLandscape);
+            play(assetPath, imagePaths);
         }
-    }
-
-    protected void addSplash(boolean landscape) {
-        String assetDir = "hl_splash_images";
-        if (landscape) {
-            assetDir += "/landscape";
-        } else {
-            assetDir += "/portrait";
-        }
-        String[] assetPaths = new String[0];
-        try {
-            assetPaths = getAssets().list(assetDir);
-        } catch (IOException e) {
-            Logger.i("load assets splash error");
-        }
-        Arrays.sort(assetPaths);
-        play(assetDir, assetPaths);
     }
 
     private int i = 0;
     private void play(String assetDir, String[] assetPaths){
         if (i >= assetPaths.length){
-            setResult(1001);
             finish();
             return;
         }

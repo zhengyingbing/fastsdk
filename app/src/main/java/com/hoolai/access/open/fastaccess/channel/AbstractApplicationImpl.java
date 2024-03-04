@@ -90,6 +90,10 @@ public abstract class AbstractApplicationImpl{
         Logger.i("attachBaseContext:"+application);
     }
 
+    public void onTrimMemory(Application application, int level) {
+        Logger.i("onTrimMemory:"+level);
+    }
+
     public void onConfigurationChanged(Application application, Configuration newConfig) {
         Logger.i("onConfigurationChanged:"+application);
     }

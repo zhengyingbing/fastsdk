@@ -21,6 +21,8 @@ public class GoodsInfo implements Serializable {
 
     private String showTag;
 
+    private String currency;
+
     public String getItemId() {
         return itemId;
     }
@@ -61,6 +63,14 @@ public class GoodsInfo implements Serializable {
         this.showTag = showTag;
     }
 
+    public String getCurrency() {
+        return currency;
+    }
+
+    public void setCurrency(String currency) {
+        this.currency = currency;
+    }
+
     @Override
     public String toString() {
         return "ProductInfo{" +
@@ -69,6 +79,7 @@ public class GoodsInfo implements Serializable {
                 ", itermCount='" + itemCount + '\'' +
                 ", itemPrice='" + itemPrice + '\'' +
                 ", showTag='" + showTag + '\'' +
+                ", currency='" + currency + '\'' +
                 '}';
     }
 }

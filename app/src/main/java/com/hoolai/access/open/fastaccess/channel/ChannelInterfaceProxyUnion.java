@@ -5,7 +5,10 @@ import android.app.AlertDialog;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
+import android.widget.Toast;
 
 import com.access.platform.library.AccessChannelMgr;
 import com.access.platform.library.AccessConfigMgr;
@@ -14,6 +17,7 @@ import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessFetchMgr;
 import com.access.platform.library.AccessPayMgr;
 import com.access.platform.library.AccessUserMgr;
+import com.access.platform.library.model.AccountType;
 import com.access.platform.library.model.AdType;
 import com.access.platform.library.model.AppInfoType;
 import com.access.platform.library.model.ChildAccount;
@@ -39,6 +43,7 @@ import com.alibaba.fastjson.JSON;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelDeepLinkListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
@@ -75,6 +80,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     public static boolean isRefresh = false;
     private Activity mTopActivity;//最顶层的Activity
     private boolean isCloudEnv;
+    //初始化是否收到回调，5s内未收到会进行一次额外报送
+    private boolean hasInitChannel;
 
     public ChannelInterfaceProxyUnion(AbstractChannelInterfaceImpl abstractChannelInterfaceImpl) {
         super(abstractChannelInterfaceImpl);
@@ -86,6 +93,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
         mImpl.hlSystemListener = systemListener;
         mImpl.hlAccountListener = accountListener;
         mImpl.hlPaymentListener = paymentListener;
+        mImpl.hlDeepLinkListener = deepLinkListener;
         try {
             ApplicationInfo appInfo = activity.getPackageManager().getApplicationInfo(
                     activity.getPackageName(), PackageManager.GET_META_DATA);
@@ -100,6 +108,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     protected ChannelSystemListener systemListener = new ChannelSystemListener() {
         @Override
         public void onInitSuccess() {
+            hasInitChannel = true;
             InitResult initResult = new InitResult();
             initResult.setChannelId(mInitInfo.getChannelId());
             initResult.setGameId(mInitInfo.getGameId());
@@ -108,17 +117,18 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             PlayerInfo playerInfo = new PlayerInfo();
             playerInfo.setClassField("ok");
             playerInfo.setExtendAction("channel_init_success");
-            playerInfo.setPhylum("1.0");
+            playerInfo.setPhylum("1.4");
             report(EventType.CustomerAction, playerInfo);
             FastSdk.hlSystemListener.onInitSuccess(initResult);
         }
 
         @Override
         public void onInitFailed(String reason) {
+            hasInitChannel = true;
             PlayerInfo playerInfo = new PlayerInfo();
             playerInfo.setClassField(TextUtils.isEmpty(reason) ? "failed" : reason);
             playerInfo.setExtendAction("channel_init_failed");
-            playerInfo.setPhylum("1.3");
+            playerInfo.setPhylum("1.5");
             report(EventType.CustomerAction, playerInfo);
             mImpl.initFailed();
         }
@@ -196,14 +206,34 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     };
 
     protected ChannelPaymentListener paymentListener = new ChannelPaymentListener() {
+        @Deprecated
         @Override
         public void onPaySuccess() {
             FastSdk.hlPaymentListener.onPaySuccess("支付成功");
         }
 
         @Override
+        public void onPaySuccess(String orderId) {
+            Logger.i("支付成功通知底层，订单号： " + orderId);
+            //此方法放到jni回调中，因为微信支付结果通过jni回调
+//            mImpl.paySuccess("");
+            if (TextUtils.isEmpty(orderId)){
+                AccessPayMgr.payInstance().FinishChannelOrder();
+            }else{
+                AccessPayMgr.payInstance().FinishOptOrder(orderId);
+            }
+        }
+
+        @Override
         public void onPayFailed(String reason) {
-            FastSdk.hlPaymentListener.onPayFailed(reason);
+            mImpl.payFailed(reason);
+        }
+    };
+
+    protected ChannelDeepLinkListener deepLinkListener = new ChannelDeepLinkListener() {
+        @Override
+        public void deepLinkSuccess(String result) {
+            FastSdk.hlDeepLinkListener.onDeepLinkSuccess(result);
         }
     };
 
@@ -255,8 +285,9 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 if (TextUtils.isEmpty(message)){
                     return;
                 }
-                activity.runOnUiThread(() -> {
-                    ToastUtils.toast(message);
+                mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                mTopActivity.runOnUiThread(() -> {
+                    ToastUtils.showToast(message, Toast.LENGTH_LONG);
                 });
             }
 
@@ -344,7 +375,35 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                         );
                     }
                     return;
-                }else{
+                } else if (service == DialogService.CONFIRM_INTERACTION) {
+                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                    mTopActivity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
+                            if (TextUtils.isEmpty(title)){
+                                title = "提示";
+                            }
+                            CommonDialog commonDialog = new CommonDialog(mTopActivity);
+                            commonDialog.setTitle(title).setContent(message).setConfirmClickListener(() -> {
+                                try{
+                                    Class<?> bindClass = Class.forName("com.hoolai.oversea.activity.BindAccountActivity");
+                                    AbsActivityManager.getInstance().finishActivity(bindClass);
+                                    Class<?> switchClass = Class.forName("com.hoolai.oversea.activity.SwitchAccountActivity");
+                                    AbsActivityManager.getInstance().finishActivity(switchClass);
+                                }catch (Exception e){
+                                    e.printStackTrace();
+                                }
+                                AccessDynamicMgr.dynamicInstance().FinishDialog();
+                            }).setCancelClickListener(new CommonDialog.OnCancelClickListener() {
+                                @Override
+                                public void cancel() {
+                                    AccessDynamicMgr.dynamicInstance().CancelDialog();
+                                }
+                            }).show();
+                        }
+                    });
+                } else{
                     if (TextUtils.isEmpty(message)){
                         message = "这里展示了一个message回调为空的dialog通知";
                     }
@@ -442,6 +501,23 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     @Override
                     public void run() {
                         mInitInfo = initInfo;
+                        new Handler().postDelayed(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (!hasInitChannel){
+                                    PlayerInfo playerInfo = new PlayerInfo();
+                                    playerInfo.setExtendAction("channel_init_timeout");
+                                    playerInfo.setPhylum("1.6");
+                                    report(EventType.CustomerAction, playerInfo);
+                                }
+
+                            }
+                        }, 5000);
+                        PlayerInfo playerInfo = new PlayerInfo();
+                        playerInfo.setExtendAction("start_channel_init");
+                        playerInfo.setPhylum("1.3");
+                        playerInfo.setClassField("ok");
+                        report(EventType.CustomerAction, playerInfo);
                         mImpl.applicationInit(activity);
                     }
                 });
@@ -451,7 +527,12 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             public void InitFailed() {
                 Logger.i("JNI初始化失败");
                 activity.runOnUiThread(() -> {
-                    systemListener.onInitFailed("JNI初始化失败");
+                    PlayerInfo playerInfo = new PlayerInfo();
+                    playerInfo.setExtendAction("start_channel_init");
+                    playerInfo.setPhylum("1.3");
+                    playerInfo.setClassField("fail");
+                    report(EventType.CustomerAction, playerInfo);
+                    FastSdk.hlSystemListener.onInitFailed("JNI初始化失败");
                 });
             }
 
@@ -467,6 +548,12 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
         //登录回调
         AccessConfigMgr.cfgInstance().Register(new CoreUserNotify() {
+            @Override
+            public void ChannelAuth(AccountType accountType) {
+                activity.runOnUiThread(() -> {
+                    mImpl.channelAuth(accountType);
+                });
+            }
             @Override
             public void LoginSuccess(UserInfo userInfo) {
                 Logger.i("register 登录成功:"+userInfo.toString());
@@ -499,6 +586,12 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             public void Logout() {
                 Logger.i("登出logout");
                 activity.runOnUiThread(() -> mImpl.sdkLogoutSuccess());
+            }
+
+            @Override
+            public void Binding(AccountType accountType, boolean result) {
+                Logger.i("bindAccount");
+                activity.runOnUiThread(() -> mImpl.binding(accountType,result));
             }
         });
 
@@ -553,6 +646,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                         productInfo.setItemName(item.getItemName());
                         productInfo.setShowTag(item.getShowTag());
                         productInfo.setItemCount(item.getItemCount());
+                        productInfo.setCurrency(item.getCurrency());
                         products.add(productInfo);
                     }
                     mImpl.queryGoodsInfo(products);
@@ -695,5 +789,15 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
     @Override
     public void share(ShareType shareType, ShareType.ChildType childType, ShareParams shareParams, HLShareListener shareListener) {
         mImpl.share(shareType, childType, shareParams, shareListener);
+    }
+
+    @Override
+    public void openAccountCenter(Activity activity) {
+        mImpl.openAccountCenter(activity);
+    }
+
+    @Override
+    public void openService(Activity activity) {
+        mImpl.openService(activity);
     }
 }

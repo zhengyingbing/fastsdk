@@ -14,6 +14,7 @@ import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.interf.HLAccountListener;
+import com.hoolai.access.open.fastaccess.interf.HLDeepLinkListener;
 import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
@@ -35,6 +36,7 @@ public class FastSdk {
     public static HLAccountListener hlAccountListener;
     public static HLPaymentListener hlPaymentListener;
     public static HLShareListener hlShareListener;
+    public static HLDeepLinkListener hlDeepLinkListener;
 
     private static ChannelInterface channelInterface;
     
@@ -232,6 +234,10 @@ public class FastSdk {
         Logger.data(TAG, "FastSdk.attachBaseContext");
         AbstractApplicationImpl.getInstance(application).attachBaseContext(application, context);
     }
+    public static void onTrimMemory(Application application, int level){
+        Logger.data(TAG, "FastSdk.onTrimMemory");
+        AbstractApplicationImpl.getInstance(application).onTrimMemory(application, level);
+    }
     public static void onConfigurationChanged(Activity activity, Configuration configuration, Resources res) {
         Logger.data(TAG, "FastSdk.onConfigurationChanged");
         getChannelInterface().onConfigurationChanged(activity, configuration, res);
@@ -328,5 +334,13 @@ public class FastSdk {
         }
         getChannelInterface().share(shareType, childType, shareParams, hlShareListener);
 
+    }
+
+    public static void openAccountCenter(Activity activity){
+        getChannelInterface().openAccountCenter(activity);
+    }
+
+    public static void openService(Activity activity){
+        getChannelInterface().openService(activity);
     }
 }

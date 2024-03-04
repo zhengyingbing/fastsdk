@@ -52,4 +52,9 @@ public class HLApplication extends Application {
         FastSdk.attachBaseContext(this, context);
     }
 
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        FastSdk.onTrimMemory(this, level);
+    }
 }

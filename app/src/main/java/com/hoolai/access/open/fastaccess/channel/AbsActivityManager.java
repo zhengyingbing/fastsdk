@@ -52,9 +52,9 @@ public class AbsActivityManager {
                     if(HomeKeyReceiver.isBackHome){
                         Logger.i("程序进入前台");
                         AccessDynamicMgr.dynamicInstance().AppStatus(AppStatus.ACTIVE);
-                        HomeKeyReceiver.stop = false;
                         HomeKeyReceiver.isBackHome = false;
                     }
+                    HomeKeyReceiver.stop = true;
                 }
 
                 @Override
@@ -64,7 +64,7 @@ public class AbsActivityManager {
 
                 @Override
                 public void onActivityPaused(Activity activity) {
-                    HomeKeyReceiver.stop = true;
+
                 }
 
                 @Override

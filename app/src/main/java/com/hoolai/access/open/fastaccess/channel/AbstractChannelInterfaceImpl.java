@@ -12,6 +12,7 @@ import com.access.platform.library.AccessDataMgr;
 import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessPayMgr;
 import com.access.platform.library.AccessUserMgr;
+import com.access.platform.library.model.AccountType;
 import com.access.platform.library.model.AppStatus;
 import com.access.platform.library.model.DataFlag;
 import com.access.platform.library.model.DataType;
@@ -24,6 +25,7 @@ import com.access.platform.library.model.UserInfo;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelDeepLinkListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
@@ -38,8 +40,8 @@ import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 
-import java.io.IOException;
 import java.lang.reflect.Constructor;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,8 +53,8 @@ import java.util.Map;
  */
 public abstract class AbstractChannelInterfaceImpl {
 
-    public static final int SPLASH_REQUEST_CODE = 1001;
     private static ChannelInterface singleton;
+    protected ChannelDeepLinkListener hlDeepLinkListener;
     protected ChannelSystemListener hlSystemListener;
     protected ChannelAccountListener hlAccountListener;
     public ChannelPaymentListener hlPaymentListener;
@@ -136,9 +138,12 @@ public abstract class AbstractChannelInterfaceImpl {
             String[] list = mActivity.getAssets().list(assetDir);
             if (list.length > 0) {
                 Logger.i("开始闪屏页");
+                Arrays.sort(list);
                 Intent intent = new Intent(mActivity, HLSplashActivity.class);
                 intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, android.R.color.white);
-                mActivity.startActivityForResult(intent, SPLASH_REQUEST_CODE);
+                intent.putExtra(HLSplashActivity.ASSET_PATH, assetDir);
+                intent.putExtra(HLSplashActivity.IMAGE_PATH, list);
+                mActivity.startActivity(intent);
             }
         }catch (Exception e){
             Logger.i("渠道无闪屏页:"+e.getMessage());
@@ -388,6 +393,22 @@ public abstract class AbstractChannelInterfaceImpl {
     }
 
     protected void share(ShareType shareType, ShareType.ChildType childType, ShareParams shareParams, HLShareListener shareListener) {
+
+    }
+
+    public void binding(AccountType accountType, boolean result) {
+
+    }
+
+    public void openAccountCenter(Activity activity) {
+
+    }
+
+    public void openService(Activity activity) {
+
+    }
+
+    public void channelAuth(AccountType accountType) {
 
     }
 }
