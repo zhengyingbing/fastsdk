@@ -361,6 +361,10 @@ public abstract class AbstractChannelInterfaceImpl {
 
     }
 
+    public void checkOkStartPay(List<PayType> payTypeList, PayInfo payInfo) {
+
+    }
+
     protected void paySuccess(String result){
         FastSdk.hlPaymentListener.onPaySuccess(result);
     }
