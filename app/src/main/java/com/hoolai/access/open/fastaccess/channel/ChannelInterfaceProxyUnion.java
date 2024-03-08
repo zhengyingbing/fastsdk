@@ -30,6 +30,7 @@ import com.access.platform.library.model.GoodsType;
 import com.access.platform.library.model.InitInfo;
 import com.access.platform.library.model.MethodInvoke;
 import com.access.platform.library.model.OrderInfo;
+import com.access.platform.library.model.PayInfo;
 import com.access.platform.library.model.PayType;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
@@ -604,11 +605,12 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
         //支付回调
         AccessConfigMgr.cfgInstance().Register(new CorePayNotify() {
             @Override
-            public void CheckOk(List<PayType> payTypeList) {
+            public void CheckOk(List<PayType> payTypeList, PayInfo payInfo) {
                 Logger.i("checkOk:"+JSON.toJSONString(payTypeList));
                 //拉起微信/支付宝支付界面
                 activity.runOnUiThread(() -> {
                     mImpl.checkOkStartPay(payTypeList);
+                    mImpl.checkOkStartPay(payTypeList, payInfo);
                 });
             }
 

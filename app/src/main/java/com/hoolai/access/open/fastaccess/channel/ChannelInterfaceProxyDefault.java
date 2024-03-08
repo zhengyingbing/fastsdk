@@ -818,7 +818,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         //支付回调
         AccessConfigMgr.cfgInstance().Register(new CorePayNotify() {
             @Override
-            public void CheckOk(List<PayType> payTypeList) {
+            public void CheckOk(List<PayType> payTypeList, PayInfo payInfo) {
                 Logger.i("checkOk:"+ JSON.toJSONString(payTypeList));
                 //拉起微信/支付宝支付界面
             }
