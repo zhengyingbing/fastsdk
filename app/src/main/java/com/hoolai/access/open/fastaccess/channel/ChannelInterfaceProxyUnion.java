@@ -286,9 +286,12 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 if (TextUtils.isEmpty(message)){
                     return;
                 }
-                mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                mTopActivity.runOnUiThread(() -> {
-                    ToastUtils.showToast(message, Toast.LENGTH_LONG);
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                        ToastUtils.showToast(message, Toast.LENGTH_LONG);
+                    }
                 });
             }
 
