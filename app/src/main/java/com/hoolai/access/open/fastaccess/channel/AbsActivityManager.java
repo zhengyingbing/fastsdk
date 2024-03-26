@@ -23,7 +23,7 @@ public class AbsActivityManager {
 
     private static volatile AbsActivityManager instance;
 
-    protected static volatile List<Activity> mActivitys = Collections.synchronizedList(new LinkedList<Activity>());
+    protected static List<Activity> mActivitys = Collections.synchronizedList(new LinkedList<Activity>());
 
     private AbsActivityManager() {
     }
