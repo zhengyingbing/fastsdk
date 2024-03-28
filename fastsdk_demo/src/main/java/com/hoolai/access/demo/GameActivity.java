@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -22,6 +23,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.hoolai.aaa.bbb.R;
 import com.hoolai.access.open.fastaccess.channel.FastSdk;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
@@ -36,6 +38,7 @@ import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,9 +52,6 @@ public class GameActivity extends Activity {
 
     private TextView contentTv;
     private LoginResult userResponse;
-    private Button initBtn, loginBtn, logoutBtn;
-    private EditText et_tv, et_rpc, et_pwd,et_itemId;
-    private EditText et_ip_host, et_ip_pwd, et_ip_port;
     private boolean isInit;
     private int height;
     private int width;
@@ -59,7 +59,7 @@ public class GameActivity extends Activity {
     private StringBuffer sb = new StringBuffer();
     private ScrollView scrollView;
     private LinearLayout linearLayout;
-    private static final String ITME_ID = "itemId";
+    private int gameId = 0;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -72,35 +72,12 @@ public class GameActivity extends Activity {
         setContentView(R.layout.activity_main);
 
         contentTv = findViewById(R.id.main_tv);
-        et_tv = findViewById(R.id.et_main);
-        et_rpc = findViewById(R.id.et_rpc);
-        et_pwd = findViewById(R.id.et_pwd);
-        et_itemId = findViewById(R.id.et_itemId);
-        et_ip_host = findViewById(R.id.et_ip_host);
-        et_ip_port = findViewById(R.id.et_ip_port);
-        et_ip_pwd = findViewById(R.id.et_ip_pwd);
         scrollView = findViewById(R.id.main_scrollview);
         linearLayout = findViewById(R.id.main_linearlayout);
-        initBtn = findViewById(R.id.init);
-        loginBtn = findViewById(R.id.login);
-        logoutBtn = findViewById(R.id.logout);
         DisplayMetrics displayMetrics = new DisplayMetrics();
         getWindowManager().getDefaultDisplay().getRealMetrics(displayMetrics);
         this.width = displayMetrics.widthPixels;
         this.height = displayMetrics.heightPixels;
-
-        hoolaiSdkInit();
-
-        et_itemId.setText("1");
-        String itemId = SPUtils.getInstance().getStringValue(ITME_ID);
-        if (!TextUtils.isEmpty(itemId)){
-            et_itemId.setText(itemId);
-        }
-
-//        FastSdk.checkPermission(this, "android.permission.READ_EXTERNAL_STORAGE", true);
-//        FastSdk.checkPermission(this, "android.permission.READ_EXTERNAL_STORAGE", true);
-//        FastSdk.checkPermissions(this, new String[] {"android.permission.READ_EXTERNAL_STORAGE", "android.permission.READ_PHONE_STATE"
-//                , "android.permission.CAMERA", "android.permission.ACCESS_FINE_LOCATION"}, true);
     }
     @Override
     public Resources.Theme getTheme() {
@@ -193,18 +170,17 @@ public class GameActivity extends Activity {
 //        super.onBackPressed();
         //如果游戏需要捕获返回事件,请在这里做逻辑判断调用FastSdk.onBackPressed();
         FastSdk.onBackPressed();
-        exit();
+        FastSdk.exit();
     }
 
     /**
      * hoolai sdk初始化,必须放到onCreate中,并且在主线程中调用
      */
-    private void hoolaiSdkInit() {
+    public void init(View view) {
         FastSdk.hlSystemListener = new HLSystemListener() {
             @Override
             public void onInitSuccess(InitResult result) {
-                initBtn.setVisibility(View.GONE);
-                loginBtn.setVisibility(View.VISIBLE);
+                gameId = result.getGameId();
                 isInit = true;
                 if (!contentTv.getText().toString().contains("登录成功")) {
                     sb.append("初始化成功!初始化结果：\n" + result.toString());
@@ -272,8 +248,6 @@ public class GameActivity extends Activity {
 
             @Override
             public void onLoginSuccess(LoginResult result) {
-                loginBtn.setVisibility(View.GONE);
-                logoutBtn.setVisibility(View.VISIBLE);
                 GameActivity.this.userResponse = result;
                 sb.append("登录成功:" + result.toString());
                 refreshView();
@@ -291,8 +265,6 @@ public class GameActivity extends Activity {
             @Override
             public void onLogout(Object... var1) {
                 sb.append("已登出");
-                logoutBtn.setVisibility(View.GONE);
-                loginBtn.setVisibility(View.VISIBLE);
                 refreshView();
             }
         };
@@ -359,8 +331,7 @@ public class GameActivity extends Activity {
      *
      * @param view
      */
-    public void onClickLogin(View view) {
-//        SystemClock.sleep(50000);
+    public void login(View view) {
         if (isInit){
             FastSdk.login();
         }else {
@@ -368,14 +339,7 @@ public class GameActivity extends Activity {
         }
     }
 
-    /**
-     * 登出，必接
-     */
-    public void onClickInit(View view) {
-        hoolaiSdkInit();
-    }
-
-    public void onClickLogout(View view) {
+    public void logout(View view) {
         if (isInit){
             FastSdk.logout();
             if (userResponse != null) {
@@ -401,25 +365,19 @@ public class GameActivity extends Activity {
         }
 
         FastSdk.queryGoodsInfo();
-//        FastSdk.checkPermissions(GameActivity.this, new String[]{"android.permission.BLUETOOTH_SCAN"});
 
     }
 
-    /**
-     * 支付调用，必接
-     */
-    public void doPay(View view) {
-        pay(1);
-    }
+    public void pay(View view) {
+        PayDialog dialog = new PayDialog(this, new PayDialog.ItemClickListener() {
+            @Override
+            public void onItemClick(int amount) {
+                Logger.i("支付金额 = " + amount);
+                pay(amount);
+            }
+        });
+        dialog.show();
 
-
-    public void customPay(View view) {
-        String amount = String.valueOf(et_tv.getText());
-        if (TextUtils.isEmpty(amount)) {
-            Toast.makeText(GameActivity.this, "输入金额不能为空", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        pay(Integer.valueOf(amount));
     }
 
     private void pay(int amount) {
@@ -431,9 +389,12 @@ public class GameActivity extends Activity {
             Toast.makeText(this, "请先进服!", Toast.LENGTH_SHORT).show();
             return;
         }
-
+        String itemId = "1";
+        if (gameId == 3007){
+            itemId = "qin_gift_" + amount / 100 + "_gn";
+        }
         PayParams payParams = new PayParams();
-        payParams.setItemId(et_itemId.getText().toString());//商品，要保证游戏内各个商品唯一（可以不传）
+        payParams.setItemId(itemId);//商品，要保证游戏内各个商品唯一（可以不传）
         //ItemName要求：这些特殊符号都不要有: + % # “ & / ? $ ^ *:) \ < > , |。否则会造成某些渠道支付报错如：华为渠道
         payParams.setItemName("钻石");//购买物品名称
         payParams.setAmount(amount);//金额(分)
@@ -446,29 +407,11 @@ public class GameActivity extends Activity {
 //        map.put("key", "");
 //        payParams.setOpt(map);
         FastSdk.pay(GameActivity.this, payParams);
-        SPUtils.getInstance().setStringValue(ITME_ID, et_itemId.getText().toString());
         //支付服务端回调地址,请在产品信息里配置。
     }
 
-    /**
-     * 退出接口调用，必接
-     */
-    public void onExit(View view) {
-//        AudioTrackUtils.getInstance().stopPlay();
-        exit();
-    }
-
-    public void exit() {
+    public void exit(View view) {
         FastSdk.exit();
-    }
-
-    /**
-     * 账号管理,母包没有点击效果，渠道包会展示账号管理界面
-     *
-     * @param view
-     */
-    public void onClickAccountmanage(View view) {      // 管理账号接口
-        LogUtil.i("施工中..");
     }
 
 
@@ -484,7 +427,6 @@ public class GameActivity extends Activity {
         }
         Logger.i("上报创角");
         sendPlayRoleInfo(EventType.CreateRole);
-        sendPlayRoleInfo(EventType.CustomerAction);
     }
     public void enterSever(View view) {
         if (userResponse == null) {
@@ -502,10 +444,6 @@ public class GameActivity extends Activity {
         }
         Logger.i("上报升级");
         sendPlayRoleInfo(EventType.LevelUp);
-    }
-
-    public void share(View view) {
-//        FastSdk.checkPermission(this, "android.permission.READ_EXTERNAL_STORAGE", true);
     }
 
     private void sendPlayRoleInfo(EventType eventType) {
@@ -530,35 +468,6 @@ public class GameActivity extends Activity {
         sb.append(eventType.getDesc() + "：\n" + playerInfo);
         refreshView();
         FastSdk.report(eventType, playerInfo);
-    }
-
-
-
-    public void setProxy(View v) {
-
-//        settingProxy();
-    }
-
-    private void settingProxy() {
-        String pwd = et_ip_pwd.getText().toString();
-        String host = et_ip_host.getText().toString();
-        String port = et_ip_port.getText().toString();
-        if (!TextUtils.isEmpty(host) && !TextUtils.isEmpty(pwd) && !TextUtils.isEmpty(port)) {
-//            FastSdk.setProxy(1, pwd, host, port);
-            ToastUtils.toast("设置代理:"+host+",pwd:"+pwd+",prot:"+port);
-            hoolaiSdkInit();
-        } else {
-            hoolaiSdkInit();
-        }
-    }
-
-    public void setRpc(View v) {
-        String pwd = et_pwd.getText().toString();
-        String host = et_rpc.getText().toString();
-        if (TextUtils.isEmpty(host) || TextUtils.isEmpty(pwd)) {
-            ToastUtils.toast("ip或密码不可为空");
-            return;
-        }
     }
 
     @Override
@@ -587,17 +496,5 @@ public class GameActivity extends Activity {
                 scrollView.scrollTo(0, end);
             }
         }, 500);//延迟500ms启动
-    }
-
-    public void testCrash(View view) {
-
-    }
-
-    public void gameInfoData(View view) {
-        String action = "game_xxx";
-        Map<String, Object> hashMap = new HashMap<>();
-        hashMap.put("xxx", 123);
-        hashMap.put("ooo", "321");
-        FastSdk.gameDataReport(action, hashMap);
     }
 }

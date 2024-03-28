@@ -133,15 +133,13 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());
         mTopActivity = activity;
-        if (isShowedSplash){
-            initJNI(activity);
-        }else{
-            isShowedSplash = true;
+        if (!isShowedSplash){
             Intent intent = new Intent(activity, HLSplashActivity.class);
             intent.putExtra(HLSplashActivity.IS_GAME_APK, true);
             intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, android.R.color.white);
             activity.startActivity(intent);
         }
+        initJNI(activity);
     }
 
     @Override
@@ -845,7 +843,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                         CommonDialog dialog = new CommonDialog(activity);
                         dialog.setTitle(title).setContent(str1).setConfirmClickListener(() -> {
                             AccessPayMgr.payInstance().FinishOrder(orderInfo.getOrderId());
-                        }).setCancelClickListener(() -> FastSdk.hlPaymentListener.onPayFailed("login cancel")).show();
+                        }).setCancelClickListener(() -> FastSdk.hlPaymentListener.onPayFailed("pay cancel")).show();
                     }
                 });
 
