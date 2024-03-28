@@ -104,6 +104,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     private boolean isOaidCallback;
     private float amount;
     private static final Pattern pattern = Pattern.compile("《(.*?)》");
+    private static final int TIRAMISU = 33;
     /**
      * 缓存网络探测过的url
      */
@@ -120,28 +121,29 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     public void onCreate(Activity activity) {
         HomeKeyReceiver receiver = new HomeKeyReceiver();
         IntentFilter filter = new IntentFilter();
-        filter.addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
-        filter.addAction(Intent.ACTION_SCREEN_OFF);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            try {
+        try {
+            filter.addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
+            filter.addAction(Intent.ACTION_SCREEN_OFF);
+            if (Build.VERSION.SDK_INT >= TIRAMISU) {
                 int value = Context.class.getField("RECEIVER_NOT_EXPORTED").getInt(null);
                 activity.getApplicationContext().registerReceiver(receiver, filter, value);
-            } catch (Exception ignore) {
+            }else{
+                activity.getApplicationContext().registerReceiver(receiver, filter);
             }
+        } catch (Exception ignore) {
+            activity.getApplicationContext().registerReceiver(receiver, filter);
         }
-        activity.getApplicationContext().registerReceiver(receiver, filter);
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());
         mTopActivity = activity;
-        if (isShowedSplash){
-            initJNI(activity);
-        }else{
+        if (!isShowedSplash){
             isShowedSplash = true;
             Intent intent = new Intent(activity, HLSplashActivity.class);
             intent.putExtra(HLSplashActivity.IS_GAME_APK, true);
             intent.putExtra(HLSplashActivity.BACKGROUND_COLOR, android.R.color.white);
             activity.startActivity(intent);
         }
+        initJNI(activity);
     }
 
     @Override

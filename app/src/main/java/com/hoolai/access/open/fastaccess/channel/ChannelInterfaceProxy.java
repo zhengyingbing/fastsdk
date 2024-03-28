@@ -75,6 +75,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
      * cls网络探测功能需要解析的指定字段
      */
     private static final String[] urlKeys = {"gameResourceUrl", "gameLoginServerUrl", "gameServerUrl"};
+    private static final int TIRAMISU = 33;
 
     public ChannelInterfaceProxy(AbstractChannelInterfaceImpl abstractChannelInterfaceImpl) {
         mImpl = abstractChannelInterfaceImpl;
@@ -88,16 +89,19 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         mImpl.onCreate(activity);
         HomeKeyReceiver receiver = new HomeKeyReceiver();
         IntentFilter filter = new IntentFilter();
-        filter.addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
-        filter.addAction(Intent.ACTION_SCREEN_OFF);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            try {
+        try {
+            filter.addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
+            filter.addAction(Intent.ACTION_SCREEN_OFF);
+            if (Build.VERSION.SDK_INT >= TIRAMISU) {
                 int value = Context.class.getField("RECEIVER_NOT_EXPORTED").getInt(null);
                 activity.getApplicationContext().registerReceiver(receiver, filter, value);
-            } catch (Exception ignore) {
+            }else{
+                activity.getApplicationContext().registerReceiver(receiver, filter);
             }
+        } catch (Exception ignore) {
+            activity.getApplicationContext().registerReceiver(receiver, filter);
         }
-        activity.getApplicationContext().registerReceiver(receiver, filter);
+
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());
         setConfig(activity);
