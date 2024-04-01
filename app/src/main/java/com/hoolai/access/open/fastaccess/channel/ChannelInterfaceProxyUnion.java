@@ -287,9 +287,12 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 if (TextUtils.isEmpty(message)){
                     return;
                 }
-                mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                mTopActivity.runOnUiThread(() -> {
-                    ToastUtils.showToast(message, Toast.LENGTH_LONG);
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                        ToastUtils.showToast(message, Toast.LENGTH_LONG);
+                    }
                 });
             }
 
@@ -340,10 +343,10 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     } catch (ClassNotFoundException e) {
                         Logger.i("未找到HLAccountActivity类：" + e.getMessage());
                     }
-                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
+                            mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
                             String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
                             if (TextUtils.isEmpty(title)){
                                 title = "提示";
@@ -365,9 +368,14 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     });
 
                 }else if (service == DialogService.REAL_AUTH_NAME){
-                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                    //打开实名界面
-                    mImpl.onRealName(activity);
+                    activity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                            //打开实名界面
+                            mImpl.onRealName(activity);
+                        }
+                    });
                 }else if (service == DialogService.CHILD_ACCOUNT){
                     Logger.i("JNI通知开启小号HLSubAccountActivity界面");
                     //通知登录模块关闭登录界面
@@ -383,10 +391,10 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     }
                     return;
                 } else if (service == DialogService.CONFIRM_INTERACTION) {
-                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                    mTopActivity.runOnUiThread(new Runnable() {
+                    activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
+                            mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
                             String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
                             if (TextUtils.isEmpty(title)){
                                 title = "提示";
@@ -430,9 +438,9 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             @Override
             public void ShowLoading(String message) {
                 Logger.i("show loading：" + message);
-                mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                Logger.i("当前栈顶Activity:" + mTopActivity.getClass());
                 activity.runOnUiThread(() -> {
+                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                    Logger.i("当前栈顶Activity:" + mTopActivity.getClass());
                     LoadingManager.show(mTopActivity, message);
                 });
             }
