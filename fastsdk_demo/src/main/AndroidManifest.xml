@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    package="com.hoolai.aaa.bbb">
+    package="com.hoolai.access.demo">
 
     <!--hoolai sdk permission start-->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -58,7 +58,7 @@
                 <data android:scheme="accesssdk1"/>
             </intent-filter>
         </activity>
-        <activity android:name="com.hoolai.access.demo.TestActivity"/>
+
         <meta-data
             android:name="android.max_aspect"
             android:value="2.35" />

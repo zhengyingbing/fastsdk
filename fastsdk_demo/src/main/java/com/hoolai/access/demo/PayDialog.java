@@ -6,9 +6,10 @@ import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ListView;
 
-import com.hoolai.aaa.bbb.R;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
 import java.util.Arrays;
@@ -57,7 +58,7 @@ public class PayDialog extends Dialog {
                 getWindow().getDecorView().setSystemUiVisibility(uiOptions);
             }
         });
-        PayAdapter2 adapter = new PayAdapter2(context, new ItemClickListener() {
+        PayAdapter adapter = new PayAdapter(context, new ItemClickListener() {
             @Override
             public void onItemClick(int amount) {
                 dismiss();
@@ -65,8 +66,11 @@ public class PayDialog extends Dialog {
             }
         });
         adapter.add(Arrays.asList(items));
-        ListView listView = contentView.findViewById(R.id.dialog_recyclerView);
-        listView.setAdapter(adapter);
+        RecyclerView recyclerView = contentView.findViewById(R.id.dialog_recyclerView);
+        LinearLayoutManager linearLayoutManager = new LinearLayoutManager(context);
+        linearLayoutManager.setOrientation(LinearLayoutManager.VERTICAL);
+        recyclerView.setLayoutManager(linearLayoutManager);
+        recyclerView.setAdapter(adapter);
     }
     public interface ItemClickListener {
         void onItemClick(int amount);

@@ -19,10 +19,11 @@
             android:textSize="18sp"
             android:textColor="@color/hl_white_ff"
             android:text="每天充648，天天做大哥！"/>
-        <ListView
+        <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/dialog_recyclerView"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"/>
+            android:layout_height="match_parent"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
     </LinearLayout>
 
 </RelativeLayout>
