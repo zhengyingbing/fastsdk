@@ -75,6 +75,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
      * cls网络探测功能需要解析的指定字段
      */
     private static final String[] urlKeys = {"gameResourceUrl", "gameLoginServerUrl", "gameServerUrl"};
+    private static final int TIRAMISU = 33;
 
     public ChannelInterfaceProxy(AbstractChannelInterfaceImpl abstractChannelInterfaceImpl) {
         mImpl = abstractChannelInterfaceImpl;
@@ -88,13 +89,19 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         mImpl.onCreate(activity);
         HomeKeyReceiver receiver = new HomeKeyReceiver();
         IntentFilter filter = new IntentFilter();
-        filter.addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
-        filter.addAction(Intent.ACTION_SCREEN_OFF);
-//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-//            activity.getApplicationContext().registerReceiver(receiver, filter,Context.RECEIVER_NOT_EXPORTED);
-//        }else{
-//        }
-        activity.getApplicationContext().registerReceiver(receiver, filter);
+        try {
+            filter.addAction(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);
+            filter.addAction(Intent.ACTION_SCREEN_OFF);
+            if (Build.VERSION.SDK_INT >= TIRAMISU) {
+                int value = Context.class.getField("RECEIVER_NOT_EXPORTED").getInt(null);
+                activity.getApplicationContext().registerReceiver(receiver, filter, value);
+            }else{
+                activity.getApplicationContext().registerReceiver(receiver, filter);
+            }
+        } catch (Exception ignore) {
+            activity.getApplicationContext().registerReceiver(receiver, filter);
+        }
+
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());
         setConfig(activity);
@@ -444,6 +451,16 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         File filesDir = activity.getApplicationContext().getFilesDir();
         String sandboxPath = filesDir.getAbsolutePath();
         String resPath = activity.getApplicationContext().getExternalFilesDir("").getAbsolutePath();
+        Logger.i("ChannelInterfaceProxy.沙箱路径 ： " + sandboxPath);
+        Logger.i("ChannelInterfaceProxy.资源路径 ： " + resPath);
+
+        boolean copyAccessConfig = FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access.config", resPath);
+        boolean copyAccessIni = FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access_localization.ini", resPath);
+        boolean copyDevelopConfig = FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "develop.config", resPath);
+
+        if (copyDevelopConfig){
+            Logger.i("develop.config write ok!");
+        }
 
         Logger.i("JNI proxy 参数false ---"+ Thread.currentThread().getName());
         AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
@@ -470,9 +487,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             e.printStackTrace();
         }
 
-        Logger.i("ChannelInterfaceProxy.沙箱路径 ： " + sandboxPath);
-        Logger.i("ChannelInterfaceProxy.资源路径 ： " + resPath);
-
         //获取代理配置文件并设置
         JSONObject jsonObject = JSON.parseObject(AssetCopyUtils.getProxyInfo(resPath));
         if (null != jsonObject){
@@ -486,12 +500,8 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         }
         //设置c++日志级别 3:debug, 4:info, 5:warn, 6:error
         AccessDynamicMgr.dynamicInstance().SetOutputLevel(3);
-        boolean assetAndWrite = FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "develop.config", resPath);
-        if (assetAndWrite){
-            Logger.i("develop.config write ok!");
-        }
-        if (!FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access.config", resPath)
-                || !FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access_localization.ini", resPath)) {
+
+        if (!copyAccessConfig || !copyAccessIni) {
             Logger.e("配置文件不存在!");
             PlayerInfo playerInfo = new PlayerInfo();
             playerInfo.setClassField("configuration file does not exist!");
