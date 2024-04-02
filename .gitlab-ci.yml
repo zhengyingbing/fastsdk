@@ -11,16 +11,16 @@ build-deploy:
   variables:
     ENV: "global"
     CHANNEL: "fastsdk"
-  tags:
-    - k8s-tke-global
   script:
     - sh script.sh config_env.sh
     - sh script.sh build_sdk.sh
     - sh script.sh deploy_sdk.sh
   rules:
     - if: $CI_COMMIT_TAG =~ /^global-.*$/
+      tags: k8s-tke-global
       variables:
         ENV: "global"
     - if: $CI_COMMIT_TAG =~ /^\d.*$/
+      tags: k8s-tke
       variables:
         ENV: "production"
