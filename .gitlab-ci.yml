@@ -2,18 +2,19 @@ image: docker:latest
 variables:
   DOCKER_DRIVER: overlay2
   # k8s 挂载本地卷作为 maven 的缓存
-  REGISTRY: "sdk.wdyxgames.com:11111"  
+  REGISTRY: "sdk.wdyxgames.com:11111"
 stages:
   - build-deploy
 build-deploy:
   stage: build-deploy
-  image: sdk.wdyxgames.com:11111/base/mini-curl:0.0.6
+  image: sdk.wdyxgames.com:11111/base/centos-7:0.0.2
   variables:
-    ENV: "production"
+    ENV: "global"
     CHANNEL: "fastsdk"
   tags:
-    - k8s-tke
+    - k8s-tke-global
   script:
+    - sh script.sh config_env.sh
     - sh script.sh build_sdk.sh
     - sh script.sh deploy_sdk.sh
   only:
