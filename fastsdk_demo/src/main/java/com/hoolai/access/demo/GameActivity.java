@@ -180,7 +180,7 @@ public class GameActivity extends Activity {
                 }
                 LogUtil.i("Hoolai sdk初始化成功:");
                 Toast.makeText(GameActivity.this, "初始化成功！", Toast.LENGTH_SHORT).show();
-               //                FastSdk.checkPermission(GameActivity.this, "android.permission.BLUETOOTH_SCAN");
+                //                FastSdk.checkPermission(GameActivity.this, "android.permission.BLUETOOTH_SCAN");
             }
 
             @Override
@@ -361,6 +361,10 @@ public class GameActivity extends Activity {
     }
 
     public void pay(View view) {
+        if (userResponse == null) {
+            Toast.makeText(this, "请先登录!", Toast.LENGTH_SHORT).show();
+            return;
+        }
         PayDialog dialog = new PayDialog(this, new PayDialog.ItemClickListener() {
             @Override
             public void onItemClick(int amount) {
@@ -370,6 +374,13 @@ public class GameActivity extends Activity {
         });
         dialog.show();
 
+    }
+
+    public void pay1(View v){
+        pay(100);
+    }
+    public void pay6(View v){
+        pay(600);
     }
 
     private void pay(int amount) {
@@ -391,9 +402,9 @@ public class GameActivity extends Activity {
         payParams.setItemName("钻石");//购买物品名称
         payParams.setAmount(amount);//金额(分)
         payParams.setCount(1);//购买商品数量，例如50元宝，传值50
-        payParams.setCallbackInfo("callbackInfo");//扩展信息，回调时原样返回,因为各渠道回调参数限制不一致。回调参数暂时只支持长度50。callBackInfo中不要使用这些符号：“|”、“=”、“+”、“/”。
+        payParams.setCallbackInfo("{\"sid\":\"18583\", \"oid\":\"2615334114762293248\", \"rid\":\"658189921338011648\", \"pid\":\"qin_gift_6_gn\"}");//扩展信息，回调时原样返回,因为各渠道回调参数限制不一致。回调参数暂时只支持长度50。callBackInfo中不要使用这些符号：“|”、“=”、“+”、“/”。
         payParams.setCurrency("CNY");//国内可不传或CNY
-        payParams.setNotifyUrl("https://sdkhub-test.webapp.163.com/api/v1/test/notify/aebfw63ihmaaaaab");
+//        payParams.setNotifyUrl("https://sdkhub-test.webapp.163.com/api/v1/test/notify/aebfw63ihmaaaaab");
 //        payParams.setNotifyUrl("");
 //        Map<String, String> map = new HashMap<>();
 //        map.put("key", "");
@@ -403,7 +414,11 @@ public class GameActivity extends Activity {
     }
 
     public void exit(View view) {
-        FastSdk.exit();
+        if (isInit){
+            FastSdk.exit();
+        }else {
+            ToastUtils.toast("请初始化完成后操作");
+        }
     }
 
 

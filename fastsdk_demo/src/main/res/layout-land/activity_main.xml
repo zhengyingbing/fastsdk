@@ -82,6 +82,17 @@
             android:orientation="horizontal">
             <Button
                 style="@style/DemoBtn"
+                android:onClick="pay1"
+                android:layout_weight="1"
+                android:text="支付1" />
+            <Button
+                style="@style/DemoBtn"
+                android:onClick="pay6"
+                android:layout_weight="1"
+                android:text="支付6" />
+            <Button
+                style="@style/DemoBtn"
+                android:layout_weight="1"
                 android:onClick="pay"
                 android:text="支付" />
         </LinearLayout>
