@@ -55,7 +55,7 @@ android {
 
 dependencies {
 //    implementation files('libs\\android-support-v4.jar')
-    implementation 'androidx.recyclerview:recyclerview:1.1.0'
+//    implementation 'androidx.recyclerview:recyclerview:1.1.0'
     def ext = rootProject.ext
     if (ext.isLibrary) {
         implementation project(":app")

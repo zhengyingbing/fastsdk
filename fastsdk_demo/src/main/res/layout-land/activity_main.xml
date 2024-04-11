@@ -101,15 +101,6 @@
             android:layout_height="48dp"
             android:orientation="horizontal">
             <Button
-                style="@style/DemoBtn"
-                android:onClick="getPriceInfo"
-                android:text="商品信息(海外)" />
-        </LinearLayout>
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:orientation="horizontal">
-            <Button
                 android:id="@+id/fragment_accountmanage"
                 style="@style/DemoBtn"
                 android:onClick="logout"
@@ -120,6 +111,30 @@
                 android:text="退出" />
 
         </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="——————    海外    ——————"
+            android:layout_margin="10dp"
+            android:textColor="@color/hl_grey_dd"/>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:orientation="horizontal">
 
+            <Button
+                style="@style/DemoBtn"
+                android:onClick="getPriceInfo"
+                android:text="商品信息" />
+            <Button
+                style="@style/DemoBtn"
+                android:onClick="openUserCenter"
+                android:text="用户中心" />
+            <Button
+                style="@style/DemoBtn"
+                android:onClick="openService"
+                android:text="客服" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -2,7 +2,6 @@ package com.hoolai.access.demo;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.content.res.Resources;
@@ -55,8 +54,6 @@ public class GameActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-//        AccessConfigMgr.cfgInstance().StartSocket("10.1.3.29", 3333, "aaa");
-//        Logger.i("--------------------------------------------StartSocket");
         View decorView = getWindow().getDecorView();
         int uiOptions = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
@@ -235,7 +232,6 @@ public class GameActivity extends Activity {
             public void onRefreshUser(LoginResult result) {
                 LogUtil.i("Hoolai refreshUser:" + result.toString());
                 Toast.makeText(GameActivity.this,"小号切换成功"+result.getNickName(),Toast.LENGTH_SHORT).show();
-
             }
 
             @Override
@@ -288,10 +284,9 @@ public class GameActivity extends Activity {
                         //游戏需要有一套默认的商品信息配置,如果通过此接口获取不到商品信息时使用默认的商品配置
 
                         //---------------以下是demo代码-----------------------------------------------
-                        Context context;
                         AlertDialog.Builder builder = new AlertDialog.Builder(GameActivity.this);
                         ListView listView = new ListView(GameActivity.this);
-                        listView.setAdapter(new ArrayAdapter(GameActivity.this, android.R.layout.simple_list_item_1, android.R.id.text1, list));
+                        listView.setAdapter(new ArrayAdapter(GameActivity.this, R.layout.item_pay, R.id.item_pay_tv, list));
                         listView.setOnItemClickListener((parent, view1, position, id) -> {
                             GoodsInfo payInfo = list.get(position);
                             // 游戏支付时需要传的参数 示例
@@ -305,7 +300,7 @@ public class GameActivity extends Activity {
 //                    payParams.addExtendParam("isSupportThirdPayment", "true");//是否支持google之外的三方支付
 //                    payParams.addExtendParam("payType", "1");// 1 钱包(默认此类型) 2 点卡,短代类支付,需要通过FastSdk.supportShortterm查询
 //                    payParams.addExtendParam("currency", payInfo.getShowTag());//币种
-                            FastSdk.pay(GameActivity.this, payParams);
+                            FastSdk.pay(payParams);
                         });
                         builder.setView(listView);
                         builder.show();
@@ -355,9 +350,7 @@ public class GameActivity extends Activity {
             Toast.makeText(this, "请先登录!", Toast.LENGTH_SHORT).show();
             return;
         }
-
         FastSdk.queryGoodsInfo();
-
     }
 
     public void pay(View view) {
@@ -451,6 +444,14 @@ public class GameActivity extends Activity {
         }
         Logger.i("上报升级");
         sendPlayRoleInfo(EventType.LevelUp);
+    }
+
+    public void openUserCenter(View view){
+        FastSdk.openAccountCenter(this);
+    }
+
+    public void openService(View view){
+        FastSdk.openService(this);
     }
 
     private void sendPlayRoleInfo(EventType eventType) {
