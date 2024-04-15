@@ -2,6 +2,7 @@ package com.hoolai.access.open.fastaccess.utils;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.text.TextUtils;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -14,9 +15,25 @@ public class SPUtils {
      */
     public static final String HOTFIX_DEX_EXCEPTION = "hotfixException";
     private SharedPreferences sharedPreferences;
-    private static final String PREFERENCE_NAME = "hoolaiSP";
+    private static String PREFERENCE_NAME = "hoolaiSP";
 
     public static SPUtils getInstance() {
+        PREFERENCE_NAME = "hoolaiSP";
+        SPUtils spUtils = SP_UTILS_MAP.get(PREFERENCE_NAME);
+        if (spUtils == null) {
+            synchronized (SPUtils.class) {
+                if (spUtils == null) {
+                    spUtils = new SPUtils();
+                    SP_UTILS_MAP.put(PREFERENCE_NAME, spUtils);
+                }
+            }
+        }
+        return spUtils;
+    }
+    public static SPUtils getInstance(String fileName) {
+        if (!TextUtils.isEmpty(fileName)){
+            PREFERENCE_NAME = fileName;
+        }
         SPUtils spUtils = SP_UTILS_MAP.get(PREFERENCE_NAME);
         if (spUtils == null) {
             synchronized (SPUtils.class) {

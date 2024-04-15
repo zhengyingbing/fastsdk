@@ -12,6 +12,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 
+import com.access.platform.library.AccessFetchMgr;
 import com.hoolai.access.open.fastaccess.utils.ColorUtils;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
@@ -36,7 +37,12 @@ public class HLAgreementDialog extends Dialog {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(ResUtils.getLayoutId("hl_agreement_dialog"));
+        if (TextUtils.equals("landscape", AccessFetchMgr.fetchInstance().LocalConfigVal("orientation"))){
+            setContentView(ResUtils.getLayoutId("hl_agreement_dialog2"));
+        }else{
+            setContentView(ResUtils.getLayoutId("hl_agreement_dialog"));
+        }
+
         setCanceledOnTouchOutside(false);
         setOnKeyListener(new OnKeyListener() {
             @Override
