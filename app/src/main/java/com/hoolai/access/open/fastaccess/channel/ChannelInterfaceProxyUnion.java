@@ -55,6 +55,7 @@ import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.data.FzDataInfo;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
+import com.hoolai.access.open.fastaccess.utils.AutoRunnerLogger;
 import com.hoolai.access.open.fastaccess.utils.ClsUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.MetaUtil;
@@ -263,6 +264,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                         CrashSightUtils.setUserId(udid);
                     }
                 }
+
+                AutoRunnerLogger.getInstance().registerAutoData(activity,notifyData);
             }
         });
 
@@ -506,7 +509,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             private void registOtherDataSend(Activity activity) {
                 FzDataInfo.getInstance().init(activity);
             }
-
             @Override
             public void InitSuccess(InitInfo initInfo) {
                 Logger.i("JNI初始化成功，初始化结果：" + initInfo.toString());
