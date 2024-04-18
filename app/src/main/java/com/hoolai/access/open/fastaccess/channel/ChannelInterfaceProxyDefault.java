@@ -847,7 +847,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                         CommonDialog dialog = new CommonDialog(activity);
                         dialog.setTitle(title).setContent(str1).setConfirmClickListener(() -> {
                             AccessPayMgr.payInstance().FinishOrder(orderInfo.getOrderId());
-                        }).setCancelClickListener(() -> FastSdk.hlPaymentListener.onPayFailed("login cancel")).show();
+                        }).setCancelClickListener(() -> FastSdk.hlPaymentListener.onPayFailed("pay cancel")).show();
                     }
                 });
 

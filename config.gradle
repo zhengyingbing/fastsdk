@@ -58,7 +58,7 @@ ext {
     uTools = [
             groupId: 'com.hoolai.access.open.fastaccess.utils',
             name   : 'uTools',
-            version: '1.0.0.4-global'
+            version: '1.0.0.5-global'
     ]
 
 }
