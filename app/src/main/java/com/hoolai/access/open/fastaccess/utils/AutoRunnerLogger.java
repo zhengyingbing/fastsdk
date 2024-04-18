@@ -46,34 +46,34 @@ public class AutoRunnerLogger {
 
     private final String TAG = "auto_runner_log";
 
-    public void register(Context context) {
-        mChannelId = AccessFetchMgr.fetchInstance().LocalConfigVal("biChannelId");
-        mGameId = AccessFetchMgr.fetchInstance().LocalConfigVal("biGameId");
-        AccessDataMgr.dataInstance().Register(AdType.Access, new CoreDataNotify() {
-            @Override
-            public void ReportData(NotifyData notifyData) {
-                try {
-                    Logger.data(TAG,"auto runner log data:"+JSON.toJSONString(notifyData));
-                    boolean baseEvent = notifyData.isBaseEvent();
-                    if (baseEvent) {
-                        DataType action = notifyData.getAction();
-                        if (action == DataType.CreateRole) {
-                            track(context, "create_role", notifyData);
-                        } else if (notifyData.getAction() == DataType.LevelUp) {
-                            track(context, "level_up", notifyData);
-                        } else if (notifyData.getAction() == DataType.EnterServer) {
-                            track(context, "enter_server", notifyData);
-                        }
-                    } else {
-                        String extendAction = notifyData.getExtendAction();
-                        track(context, extendAction, notifyData);
-                    }
-                } catch (Exception e) {
-                    Logger.data(TAG, "autoRunner print log exception:" + e.getMessage());
-                }
-            }
-        });
-    }
+//    public void register(Context context) {
+//        mChannelId = AccessFetchMgr.fetchInstance().LocalConfigVal("biChannelId");
+//        mGameId = AccessFetchMgr.fetchInstance().LocalConfigVal("biGameId");
+//        AccessDataMgr.dataInstance().Register(AdType.Access, new CoreDataNotify() {
+//            @Override
+//            public void ReportData(NotifyData notifyData) {
+//                try {
+//                    Logger.data(TAG,"auto runner log data:"+JSON.toJSONString(notifyData));
+//                    boolean baseEvent = notifyData.isBaseEvent();
+//                    if (baseEvent) {
+//                        DataType action = notifyData.getAction();
+//                        if (action == DataType.CreateRole) {
+//                            track(context, "create_role", notifyData);
+//                        } else if (notifyData.getAction() == DataType.LevelUp) {
+//                            track(context, "level_up", notifyData);
+//                        } else if (notifyData.getAction() == DataType.EnterServer) {
+//                            track(context, "enter_server", notifyData);
+//                        }
+//                    } else {
+//                        String extendAction = notifyData.getExtendAction();
+//                        track(context, extendAction, notifyData);
+//                    }
+//                } catch (Exception e) {
+//                    Logger.data(TAG, "autoRunner print log exception:" + e.getMessage());
+//                }
+//            }
+//        });
+//    }
 
     public void registerAutoData(Context context,NotifyData notifyData){
         try {
