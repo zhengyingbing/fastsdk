@@ -8,4 +8,5 @@
     <color name="hl_grey_cc">#cccccc</color>
     <color name="blue_default">#009FEC</color>
     <color name="blue_pressed">#008CD6</color>
+    <color name="blue_dark">#3F8DB6</color>
 </resources>
