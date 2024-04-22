@@ -43,17 +43,32 @@ public class AutoRunnerLogger {
         }
         return instance;
     }
-
     private final String TAG = "auto_runner_log";
 
 //    public void register(Context context) {
-//        mChannelId = AccessFetchMgr.fetchInstance().LocalConfigVal("biChannelId");
-//        mGameId = AccessFetchMgr.fetchInstance().LocalConfigVal("biGameId");
 //        AccessDataMgr.dataInstance().Register(AdType.Access, new CoreDataNotify() {
 //            @Override
 //            public void ReportData(NotifyData notifyData) {
 //                try {
-//                    Logger.data(TAG,"auto runner log data:"+JSON.toJSONString(notifyData));
+//                    Logger.data(TAG, "auto runner log data:" + JSON.toJSONString(notifyData));
+//                    if (mChannelId.equals("0") || mGameId.equals("0")) {
+//                        Map<String, String> gameData = notifyData.getGameData();
+//                        if (gameData != null) {
+//                            if (gameData.containsKey("productId")) {
+//                                String productId = gameData.get("productId");
+//                                if (!TextUtils.isEmpty(productId)) {
+//                                    mGameId = productId;
+//                                }
+//                            }
+//
+//                            if (gameData.containsKey("channelId")) {
+//                                String channelId = gameData.get("channelId");
+//                                if (!TextUtils.isEmpty(channelId)) {
+//                                    mChannelId = channelId;
+//                                }
+//                            }
+//                        }
+//                    }
 //                    boolean baseEvent = notifyData.isBaseEvent();
 //                    if (baseEvent) {
 //                        DataType action = notifyData.getAction();
@@ -75,9 +90,28 @@ public class AutoRunnerLogger {
 //        });
 //    }
 
-    public void registerAutoData(Context context,NotifyData notifyData){
+    public void registerAutoData(Context context, NotifyData notifyData) {
         try {
-            Logger.data(TAG,"auto runner log data:"+JSON.toJSONString(notifyData));
+            Logger.data(TAG, "auto runner log data:" + JSON.toJSONString(notifyData));
+            if (mChannelId.equals("0") || mGameId.equals("0")) {
+                Map<String, String> gameData = notifyData.getGameData();
+                if (gameData != null) {
+                    if (gameData.containsKey("productId")) {
+                        String productId = gameData.get("productId");
+                        if (!TextUtils.isEmpty(productId)) {
+                            mGameId = productId;
+                        }
+                    }
+
+                    if (gameData.containsKey("channelId")) {
+                        String channelId = gameData.get("channelId");
+                        if (!TextUtils.isEmpty(channelId)) {
+                            mChannelId = channelId;
+                        }
+                    }
+                }
+            }
+
             boolean baseEvent = notifyData.isBaseEvent();
             if (baseEvent) {
                 DataType action = notifyData.getAction();
@@ -201,7 +235,6 @@ public class AutoRunnerLogger {
     }
 
 
-
     /**
      * fangzhou SDK ReportSend
      */
@@ -213,7 +246,7 @@ public class AutoRunnerLogger {
         Map<String, Object> maps = deleteEmpty(event);
 
         String string = JSON.toJSONString(maps);
-        Logger.data(TAG, "用户通用事件报送 action:" + eventName + ", values:" + string);
+        Logger.data(TAG, "standard_data action:" + eventName + ", values:" + string);
 //        Logger.data(TAG, "action:" + eventName + ", values:" + string);
 
     }
