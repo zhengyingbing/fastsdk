@@ -356,10 +356,6 @@ public abstract class AbstractChannelInterfaceImpl {
      * @param orderInfo 预订单回调参数
      */
     public void createOrderIdSuccess(PayType payType, OrderInfo orderInfo){
-        //输出orderInfo日志
-        Map<String,Object> mapData = new HashMap();
-        mapData.put("orderId",orderInfo.getOrderId());
-        AutoRunnerLogger.getInstance().track((Context) mActivity,"create_order", mapData);
     }
 
     //官网，打开支付

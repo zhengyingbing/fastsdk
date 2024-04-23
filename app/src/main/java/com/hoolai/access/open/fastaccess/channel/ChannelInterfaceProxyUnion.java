@@ -265,7 +265,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     }
                 }
 
-                AutoRunnerLogger.getInstance().registerAutoData(activity,notifyData);
+                AutoRunnerLogger.getInstance().registerAutoData(notifyData);
             }
         });
 
