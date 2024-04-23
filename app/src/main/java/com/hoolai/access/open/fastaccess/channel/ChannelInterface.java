@@ -23,6 +23,8 @@ import java.util.Map;
  */
 public interface ChannelInterface {
 
+    void copyCfg(boolean cpyCfg,boolean cpyIni);
+
     void onCreate(Activity activity);
 
     void onStart(Activity activity);

@@ -9,6 +9,7 @@ import com.access.platform.library.AccessDynamicMgr;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.hoolai.access.hotfix.PatchManager;
+import com.hoolai.access.open.fastaccess.utils.FileUtils;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
@@ -105,6 +106,9 @@ public abstract class AbstractApplicationImpl{
         String sandboxPath = filesDir.getAbsolutePath();
         String resPath = application.getExternalFilesDir("").getAbsolutePath();
 
+        Logger.i("ChannelInterfaceProxy.沙箱路径 ： " + sandboxPath);
+        Logger.i("ChannelInterfaceProxy.资源路径 ： " + resPath);
+
         //获取代理配置文件并设置
         JSONObject jsonObject = JSON.parseObject(AssetCopyUtils.getProxyInfo(resPath));
         if (null != jsonObject){
@@ -118,13 +122,20 @@ public abstract class AbstractApplicationImpl{
         }
         //设置c++日志级别 3:debug, 4:info, 5:warn, 6:error
         AccessDynamicMgr.dynamicInstance().SetOutputLevel(3);
+        boolean copyAccessConfig = FileUtils.copyAssetAndWrite(application, "access.config", resPath);
+        boolean copyAccessIni = FileUtils.copyAssetAndWrite(application, "access_localization.ini", resPath);
+        boolean copyDevelopConfig = FileUtils.copyAssetAndWrite(application, "develop.config", resPath);
 
-        if (!copyAssetAndWrite(application, "access.config", resPath)
-                || !copyAssetAndWrite(application, "access_localization.ini", resPath)) {
+        if (copyDevelopConfig){
+            Logger.i("develop.config write ok!");
+        }
+        FastSdk.copyCfg(copyAccessConfig,copyAccessIni);
+        if (!copyAccessConfig || !copyAccessIni) {
             Logger.e("配置文件不存在!");
             return;
         }
-        Logger.i("1 init setConfig false ---"+Thread.currentThread().getName());
+//        Logger.i("1 init setConfig false ---"+Thread.currentThread().getName());
+        Logger.i("JNI proxy 参数false ---"+ Thread.currentThread().getName());
         AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
     }
 
