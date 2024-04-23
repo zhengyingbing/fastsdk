@@ -73,6 +73,9 @@ public class FastSdk {
         });
     }
 
+    public static void copyCfg(boolean cpyCfg,boolean cpyIni){
+        getChannelInterface().copyCfg(cpyCfg,cpyIni);
+    }
 
     /**
      * 登录账号

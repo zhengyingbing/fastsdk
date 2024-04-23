@@ -77,6 +77,13 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     private static final String[] urlKeys = {"gameResourceUrl", "gameLoginServerUrl", "gameServerUrl"};
     private static final int TIRAMISU = 33;
 
+    private boolean copyAccessConfig,copyAccessIni;
+
+    @Override
+    public void copyCfg(boolean cpyCfg, boolean cpyIni) {
+        this.copyAccessConfig = cpyCfg;
+        this.copyAccessIni = cpyIni;
+    }
     public ChannelInterfaceProxy(AbstractChannelInterfaceImpl abstractChannelInterfaceImpl) {
         mImpl = abstractChannelInterfaceImpl;
 
@@ -453,17 +460,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         String resPath = activity.getApplicationContext().getExternalFilesDir("").getAbsolutePath();
         Logger.i("ChannelInterfaceProxy.沙箱路径 ： " + sandboxPath);
         Logger.i("ChannelInterfaceProxy.资源路径 ： " + resPath);
-
-        boolean copyAccessConfig = FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access.config", resPath);
-        boolean copyAccessIni = FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "access_localization.ini", resPath);
-        boolean copyDevelopConfig = FileUtils.copyAssetAndWrite(activity.getApplicationContext(), "develop.config", resPath);
-
-        if (copyDevelopConfig){
-            Logger.i("develop.config write ok!");
-        }
-
-        Logger.i("JNI proxy 参数false ---"+ Thread.currentThread().getName());
-        AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
         Logger.i("进行JNI代理设置");
         try {
             Intent intent = activity.getIntent();
@@ -486,20 +482,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         }catch (Exception e){
             e.printStackTrace();
         }
-
-        //获取代理配置文件并设置
-        JSONObject jsonObject = JSON.parseObject(AssetCopyUtils.getProxyInfo(resPath));
-        if (null != jsonObject){
-            String host = jsonObject.getString("host");
-            String port = jsonObject.getString("port");
-            String pwd = jsonObject.getString("pwd");
-            if (!TextUtils.isEmpty(host) && !TextUtils.isEmpty(port) && !TextUtils.isEmpty(pwd)) {
-                AccessDynamicMgr.dynamicInstance().ConfigProxy(pwd, host, port);
-                Logger.i("ChannelInterfaceProxy.设置代理:" + host + ",pwd:" + pwd + ",port:" + port);
-            }
-        }
-        //设置c++日志级别 3:debug, 4:info, 5:warn, 6:error
-        AccessDynamicMgr.dynamicInstance().SetOutputLevel(3);
 
         if (!copyAccessConfig || !copyAccessIni) {
             Logger.e("配置文件不存在!");
