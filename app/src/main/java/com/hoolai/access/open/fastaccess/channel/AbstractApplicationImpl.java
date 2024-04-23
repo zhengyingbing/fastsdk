@@ -106,6 +106,9 @@ public abstract class AbstractApplicationImpl{
         String sandboxPath = filesDir.getAbsolutePath();
         String resPath = application.getExternalFilesDir("").getAbsolutePath();
 
+        Logger.i("ChannelInterfaceProxy.沙箱路径 ： " + sandboxPath);
+        Logger.i("ChannelInterfaceProxy.资源路径 ： " + resPath);
+
         //获取代理配置文件并设置
         JSONObject jsonObject = JSON.parseObject(AssetCopyUtils.getProxyInfo(resPath));
         if (null != jsonObject){
