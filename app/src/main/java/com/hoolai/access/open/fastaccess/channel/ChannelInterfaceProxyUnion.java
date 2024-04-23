@@ -55,6 +55,7 @@ import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.data.FzDataInfo;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
+import com.hoolai.access.open.fastaccess.utils.AutoRunnerLogger;
 import com.hoolai.access.open.fastaccess.utils.ClsUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.MetaUtil;
@@ -75,7 +76,7 @@ import java.util.Map;
  * @desc: 渠道实现类（网游）
  * @date: 2021/10/20 17:20
  */
-public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
+public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
 
     private volatile String message = "";//来自JNI层的消息通知
     public InitInfo mInitInfo;
@@ -99,7 +100,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
         try {
             ApplicationInfo appInfo = activity.getPackageManager().getApplicationInfo(
                     activity.getPackageName(), PackageManager.GET_META_DATA);
-            if (appInfo.metaData != null){
+            if (appInfo.metaData != null) {
                 isCloudEnv = appInfo.metaData.getBoolean(GlobalConfig.CLOUD_ENV);
             }
         } catch (PackageManager.NameNotFoundException e) {
@@ -160,14 +161,14 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
         @Override
         public void noPolicy(Map<String, String> map) {
-            if (isCloudEnv){
+            if (isCloudEnv) {
                 Logger.i("云环境，无隐私弹框");
                 AccessDynamicMgr.dynamicInstance().FinishDialog();
-            }else{
+            } else {
                 Logger.i("无渠道隐私协议，开始执行自有隐私协议");
                 try {
                     showAgreementDialog(mImpl.mActivity, map);
-                }catch (Exception e){
+                } catch (Exception e) {
                     CrashSightUtils.report(mImpl.mActivity.getApplicationContext(), e);
                     Logger.i("关闭隐私弹框时异常：" + e.getMessage());
                 }
@@ -183,10 +184,10 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
                 @Override
                 public void run() {
-                    Logger.i("channel login validate --- "+ Thread.currentThread().getName());
-                    if (optInfo == null){
+                    Logger.i("channel login validate --- " + Thread.currentThread().getName());
+                    if (optInfo == null) {
                         AccessChannelMgr.cfgInstance().ChannelLogin(channelUid, token);
-                    }else {
+                    } else {
                         AccessChannelMgr.cfgInstance().ChannelLogin(channelUid, token, optInfo);
                     }
                 }
@@ -219,9 +220,9 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             Logger.i("支付成功通知底层，订单号： " + orderId);
             //此方法放到jni回调中，因为微信支付结果通过jni回调
 //            mImpl.paySuccess("");
-            if (TextUtils.isEmpty(orderId)){
+            if (TextUtils.isEmpty(orderId)) {
                 AccessPayMgr.payInstance().FinishChannelOrder();
-            }else{
+            } else {
                 AccessPayMgr.payInstance().FinishOptOrder(orderId);
             }
         }
@@ -254,15 +255,17 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             @Override
             public void ReportData(NotifyData notifyData) {
                 Logger.i("收到报送回调: " + notifyData.getExtendAction());
-                if ("open_app".equals(notifyData.getExtendAction())){
+                if ("open_app".equals(notifyData.getExtendAction())) {
                     String udid = String.valueOf(notifyData.getGameData().get("udid"));
-                    if (TextUtils.isEmpty(udid) || "null".equalsIgnoreCase(udid)){
+                    if (TextUtils.isEmpty(udid) || "null".equalsIgnoreCase(udid)) {
                         Logger.i("注意：udid是null或'null'");
-                    }else{
+                    } else {
                         Logger.i("udid：" + udid);
                         CrashSightUtils.setUserId(udid);
                     }
                 }
+
+                AutoRunnerLogger.getInstance().registerAutoData(activity,notifyData);
             }
         });
 
@@ -283,8 +286,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
             @Override
             public void PopAloneToast(String message) {
-                Logger.i("register callback CoreUINotify PopAloneToast:"+message);
-                if (TextUtils.isEmpty(message)){
+                Logger.i("register callback CoreUINotify PopAloneToast:" + message);
+                if (TextUtils.isEmpty(message)) {
                     return;
                 }
                 activity.runOnUiThread(new Runnable() {
@@ -298,14 +301,14 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
             @Override
             public void PopViewToast(String message) {
-                Logger.i("register callback CoreUINotify PopViewToast:"+message);
-                if (TextUtils.isEmpty(message)){
+                Logger.i("register callback CoreUINotify PopViewToast:" + message);
+                if (TextUtils.isEmpty(message)) {
                     return;
                 }
                 Logger.i("popViewToast:" + message);
                 activity.runOnUiThread(() -> {
                     ToastUtils.toast(message);
-                    if (message.equals("授权信息不正确")){
+                    if (message.equals("授权信息不正确")) {
                         mImpl.loginFailed(message);
                     }
                 });
@@ -316,14 +319,14 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 DialogType type = dialog.getType();
                 message = dialog.getMap().get("message");
                 DialogService service = dialog.getService();
-                Logger.i("register callback dialog:"+ message+",type:"+type+",service:"+service);
+                Logger.i("register callback dialog:" + message + ",type:" + type + ",service:" + service);
 
-                if (service == DialogService.POLICY_AUTH){
+                if (service == DialogService.POLICY_AUTH) {
                     activity.runOnUiThread(() -> {
-                        if (MetaUtil.isWeiduanCloudGames(activity)){
+                        if (MetaUtil.isWeiduanCloudGames(activity)) {
                             Logger.i("云端包不显示隐私协议");
                             AccessDynamicMgr.dynamicInstance().FinishDialog();
-                        }else {
+                        } else {
                             //是否使用渠道隐私弹框
                             String channelPolicy = AccessFetchMgr.fetchInstance().LocalConfigVal("channelPolicyType");
                             Logger.i("隐私弹框开关：" + channelPolicy);
@@ -336,7 +339,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                             }
                         }
                     });
-                }else if (service == DialogService.COMMON_TIP){
+                } else if (service == DialogService.COMMON_TIP) {
                     try {
                         Logger.i("关闭登录页面");
                         AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLAccountActivity"));
@@ -348,7 +351,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                         public void run() {
                             mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
                             String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
-                            if (TextUtils.isEmpty(title)){
+                            if (TextUtils.isEmpty(title)) {
                                 title = "提示";
                             }
                             CommonDialog commonDialog = new CommonDialog(mTopActivity);
@@ -356,7 +359,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                                 AccessDynamicMgr.dynamicInstance().FinishDialog();
                             });
 
-                            if (type == DialogType.NON_MODAL){
+                            if (type == DialogType.NON_MODAL) {
                                 commonDialog.setCancelClickListener(new CommonDialog.OnCancelClickListener() {
                                     @Override
                                     public void cancel() {
@@ -364,10 +367,11 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                                     }
                                 });
                             }
-                            commonDialog.show();                        }
+                            commonDialog.show();
+                        }
                     });
 
-                }else if (service == DialogService.REAL_AUTH_NAME){
+                } else if (service == DialogService.REAL_AUTH_NAME) {
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -376,14 +380,14 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                             mImpl.onRealName(activity);
                         }
                     });
-                }else if (service == DialogService.CHILD_ACCOUNT){
+                } else if (service == DialogService.CHILD_ACCOUNT) {
                     Logger.i("JNI通知开启小号HLSubAccountActivity界面");
                     //通知登录模块关闭登录界面
                     //closeLoginView();
                     //跳转小号选择界面
                     List<ChildAccount> childAccounts = AccessFetchMgr.fetchInstance().AccountChildren();
                     Logger.i("获取小号列表，数量：" + childAccounts.size());
-                    if (childAccounts != null && childAccounts.size() > 0){
+                    if (childAccounts != null && childAccounts.size() > 0) {
                         //跳转到HLSubAccountActivity
                         activity.runOnUiThread(() ->
                                 mImpl.startSubAccount(activity)
@@ -396,17 +400,17 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                         public void run() {
                             mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
                             String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
-                            if (TextUtils.isEmpty(title)){
+                            if (TextUtils.isEmpty(title)) {
                                 title = "提示";
                             }
                             CommonDialog commonDialog = new CommonDialog(mTopActivity);
                             commonDialog.setTitle(title).setContent(message).setConfirmClickListener(() -> {
-                                try{
+                                try {
                                     Class<?> bindClass = Class.forName("com.hoolai.oversea.activity.BindAccountActivity");
                                     AbsActivityManager.getInstance().finishActivity(bindClass);
                                     Class<?> switchClass = Class.forName("com.hoolai.oversea.activity.SwitchAccountActivity");
                                     AbsActivityManager.getInstance().finishActivity(switchClass);
-                                }catch (Exception e){
+                                } catch (Exception e) {
                                     e.printStackTrace();
                                 }
                                 AccessDynamicMgr.dynamicInstance().FinishDialog();
@@ -418,8 +422,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                             }).show();
                         }
                     });
-                } else{
-                    if (TextUtils.isEmpty(message)){
+                } else {
+                    if (TextUtils.isEmpty(message)) {
                         message = "这里展示了一个message回调为空的dialog通知";
                     }
                     String finalMessage = message;
@@ -484,11 +488,11 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 updateDeviceInfo(activity);
                 String oaid = SPUtils.getInstance().getStringValue("OAID");
                 Logger.i("缓存的oaid:" + oaid);
-                if (TextUtils.isEmpty(oaid)){
+                if (TextUtils.isEmpty(oaid)) {
                     SPUtils.getInstance().setStringValue("OAID", "0");
                     setOaid(activity);
                     setOaid(0);
-                } else if ("0".equals(oaid)){
+                } else if ("0".equals(oaid)) {
                     setOaid(activity);
                     setOaid(2000);
                 } else {
@@ -498,6 +502,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 }
 
                 registOtherDataSend(activity);
+
                 activity.runOnUiThread(() -> {
                     mImpl.loadSystemSuccess(activity);
                 });
@@ -519,7 +524,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                         new Handler().postDelayed(new Runnable() {
                             @Override
                             public void run() {
-                                if (!hasInitChannel){
+                                if (!hasInitChannel) {
                                     PlayerInfo playerInfo = new PlayerInfo();
                                     playerInfo.setExtendAction("channel_init_timeout");
                                     playerInfo.setPhylum("1.6");
@@ -569,9 +574,10 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                     mImpl.channelAuth(accountType);
                 });
             }
+
             @Override
             public void LoginSuccess(UserInfo userInfo) {
-                Logger.i("register 登录成功:"+userInfo.toString());
+                Logger.i("register 登录成功:" + userInfo.toString());
                 //这里应该是去判断一下当前小号界面和登录界面是否已经关闭,如果未关闭需要执行关闭操作
                 closeLoginView();
                 activity.runOnUiThread(() -> {
@@ -582,7 +588,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
             @Override
             public void RefreshUser(UserInfo userInfo) {
-                Logger.i("RefreshUser:"+userInfo.toString());
+                Logger.i("RefreshUser:" + userInfo.toString());
                 activity.runOnUiThread(() -> {
                     mImpl.refreshUser(userInfo);
                 });
@@ -606,7 +612,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             @Override
             public void Binding(AccountType accountType, boolean result) {
                 Logger.i("bindAccount");
-                activity.runOnUiThread(() -> mImpl.binding(accountType,result));
+                activity.runOnUiThread(() -> mImpl.binding(accountType, result));
             }
         });
 
@@ -614,7 +620,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
         AccessConfigMgr.cfgInstance().Register(new CorePayNotify() {
             @Override
             public void CheckOk(List<PayType> payTypeList, PayInfo payInfo) {
-                Logger.i("checkOk:"+JSON.toJSONString(payTypeList));
+                Logger.i("checkOk:" + JSON.toJSONString(payTypeList));
                 //拉起微信/支付宝支付界面
                 activity.runOnUiThread(() -> {
                     mImpl.checkOkStartPay(payTypeList);
@@ -655,7 +661,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
                 activity.runOnUiThread(() -> {
                     List<GoodsInfo> products = new ArrayList<>();
                     GoodsInfo productInfo;
-                    for (GoodsItem item : items){
+                    for (GoodsItem item : items) {
                         productInfo = new GoodsInfo();
                         productInfo.setItemPrice(item.getItemPrice());
                         productInfo.setItemId(item.getItemId());
@@ -680,14 +686,14 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
             Logger.i("关闭登录和小号界面!");
             AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLSubAccountActivity"));
             AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLAccountActivity"));
-        }catch (ClassNotFoundException e) {
-            Logger.i("非官网渠道:"+e.getMessage());
+        } catch (ClassNotFoundException e) {
+            Logger.i("非官网渠道:" + e.getMessage());
         }
     }
 
     @Override
     public void onResume(Activity activity) {
-        if (isRefresh){
+        if (isRefresh) {
             ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
                 @Override
                 public void run() {
@@ -715,20 +721,20 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
         mImpl.mActivity.runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                if (FastSdk.hlAccountListener == null){
+                if (FastSdk.hlAccountListener == null) {
                     ToastUtils.toast("请检查代码, 是否实例化账号回调接口!");
                     return;
                 }
                 AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_LOGIN);
-                if (mImpl.isOfficial()){
+                if (mImpl.isOfficial()) {
                     ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
                         @Override
                         public void run() {
-                            Logger.i("start TokenAuth --- "+ Thread.currentThread().getName());
+                            Logger.i("start TokenAuth --- " + Thread.currentThread().getName());
                             AccessUserMgr.userInstance().TokenAuth(0);
                         }
                     });
-                }else{
+                } else {
                     AccessChannelMgr.cfgInstance().StartChannelAuth();
                     mImpl.login(SdkViewFlag.NO_VIEW);
                 }
@@ -748,7 +754,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
     @Override
     public boolean checkPermission(Activity activity, String permission, boolean showRefusedTip) {
-        if (activity == null){
+        if (activity == null) {
             Logger.i("checkPermission: Activity can not be null!");
             return false;
         }
@@ -757,14 +763,14 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
     @Override
     public void checkPermissions(Activity activity, String[] permissions, boolean showRefusedTip) {
-        if (activity == null){
+        if (activity == null) {
             Logger.i("checkPermission: Activity can not be null!");
             return;
         }
         PermissionUtils.checkPermissions(activity, permissions, showRefusedTip);
     }
 
-    private void update(Activity activity){
+    private void update(Activity activity) {
         activity.runOnUiThread(new Runnable() {
             @Override
             public void run() {
@@ -784,9 +790,9 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy{
 
     @Override
     public void setProxy(int type, String pwd, String host, String port) {
-        if (type == 0){
+        if (type == 0) {
             AccessDynamicMgr.dynamicInstance().ConfigProxy(pwd, host, port);
-        }else if (type == 1){
+        } else if (type == 1) {
             AccessConfigMgr.cfgInstance().StartSocket(host, Integer.parseInt(port), pwd);
         }
     }
