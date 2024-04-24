@@ -26,10 +26,14 @@ public class HLLoadingView extends View {
     private int mWidth;
     //view的高度
     private int mHeight;
+    //内圆半径
+    private int insideRadius = 26;
     //线条长度
-    private int mLineLength;
+    private int mLineLength = 20;
     //线条个数 默认12条
-    private int mLineCount = 10;
+    private int mLineCount = 8;
+    //loading与文字上下间距
+    private int distance;
     //线条画笔
     private Paint mLinePaint;
     //背景色画笔
@@ -104,13 +108,13 @@ public class HLLoadingView extends View {
         mHeight = getViewSize(dp2px(getContext(), 80), heightMeasureSpec);
         // 使宽高保持一致
         mHeight = mWidth = Math.min(mWidth, mHeight);
-        // 获取线的长度
-        mLineLength = 32;
+        //设置间距
+        distance = mHeight - 50;
         // 获取线圆角及宽度
         mLineBold = 12;
         // 设置线的圆角及宽度
         mLinePaint.setStrokeWidth(mLineBold);
-        setMeasuredDimension(mWidth,mHeight);
+        setMeasuredDimension(mWidth, mHeight);
     }
 
     /**
@@ -157,16 +161,16 @@ public class HLLoadingView extends View {
         mBgPaint.setColor(Color.parseColor("#AF000000"));
         RectF rectF = new RectF(0, 0, mWidth, mHeight);
         canvas.drawRoundRect(rectF, 20, 20, mBgPaint);
-        canvas.drawText(mText, rectF.centerX(), mHeight - 32, mTextPaint);
+        canvas.drawText(mText, rectF.centerX(), distance, mTextPaint);
         // 绘制前先旋转一个角度，使最顶上开始位置颜色与开始颜色匹配
-        canvas.rotate(360f / mLineCount, mWidth / 2f, mHeight / 3f );
+        canvas.rotate(360f / mLineCount, mWidth / 2f, mHeight / 3f);
         for (int i = 0; i < mLineCount; i++) {
             // 获取颜色下标
             int index = (mStartIndex + i) % mLineCount;
             // 设置颜色
             mLinePaint.setColor(mColors[index]);
             // 绘制线条 mWidth/2表示居中显示
-            canvas.drawLine(mWidth / 2f, mHeight / 3f + 30, mWidth / 2f, mHeight / 3f + 44, mLinePaint);
+            canvas.drawLine(mWidth / 2f, mHeight / 3f + insideRadius, mWidth / 2f, mHeight / 3f + insideRadius + mLineLength, mLinePaint);
             // 旋转角度
             canvas.rotate(360f / mLineCount, mWidth / 2f, mHeight / 3f);
         }
@@ -251,8 +255,8 @@ public class HLLoadingView extends View {
         }
     }
 
-    public void setText(String str){
-        if (TextUtils.isEmpty(str)){
+    public void setText(String str) {
+        if (TextUtils.isEmpty(str)) {
             mText = "加载中...";
             return;
         }
@@ -260,11 +264,11 @@ public class HLLoadingView extends View {
         invalidate();
     }
 
-    public void setVisibility(boolean isVisibility){
-        if (isVisibility){
+    public void setVisibility(boolean isVisibility) {
+        if (isVisibility) {
             setVisibility(VISIBLE);
             startAnimation();
-        }else{
+        } else {
             setVisibility(GONE);
             stopAnimation();
         }
