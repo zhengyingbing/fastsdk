@@ -354,8 +354,12 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                             if (TextUtils.isEmpty(title)) {
                                 title = "提示";
                             }
+                            String sure = AccessFetchMgr.fetchInstance().LocalizationDes("sure");
+                            if (TextUtils.isEmpty(sure)) {
+                                sure = "确定";
+                            }
                             CommonDialog commonDialog = new CommonDialog(mTopActivity);
-                            commonDialog.setTitle(title).setContent(message).setConfirmClickListener(() -> {
+                            commonDialog.setTitle(title).setContent(message).setConfirmBtnStr(sure).setConfirmClickListener(() -> {
                                 AccessDynamicMgr.dynamicInstance().FinishDialog();
                             });
 
