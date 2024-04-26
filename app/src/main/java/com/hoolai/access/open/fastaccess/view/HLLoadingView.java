@@ -47,7 +47,7 @@ public class HLLoadingView extends View {
     //开始index
     private int mStartIndex;
 
-    private String mText = "加载中...";
+    private String mText = "";
     //动画
     private ValueAnimator mValueAnimator;
 
@@ -155,13 +155,12 @@ public class HLLoadingView extends View {
     @Override
     protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
-        // 获取半径
-        int r = mWidth / 4;
-
         mBgPaint.setColor(Color.parseColor("#AF000000"));
         RectF rectF = new RectF(0, 0, mWidth, mHeight);
         canvas.drawRoundRect(rectF, 20, 20, mBgPaint);
-        canvas.drawText(mText, rectF.centerX(), distance, mTextPaint);
+        if (!TextUtils.isEmpty(mText)){
+            canvas.drawText(mText, rectF.centerX(), distance, mTextPaint);
+        }
         // 绘制前先旋转一个角度，使最顶上开始位置颜色与开始颜色匹配
         canvas.rotate(360f / mLineCount, mWidth / 2f, mHeight / 3f);
         for (int i = 0; i < mLineCount; i++) {
@@ -256,10 +255,6 @@ public class HLLoadingView extends View {
     }
 
     public void setText(String str) {
-        if (TextUtils.isEmpty(str)) {
-            mText = "加载中...";
-            return;
-        }
         mText = str;
         invalidate();
     }
