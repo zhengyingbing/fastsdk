@@ -158,20 +158,23 @@ public class HLLoadingView extends View {
         mBgPaint.setColor(Color.parseColor("#AF000000"));
         RectF rectF = new RectF(0, 0, mWidth, mHeight);
         canvas.drawRoundRect(rectF, 20, 20, mBgPaint);
+        float customHeight = mHeight / 3f;
         if (!TextUtils.isEmpty(mText)){
             canvas.drawText(mText, rectF.centerX(), distance, mTextPaint);
+        } else {
+            customHeight = mHeight / 2f;
         }
         // 绘制前先旋转一个角度，使最顶上开始位置颜色与开始颜色匹配
-        canvas.rotate(360f / mLineCount, mWidth / 2f, mHeight / 3f);
+        canvas.rotate(360f / mLineCount, mWidth / 2f, customHeight);
         for (int i = 0; i < mLineCount; i++) {
             // 获取颜色下标
             int index = (mStartIndex + i) % mLineCount;
             // 设置颜色
             mLinePaint.setColor(mColors[index]);
             // 绘制线条 mWidth/2表示居中显示
-            canvas.drawLine(mWidth / 2f, mHeight / 3f + insideRadius, mWidth / 2f, mHeight / 3f + insideRadius + mLineLength, mLinePaint);
+            canvas.drawLine(mWidth / 2f, customHeight + insideRadius, mWidth / 2f, customHeight + insideRadius + mLineLength, mLinePaint);
             // 旋转角度
-            canvas.rotate(360f / mLineCount, mWidth / 2f, mHeight / 3f);
+            canvas.rotate(360f / mLineCount, mWidth / 2f, customHeight);
         }
 
     }
