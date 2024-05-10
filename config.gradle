@@ -34,7 +34,7 @@ ext {
     fastsdk = [
             groupId: 'com.hoolai.access.open',
             name   : 'hoolai-core',
-            version: '1.0.3.22'
+            version: '1.0.3.22-global'
     ]
 
     exCrash = [
