@@ -784,7 +784,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
 
     @Override
     public void queryGoodsInfo() {
-        AccessPayMgr.payInstance().FetchGoods(GoodsType.Wallet);
+        //AccessPayMgr.payInstance().FetchGoods(GoodsType.Wallet);
+        mImpl.queryGoodsInfo();
     }
 
     @Override

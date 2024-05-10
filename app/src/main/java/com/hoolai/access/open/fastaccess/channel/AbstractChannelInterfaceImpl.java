@@ -1,7 +1,6 @@
 package com.hoolai.access.open.fastaccess.channel;
 
 import android.app.Activity;
-import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
@@ -23,7 +22,6 @@ import com.access.platform.library.model.PayInfo;
 import com.access.platform.library.model.PayType;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
-import com.alibaba.fastjson.JSON;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
@@ -44,6 +42,7 @@ import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 
 import java.lang.reflect.Constructor;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
@@ -65,6 +64,7 @@ public abstract class AbstractChannelInterfaceImpl {
     public String mOaid;
 
     private static String CHANNEL_IMPL_ClASS_NAME = "com.hoolai.access.channel.impl.AccessChannelImpl";
+    private List<GoodsInfo> mGoodsInfo;
 
     public static synchronized ChannelInterface getCurrentSingleton() {
         if (singleton != null) {
@@ -105,29 +105,29 @@ public abstract class AbstractChannelInterfaceImpl {
     }
 
     //此处注册底层报送的监听器
-    protected void loadSystemSuccess(Activity activity){
+    protected void loadSystemSuccess(Activity activity) {
 
     }
 
     protected abstract void applicationInit(Activity activity);
 
-    protected void initFinish(){
+    protected void initFinish() {
 
         hlSystemListener.onInitSuccess();
     }
 
-    protected void initSuccess(InitResult initResult){
+    protected void initSuccess(InitResult initResult) {
 
     }
 
     /**
      * 由代理层调用，渠道需要报送此点位时需要重写此方法
      */
-    protected void initFailed(){
+    protected void initFailed() {
         mActivity.runOnUiThread(() -> FastSdk.hlSystemListener.onInitFailed("初始化失败!"));
     }
 
-    private void showSplash(){
+    private void showSplash() {
         Configuration mConfiguration = mActivity.getResources().getConfiguration();
         int ori = mConfiguration.orientation;
         boolean isLandscape = ori == Configuration.ORIENTATION_LANDSCAPE;
@@ -148,8 +148,8 @@ public abstract class AbstractChannelInterfaceImpl {
                 intent.putExtra(HLSplashActivity.IMAGE_PATH, list);
                 mActivity.startActivity(intent);
             }
-        }catch (Exception e){
-            Logger.i("渠道无闪屏页:"+e.getMessage());
+        } catch (Exception e) {
+            Logger.i("渠道无闪屏页:" + e.getMessage());
         }
     }
 
@@ -157,30 +157,31 @@ public abstract class AbstractChannelInterfaceImpl {
 
     /**
      * 如果需要修改登录成功回调给游戏的参数实现下面接口即可
+     *
      * @param userInfo
      * @return
      */
-    protected LoginResult loginSuccess(UserInfo userInfo){
+    protected LoginResult loginSuccess(UserInfo userInfo) {
         LoginResult loginResult = new LoginResult();
         long uid = userInfo.getUid();
         loginResult.setUid(uid);
         loginResult.setChannelUid(userInfo.getChannelUid());
         loginResult.setAccessToken(userInfo.getAccessToken());
         loginResult.setChannel(userInfo.getChannel());
-        loginResult.setNickName(uid+"");
+        loginResult.setNickName(uid + "");
         loginResult.setServerArea(userInfo.getServerArea());
         mActivity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginSuccess(loginResult));
         return loginResult;
     }
 
-    protected void refreshUser(UserInfo userInfo){
+    protected void refreshUser(UserInfo userInfo) {
         mActivity.runOnUiThread(() -> {
             LoginResult loginResult = loginSuccess(userInfo);
             FastSdk.hlAccountListener.onRefreshUser(loginResult);
         });
     }
 
-    protected void loginFailed(String reason){
+    protected void loginFailed(String reason) {
         mActivity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginFailed(reason));
     }
 
@@ -203,31 +204,33 @@ public abstract class AbstractChannelInterfaceImpl {
 
     protected abstract void logout();
 
-    protected boolean checkParams(PayParams payParams){
+    protected boolean checkParams(PayParams payParams) {
 
         String itemId = payParams.getItemId();
         int amount = payParams.getAmount();
-        if (TextUtils.isEmpty(itemId) || amount <= 0){
+        if (TextUtils.isEmpty(itemId) || amount <= 0) {
             hlPaymentListener.onPayFailed("支付参数不可为空");
             return false;
         }
         return true;
     }
 
-    protected void exitSuccess(String result){
+    protected void exitSuccess(String result) {
         FastSdk.hlSystemListener.onExitSuccess(result);
     }
+
     /**
      * 显示渠道的隐私弹框
+     *
      * @param map
      * @param agreementListener
      */
-    protected void showChannelAgreement(Map<String, String> map, ChannelAgreementListener agreementListener){
+    protected void showChannelAgreement(Map<String, String> map, ChannelAgreementListener agreementListener) {
         agreementListener.noPolicy(map);
     }
 
     protected void onCreate(Activity activity) {
-        if (null == mActivity){
+        if (null == mActivity) {
             mActivity = activity;
             showSplash();
         }
@@ -246,16 +249,16 @@ public abstract class AbstractChannelInterfaceImpl {
 
     protected void report(EventType eventType, PlayerInfo playerInfo) {
         Map<DataFlag, String> data = new HashMap<>();
-        data.put(DataFlag.ZONE_NAME,playerInfo.getZoneName());
-        data.put(DataFlag.ZONE_ID,playerInfo.getZoneId());
-        data.put(DataFlag.SERVER_NAME,playerInfo.getServerName());
-        data.put(DataFlag.SERVER_ID,playerInfo.getServerId());
-        data.put(DataFlag.ROLE_NAME,playerInfo.getRoleName());
-        data.put(DataFlag.ROLE_ID,playerInfo.getRoleId());
-        data.put(DataFlag.ROLE_LEVEL,playerInfo.getRoleLevel());
-        data.put(DataFlag.PARTYNAME,playerInfo.getPartyName());
-        data.put(DataFlag.VIP,playerInfo.getVip());
-        data.put(DataFlag.BALANCE,playerInfo.getBalance());
+        data.put(DataFlag.ZONE_NAME, playerInfo.getZoneName());
+        data.put(DataFlag.ZONE_ID, playerInfo.getZoneId());
+        data.put(DataFlag.SERVER_NAME, playerInfo.getServerName());
+        data.put(DataFlag.SERVER_ID, playerInfo.getServerId());
+        data.put(DataFlag.ROLE_NAME, playerInfo.getRoleName());
+        data.put(DataFlag.ROLE_ID, playerInfo.getRoleId());
+        data.put(DataFlag.ROLE_LEVEL, playerInfo.getRoleLevel());
+        data.put(DataFlag.PARTYNAME, playerInfo.getPartyName());
+        data.put(DataFlag.VIP, playerInfo.getVip());
+        data.put(DataFlag.BALANCE, playerInfo.getBalance());
         data.put(DataFlag.CLASSFIELD, playerInfo.getClassField());
         data.put(DataFlag.EXTRA, playerInfo.getExtra());
         data.put(DataFlag.PHYLUM, playerInfo.getPhylum());
@@ -347,15 +350,16 @@ public abstract class AbstractChannelInterfaceImpl {
     /**
      * channel sdk登出成功回调接口,sdk有登出功能则必须实现
      */
-    protected void sdkLogoutSuccess(){
+    protected void sdkLogoutSuccess() {
 
     }
 
     /**
      * 预订单接口回调
+     *
      * @param orderInfo 预订单回调参数
      */
-    public void createOrderIdSuccess(PayType payType, OrderInfo orderInfo){
+    public void createOrderIdSuccess(PayType payType, OrderInfo orderInfo) {
     }
 
     //官网，打开支付
@@ -367,30 +371,40 @@ public abstract class AbstractChannelInterfaceImpl {
 
     }
 
-    protected void paySuccess(String result){
+    protected void paySuccess(String result) {
         FastSdk.hlPaymentListener.onPaySuccess(result);
     }
 
-    protected void payFailed(String reason){
+    protected void payFailed(String reason) {
         FastSdk.hlPaymentListener.onPayFailed(reason);
     }
 
     //联运：获取商品列表
-    public void queryGoodsInfo(List<GoodsInfo> products){
-        FastSdk.hlPaymentListener.onQuerySuccess(products);
+    public void queryGoodsInfo(List<GoodsInfo> products) {
+        this.mGoodsInfo = products;
+    }
+
+    /**
+     * 需channel层实现回调给GameClient
+     */
+    public void queryGoodsInfo() {
+        if (mGoodsInfo == null) {
+            mGoodsInfo = new ArrayList<>();
+        }
+        FastSdk.hlPaymentListener.onQuerySuccess(mGoodsInfo);
     }
 
     //官网，打开小号界面
-    protected void startSubAccount(Activity activity){
+    protected void startSubAccount(Activity activity) {
 
     }
 
     //官网，打开实名界面
-    protected void onRealName(Activity activity){
+    protected void onRealName(Activity activity) {
 
     }
 
-    protected boolean isOfficial(){
+    protected boolean isOfficial() {
         return false;
     }
 
