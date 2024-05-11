@@ -20,15 +20,18 @@ public class FileUtils {
      */
     public static boolean copyAssetAndWrite(Context context, String fileName, String resPath) {
         try {
+            AssetManager assetManager = context.getAssets();
+            InputStream is = assetManager.open(fileName);
+
             File file = new File(resPath);
-            file.delete();
-            file.mkdirs();
+            if (!file.exists()){
+                file.mkdirs();
+            }
             File outFile = new File(file, fileName);
             if (outFile.exists()) {
                 outFile.delete();
             }
-            AssetManager assetManager = context.getAssets();
-            InputStream is = assetManager.open(fileName);
+
             FileOutputStream fos = new FileOutputStream(outFile);
             byte[] buffer = new byte[1024];
             int byteCount;
@@ -39,7 +42,7 @@ public class FileUtils {
             is.close();
             fos.close();
             return true;
-        } catch (IOException e) {
+        } catch (Exception e) {
             //e.printStackTrace();
             Logger.i(fileName+" is not exit! write fail! msg:"+e.getMessage());
         }

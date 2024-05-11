@@ -124,11 +124,12 @@ public abstract class AbstractApplicationImpl{
         AccessDynamicMgr.dynamicInstance().SetOutputLevel(3);
         boolean copyAccessConfig = FileUtils.copyAssetAndWrite(application, "access.config", resPath);
         boolean copyAccessIni = FileUtils.copyAssetAndWrite(application, "access_localization.ini", resPath);
-        boolean copyDevelopConfig = FileUtils.copyAssetAndWrite(application, "develop.config", resPath);
-
-        if (copyDevelopConfig){
-            Logger.i("develop.config write ok!");
-        }
+        /*
+            boolean copyDevelopConfig = FileUtils.copyAssetAndWrite(application, "develop.config", resPath);
+            if (copyDevelopConfig){
+                Logger.i("develop.config write ok!");
+            }
+        */
         FastSdk.copyCfg(copyAccessConfig,copyAccessIni);
         if (!copyAccessConfig || !copyAccessIni) {
             Logger.e("配置文件不存在!");
