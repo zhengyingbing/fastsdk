@@ -407,8 +407,17 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                             if (TextUtils.isEmpty(title)) {
                                 title = "提示";
                             }
+                            String sure = AccessFetchMgr.fetchInstance().LocalizationDes("sure");
+                            if (TextUtils.isEmpty(sure)) {
+                                sure = "确定";
+                            }
+                            String cancel = AccessFetchMgr.fetchInstance().LocalizationDes("cancel");
+                            if (TextUtils.isEmpty(cancel)) {
+                                cancel = "取消";
+                            }
                             CommonDialog commonDialog = new CommonDialog(mTopActivity);
-                            commonDialog.setTitle(title).setContent(message).setConfirmClickListener(() -> {
+                            commonDialog.setTitle(title).setContent(message).
+                                    setCancelBtnStr(sure).setConfirmClickListener(() -> {
                                 try {
                                     Class<?> bindClass = Class.forName("com.hoolai.oversea.activity.BindAccountActivity");
                                     AbsActivityManager.getInstance().finishActivity(bindClass);
@@ -418,7 +427,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                                     e.printStackTrace();
                                 }
                                 AccessDynamicMgr.dynamicInstance().FinishDialog();
-                            }).setCancelClickListener(new CommonDialog.OnCancelClickListener() {
+                            }).setCancelBtnStr(cancel).setCancelClickListener(new CommonDialog.OnCancelClickListener() {
                                 @Override
                                 public void cancel() {
                                     AccessDynamicMgr.dynamicInstance().CancelDialog();
