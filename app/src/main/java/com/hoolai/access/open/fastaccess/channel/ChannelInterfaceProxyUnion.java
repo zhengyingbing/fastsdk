@@ -417,7 +417,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                             }
                             CommonDialog commonDialog = new CommonDialog(mTopActivity);
                             commonDialog.setTitle(title).setContent(message).
-                                    setCancelBtnStr(sure).setConfirmClickListener(() -> {
+                                    setConfirmBtnStr(sure).setConfirmClickListener(() -> {
                                 try {
                                     Class<?> bindClass = Class.forName("com.hoolai.oversea.activity.BindAccountActivity");
                                     AbsActivityManager.getInstance().finishActivity(bindClass);
