@@ -67,7 +67,6 @@ import com.hoolai.access.open.fastaccess.interf.OaidHandler;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.AppUtils;
 import com.hoolai.access.open.fastaccess.utils.ClsUtils;
-import com.hoolai.access.open.fastaccess.utils.FileUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.NetUtils;
 import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
@@ -97,7 +96,7 @@ import java.util.regex.Pattern;
  * @desc: 渠道实现类（默认）
  * @date: 2021/10/20 17:20
  */
-public class ChannelInterfaceProxyDefault implements ChannelInterface{
+public class ChannelInterfaceProxyDefault implements ChannelInterface {
     private volatile String message = "";//来自JNI层的消息通知
     private Activity mTopActivity;//最顶层的Activity
     private boolean isShowedSplash;
@@ -114,7 +113,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
      */
     private static final String[] urlKeys = {"gameResourceUrl", "gameLoginServerUrl", "gameServerUrl"};
 
-    private boolean copyAccessConfig,copyAccessIni;
+    private boolean copyAccessConfig, copyAccessIni;
 
     public ChannelInterfaceProxyDefault(AbstractChannelInterfaceImpl abstractChannelInterface) {
     }
@@ -135,7 +134,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             if (Build.VERSION.SDK_INT >= TIRAMISU) {
                 int value = Context.class.getField("RECEIVER_NOT_EXPORTED").getInt(null);
                 activity.getApplicationContext().registerReceiver(receiver, filter, value);
-            }else{
+            } else {
                 activity.getApplicationContext().registerReceiver(receiver, filter);
             }
         } catch (Exception ignore) {
@@ -144,7 +143,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());
         mTopActivity = activity;
-        if (!isShowedSplash){
+        if (!isShowedSplash) {
             isShowedSplash = true;
             Intent intent = new Intent(activity, HLSplashActivity.class);
             intent.putExtra(HLSplashActivity.IS_GAME_APK, true);
@@ -198,29 +197,29 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         try {
             Intent intent = activity.getIntent();
             Uri uri = intent.getData();
-            if (uri != null){
+            if (uri != null) {
                 String secret = uri.getQueryParameter("secret");
                 String host = uri.getQueryParameter("host");
                 String port = uri.getQueryParameter("port");
                 String type = uri.getQueryParameter("type");
-                if (!TextUtils.isEmpty(secret) && !TextUtils.isEmpty(host) && !TextUtils.isEmpty(port)){
-                    Logger.e("secret：" + secret + "\nhost：" + host + "\nport：" + port+ "\ntype：" + type);
+                if (!TextUtils.isEmpty(secret) && !TextUtils.isEmpty(host) && !TextUtils.isEmpty(port)) {
+                    Logger.e("secret：" + secret + "\nhost：" + host + "\nport：" + port + "\ntype：" + type);
                     FastSdk.setProxy(TextUtils.isEmpty(type) ? 0 : 1, secret.replace(" ", "+"), host, port);
                     Logger.e("start print log..");
                     Logger.isDebug = true;
                 }
-            }else{
+            } else {
                 Logger.e("no proxy..");
             }
-        }catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
         if (!copyAccessConfig || !copyAccessIni) {
             Logger.e("配置文件不存在!");
             FastSdk.hlSystemListener.onInitFailed("初始化失败!配置文件不存在!");
-        }else{
+        } else {
             register(activity);
-            Logger.i("init setConfig --- "+Thread.currentThread().getName());
+            Logger.i("init setConfig --- " + Thread.currentThread().getName());
             AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, true);
         }
     }
@@ -253,11 +252,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         Logger.i("default.onRequestPermissionsResult");
-        for (String permission : permissions){
+        for (String permission : permissions) {
             boolean showDialog = SPUtils.getInstance().getStatus(permission + PermissionUtils.SHOW_REFUSED_TIP);
             Logger.i(permission + "是否显示拒绝提示框:" + showDialog);
             if (requestCode == permission.hashCode() && grantResults[0] != PackageManager.PERMISSION_GRANTED
-                    && showDialog){
+                    && showDialog) {
                 PermissionUtils.showDialog(mTopActivity, permission);
             }
             PermissionUtils.removePermission(permission);
@@ -309,7 +308,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
     @Override
     public void pay(PayParams payParams) {
-        Logger.i("default.pay:"+payParams.toString());
+        Logger.i("default.pay:" + payParams.toString());
         amount = Float.valueOf(payParams.getAmount()) / 100;
         PayInfo mPayInfo = new PayInfo();
         mPayInfo.setGoodsName(payParams.getItemName());
@@ -322,7 +321,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
             @Override
             public void run() {
-                Logger.i("check pay ---"+Thread.currentThread().getName());
+                Logger.i("check pay ---" + Thread.currentThread().getName());
                 AccessPayMgr.payInstance().CheckPay(mPayInfo);
             }
         });
@@ -331,57 +330,25 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void report(EventType eventType, PlayerInfo playerInfo) {
         Logger.d("default.report.PlayerInfo:" + playerInfo.toString());
-        try{
-            String extra = playerInfo.getExtra();
-            if (TextUtils.isEmpty(extra)){
-                return;
-            }
-//            if (!pattern.matcher(extra).find()){
-//                return;
-//            }
-            Map<String, String> map = new HashMap<>();
-            String[] pairs = extra.split(",");
-            for(String pair : pairs) {
-                String[] kv = pair.split(":");
-                map.put(kv[0].trim(), kv[1].trim());
-            }
-            for (String urlKey : urlKeys){
-                String urlValue = map.get(urlKey);
-                if (!TextUtils.isEmpty(urlValue) && !urlList.contains(urlValue)){
-                    ClsUtils.ping(urlValue);
-//                    try {
-//                        Class<?> cls = Class.forName("com.hoolai.access.open.fastaccess.utils.ClsUtils");
-//                        Method method = cls.getDeclaredMethod("ping", new Class[]{String.class});
-//                        method.invoke(cls.newInstance(), new Object[]{urlValue});
-//                    } catch (Exception e) {
-//                        e.printStackTrace();
-//                    }
-                    urlList.add(urlValue);
-                }
-            }
-        }catch (Exception ignore){
-
-        }
-
         Map<DataFlag, String> data = new HashMap<>();
-        data.put(DataFlag.ZONE_NAME,playerInfo.getZoneName());
-        data.put(DataFlag.ZONE_ID,playerInfo.getZoneId());
-        data.put(DataFlag.SERVER_NAME,playerInfo.getServerName());
-        data.put(DataFlag.SERVER_ID,playerInfo.getServerId());
-        data.put(DataFlag.ROLE_NAME,playerInfo.getRoleName());
-        data.put(DataFlag.ROLE_ID,playerInfo.getRoleId());
-        data.put(DataFlag.ROLE_LEVEL,playerInfo.getRoleLevel());
-        data.put(DataFlag.PARTYNAME,playerInfo.getPartyName());
-        data.put(DataFlag.VIP,playerInfo.getVip());
-        data.put(DataFlag.BALANCE,playerInfo.getBalance());
+        data.put(DataFlag.ZONE_NAME, playerInfo.getZoneName());
+        data.put(DataFlag.ZONE_ID, playerInfo.getZoneId());
+        data.put(DataFlag.SERVER_NAME, playerInfo.getServerName());
+        data.put(DataFlag.SERVER_ID, playerInfo.getServerId());
+        data.put(DataFlag.ROLE_NAME, playerInfo.getRoleName());
+        data.put(DataFlag.ROLE_ID, playerInfo.getRoleId());
+        data.put(DataFlag.ROLE_LEVEL, playerInfo.getRoleLevel());
+        data.put(DataFlag.PARTYNAME, playerInfo.getPartyName());
+        data.put(DataFlag.VIP, playerInfo.getVip());
+        data.put(DataFlag.BALANCE, playerInfo.getBalance());
         data.put(DataFlag.CLASSFIELD, playerInfo.getClassField());
         data.put(DataFlag.EXTRA, playerInfo.getExtra());
         data.put(DataFlag.PHYLUM, playerInfo.getPhylum());
         data.put(DataFlag.EXTEND_ACTION, playerInfo.getExtendAction());
         DataType dataType = DataType.dataFlag(eventType.getType());
-        Logger.i("开始报送：类型：" + eventType.getType() + "， 内容：" + data);
+        Logger.i("开始报送：类型：" + eventType.getDesc() + "， 内容：" + data);
         AccessDataMgr.dataInstance().SendData(dataType, data);
-        if (null != mTopActivity){
+        if (null != mTopActivity) {
             mTopActivity.runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
@@ -396,8 +363,36 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                             }).show();
                 }
             });
-        }else {
+        } else {
             ToastUtils.toast("mTopActivity是空的");
+        }
+
+        String extra = playerInfo.getExtra();
+        if (!TextUtils.isEmpty(extra)) {
+            clsTest(extra);
+        }
+    }
+
+    private void clsTest(String extra) {
+        try {
+            if (extra.contains("gameResourceUrl") || extra.contains("gameLoginServerUrl") || extra.contains("gameServerUrl")) {
+                Logger.i("start clsTest extra:" + extra);
+                Map<String, String> map = new HashMap<>();
+                String[] pairs = extra.split(",");
+                for (String pair : pairs) {
+                    String[] kv = pair.split(":");
+                    map.put(kv[0].trim(), kv[1].trim());
+                }
+                for (String urlKey : urlKeys) {
+                    String urlValue = map.get(urlKey);
+                    if (!TextUtils.isEmpty(urlValue) && !urlList.contains(urlValue)) {
+                        ClsUtils.ping(urlValue);
+                        urlList.add(urlValue);
+                    }
+                }
+            }
+        } catch (Exception exception) {
+            Logger.e("clsTest error:" + exception.getMessage());
         }
     }
 
@@ -409,7 +404,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void onConfigurationChanged(Activity activity, Configuration newConfig, Resources res) {
         Logger.i("default.onConfigurationChanged");
-        if (newConfig.fontScale != 1){
+        if (newConfig.fontScale != 1) {
             getResources(res);
         }
     }
@@ -421,7 +416,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
     @Override
     public boolean checkPermission(Activity activity, String permission, boolean showRefusedTip) {
-        if (activity == null){
+        if (activity == null) {
             Logger.i("default.checkPermission: Activity can not be null!");
             return false;
         }
@@ -430,7 +425,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
     @Override
     public void checkPermissions(Activity activity, String[] permissions, boolean showRefusedTip) {
-        if (activity == null){
+        if (activity == null) {
             Logger.i("checkPermission: Activity can not be null!");
         }
         PermissionUtils.checkPermissions(activity, permissions, showRefusedTip);
@@ -450,7 +445,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void queryGoodsInfo() {
         List<GoodsInfo> list = new ArrayList<>();
-        for (int i=1; i<6; i++){
+        for (int i = 1; i < 6; i++) {
             GoodsInfo info = new GoodsInfo();
             info.setItemName("商品" + i);
             info.setItemId("item_" + i);
@@ -470,9 +465,9 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     @Override
     public void setProxy(int type, String pwd, String host, String port) {
         Logger.i("设置代理setProxy：" + host);
-        if (type == 0){
+        if (type == 0) {
             AccessDynamicMgr.dynamicInstance().ConfigProxy(pwd, host, port);
-        }else if (type == 1){
+        } else if (type == 1) {
             AccessConfigMgr.cfgInstance().StartSocket(host, Integer.parseInt(port), pwd);
         }
     }
@@ -491,9 +486,9 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         SpannableStringBuilder ssb = new SpannableStringBuilder();
         ssb.append(message);
         Matcher matcher = pattern.matcher(str0);
-        try{
+        try {
             int i = 0;
-            while(matcher.find()){
+            while (matcher.find()) {
                 String url = map.get(String.valueOf(i));
                 String str = matcher.group();
                 ssb.setSpan(new ClickableSpan() {
@@ -503,6 +498,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 //                        dialog.setTitle(str).setWebUrl(url).show();
                         HLBrowserActivity.start(context, url);
                     }
+
                     @Override
                     public void updateDrawState(TextPaint ds) {
                         super.updateDrawState(ds);
@@ -510,10 +506,10 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                         ds.setUnderlineText(false);
                         ds.clearShadowLayer();
                     }
-                },  message.indexOf(str), message.indexOf(str) + str.length(),0);
+                }, message.indexOf(str), message.indexOf(str) + str.length(), 0);
                 i++;
             }
-        }catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
 
@@ -535,9 +531,9 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
     @Override
     public void share(Activity activity, ShareType shareType, ShareParams shareParams, HLShareListener shareListener) {
-        if (null != activity && null != shareType && null != shareParams && null != shareParams.getShareUrl()){
+        if (null != activity && null != shareType && null != shareParams && null != shareParams.getShareUrl()) {
             ToastUtils.toast("分享功能已正确接入，接入渠道包方可测试完整功能");
-        }else{
+        } else {
             ToastUtils.toast("请检查参数是否为空");
         }
     }
@@ -566,11 +562,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             @Override
             public void ReportData(NotifyData notifyData) {
                 Logger.i("收到报送回调: " + notifyData.getExtendAction());
-                if ("open_app".equals(notifyData.getExtendAction())){
+                if ("open_app".equals(notifyData.getExtendAction())) {
                     String udid = String.valueOf(notifyData.getGameData().get("udid"));
-                    if (TextUtils.isEmpty(udid) || "null".equalsIgnoreCase(udid)){
+                    if (TextUtils.isEmpty(udid) || "null".equalsIgnoreCase(udid)) {
                         Logger.i("注意：udid是null或'null'");
-                    }else{
+                    } else {
                         Logger.i("udid：" + udid);
                         CrashSightUtils.setUserId(udid);
                     }
@@ -587,13 +583,13 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
             @Override
             public void ShowSDKView(SdkViewFlag sdkViewFlag) {
-                TestLoginActivity.start(activity)  ;
+                TestLoginActivity.start(activity);
             }
 
             @Override
             public void PopAloneToast(String message) {
-                Logger.i("register callback CoreUINotify PopAloneToast:"+message);
-                if (TextUtils.isEmpty(message)){
+                Logger.i("register callback CoreUINotify PopAloneToast:" + message);
+                if (TextUtils.isEmpty(message)) {
                     return;
                 }
                 activity.runOnUiThread(() -> {
@@ -603,13 +599,13 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
             @Override
             public void PopViewToast(String message) {
-                Logger.i("register callback CoreUINotify PopViewToast:"+message);
-                if (TextUtils.isEmpty(message)){
+                Logger.i("register callback CoreUINotify PopViewToast:" + message);
+                if (TextUtils.isEmpty(message)) {
                     return;
                 }
-                Logger.i("popViewToast:"+message);
+                Logger.i("popViewToast:" + message);
                 activity.runOnUiThread(() -> ToastUtils.toast(message));
-                if (message.equals("授权信息不正确")){
+                if (message.equals("授权信息不正确")) {
                     FastSdk.hlAccountListener.onLoginFailed(message);
                 }
             }
@@ -619,23 +615,23 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                 DialogType type = dialog.getType();
                 message = dialog.getMap().get("message");
                 DialogService service = dialog.getService();
-                Logger.i("register callback dialog:"+ message+",type:"+type+",service:"+service);
+                Logger.i("register callback dialog:" + message + ",type:" + type + ",service:" + service);
 
-                if (service == DialogService.POLICY_AUTH){
+                if (service == DialogService.POLICY_AUTH) {
                     activity.runOnUiThread(() -> {
                         try {
                             showAgreementDialog(activity, dialog.getMap());
-                        }catch (Exception e){
+                        } catch (Exception e) {
                             CrashSightUtils.report(mTopActivity.getApplicationContext(), e);
                             Logger.i("关闭隐私弹框时异常：" + e.getMessage());
                         }
                     });
-                }else if (service == DialogService.COMMON_TIP){
+                } else if (service == DialogService.COMMON_TIP) {
                     mTopActivity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
                             String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
-                            if (TextUtils.isEmpty(title)){
+                            if (TextUtils.isEmpty(title)) {
                                 title = "提示";
                             }
                             CommonDialog commonDialog = new CommonDialog(mTopActivity);
@@ -643,7 +639,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                                 AccessDynamicMgr.dynamicInstance().FinishDialog();
                             });
 
-                            if (type == DialogType.NON_MODAL){
+                            if (type == DialogType.NON_MODAL) {
                                 commonDialog.setCancelClickListener(new CommonDialog.OnCancelClickListener() {
                                     @Override
                                     public void cancel() {
@@ -655,10 +651,10 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                         }
                     });
 
-                }else if (service == DialogService.REAL_AUTH_NAME){
+                } else if (service == DialogService.REAL_AUTH_NAME) {
                     //打开实名界面
 //                    mImpl.onRealName(activity);
-                }else if (service == DialogService.CHILD_ACCOUNT){
+                } else if (service == DialogService.CHILD_ACCOUNT) {
                     Logger.i("JNI通知开启小号HLSubAccountActivity界面");
                     //通知登录模块关闭登录界面
                     //closeLoginView();
@@ -669,8 +665,8 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                     //跳转到HLSubAccountActivity
 //                    }
                     return;
-                }else{
-                    if (TextUtils.isEmpty(message)){
+                } else {
+                    if (TextUtils.isEmpty(message)) {
                         message = "这里展示了一个message回调为空的dialog通知";
                     }
                     String finalMessage = message;
@@ -690,7 +686,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             public void ShowLoading(String message) {
                 Logger.i("show loading：" + message);
                 Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
-                Logger.i("当前栈顶Activity:"+mTopActivity.getClass());
+                Logger.i("当前栈顶Activity:" + mTopActivity.getClass());
                 activity.runOnUiThread(() -> {
                     LoadingManager.show(activity, message);
                 });
@@ -724,14 +720,14 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                 updateDeviceInfo(activity);
                 String oaid = SPUtils.getInstance().getStringValue("OAID");
                 Logger.i("缓存的oaid:" + oaid);
-                if (TextUtils.isEmpty(oaid)){
+                if (TextUtils.isEmpty(oaid)) {
                     SPUtils.getInstance().setStringValue("OAID", "0");
                     setOaid(activity);
                     setOaid(0);
-                }else if ("0".equals(oaid)){
+                } else if ("0".equals(oaid)) {
                     setOaid(activity);
                     setOaid(2000);
-                }else {
+                } else {
                     AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, oaid);
                 }
             }
@@ -769,19 +765,19 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         AccessConfigMgr.cfgInstance().Register(new CoreUserNotify() {
             @Override
             public void ChannelAuth(AccountType accountType) {
-                Logger.i("register ChannelAuth:"+accountType.toString());
+                Logger.i("register ChannelAuth:" + accountType.toString());
             }
 
             @Override
             public void LoginSuccess(UserInfo userInfo) {
-                Logger.i("register 登录成功:"+userInfo.toString());
+                Logger.i("register 登录成功:" + userInfo.toString());
                 //这里应该是去判断一下当前小号界面和登录界面是否已经关闭,如果未关闭需要执行关闭操作
 
                 try {
                     Logger.i("关闭登录和小号界面!");
                     TestLoginActivity.saveAccountInfo();
                     AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.open.fastaccess.channel.test.TestLoginActivity"));
-                }catch (ClassNotFoundException e) {
+                } catch (ClassNotFoundException e) {
                     e.printStackTrace();
                 }
                 LoginResult loginResult = new LoginResult();
@@ -790,7 +786,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                 loginResult.setChannelUid(userInfo.getChannelUid());
                 loginResult.setAccessToken(userInfo.getAccessToken());
                 loginResult.setChannel(userInfo.getChannel());
-                loginResult.setNickName(uid+"");
+                loginResult.setNickName(uid + "");
                 loginResult.setServerArea(userInfo.getServerArea());
                 CrashSightUtils.setUserId(loginResult.getUid() + "");
                 activity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginSuccess(loginResult));
@@ -798,7 +794,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
             @Override
             public void RefreshUser(UserInfo userInfo) {
-                Logger.i("RefreshUser:"+userInfo.toString());
+                Logger.i("RefreshUser:" + userInfo.toString());
             }
 
             @Override
@@ -818,7 +814,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
             @Override
             public void Binding(AccountType accountType, boolean result) {
-                Logger.i("Binding:"+accountType.toString());
+                Logger.i("Binding:" + accountType.toString());
             }
         });
 
@@ -826,7 +822,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         AccessConfigMgr.cfgInstance().Register(new CorePayNotify() {
             @Override
             public void CheckOk(List<PayType> payTypeList, PayInfo payInfo) {
-                Logger.i("checkOk:"+ JSON.toJSONString(payTypeList));
+                Logger.i("checkOk:" + JSON.toJSONString(payTypeList));
                 //拉起微信/支付宝支付界面
             }
 
@@ -879,7 +875,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             public void GoodsList(List<GoodsItem> items) {
                 List<GoodsInfo> products = new ArrayList<>();
                 GoodsInfo productInfo;
-                for (GoodsItem item : items){
+                for (GoodsItem item : items) {
                     productInfo = new GoodsInfo();
                     productInfo.setItemPrice(item.getItemPrice());
                     productInfo.setItemId(item.getItemId());
@@ -893,7 +889,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         });
     }
 
-    public synchronized void setOaid(Activity activity){
+    public synchronized void setOaid(Activity activity) {
         Logger.i("default.开始获取oaid");
         long startTime = System.currentTimeMillis();
         try {
@@ -902,9 +898,9 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             OaidHandler mHandler = new OaidHandler(str -> {
                 Logger.i("default callback oaid:" + str);
                 isOaidCallback = true;
-                if (TextUtils.isEmpty(str)){
+                if (TextUtils.isEmpty(str)) {
                     SPUtils.getInstance().setStringValue("OAID", str);
-                    if (System.currentTimeMillis() - startTime <= 2000){
+                    if (System.currentTimeMillis() - startTime <= 2000) {
                         if (!TextUtils.isEmpty(str)) {
                             AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
                         }
@@ -919,8 +915,8 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         }
     }
 
-    public void setOaid(int timeout){
-        if (timeout <= 2000){
+    public void setOaid(int timeout) {
+        if (timeout <= 2000) {
             Logger.i("default.检测oaid获取：" + timeout);
             try {
                 Thread.sleep(500);
@@ -952,22 +948,22 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         if (TextUtils.isEmpty(toLanguageTags)) {
             toLanguageTags = "zh-Hans-CN";
         }
-        if (toLanguageTags.contains(",")){
+        if (toLanguageTags.contains(",")) {
             toLanguageTags = toLanguageTags.split(",")[0];
         }
-        Logger.i("languageTags:"+toLanguageTags);
+        Logger.i("languageTags:" + toLanguageTags);
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Language, toLanguageTags);
     }
 
-    public static void initCrashSight(Context context){
+    public static void initCrashSight(Context context) {
         String areaUrl = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashServerUrl");
         String crashAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashSightId");
-        if (TextUtils.isEmpty(areaUrl) || TextUtils.isEmpty(crashAppId)){
+        if (TextUtils.isEmpty(areaUrl) || TextUtils.isEmpty(crashAppId)) {
             Logger.i("crash参数为空");
-        }else{
+        } else {
             Logger.i("crash初始化url：" + areaUrl);
             Logger.i("crash初始化appId：" + crashAppId);
-            if (context == null){
+            if (context == null) {
                 context = AbsActivityManager.getInstance().getCurrentActivity().getApplicationContext();
             }
             CrashSightUtils.init(context, areaUrl, crashAppId, false);
