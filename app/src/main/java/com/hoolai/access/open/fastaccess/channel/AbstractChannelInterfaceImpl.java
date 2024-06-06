@@ -264,7 +264,7 @@ public abstract class AbstractChannelInterfaceImpl {
         data.put(DataFlag.PHYLUM, playerInfo.getPhylum());
         data.put(DataFlag.EXTEND_ACTION, playerInfo.getExtendAction());
         DataType dataType = DataType.dataFlag(eventType.getType());
-        Logger.i("开始报送：类型：" + eventType.getType() + "， 内容：" + data);
+        Logger.i("开始报送：类型：" + eventType.getDesc() + "， 内容：" + data);
         AccessDataMgr.dataInstance().SendData(dataType, data);
 //        ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
 //            @Override
