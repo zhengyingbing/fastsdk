@@ -27,9 +27,9 @@ public class HLLoadingView extends View {
     //view的高度
     private int mHeight;
     //内圆半径
-    private int insideRadius = 26;
+    private int insideRadius = 9;
     //线条长度
-    private int mLineLength = 20;
+    private int mLineLength = 7;
     //线条个数 默认12条
     private int mLineCount = 8;
     //loading与文字上下间距
@@ -51,6 +51,8 @@ public class HLLoadingView extends View {
     //动画
     private ValueAnimator mValueAnimator;
 
+    private Context mContext;
+
     public HLLoadingView(Context context) {
         this(context, null);
     }
@@ -61,6 +63,7 @@ public class HLLoadingView extends View {
 
     public HLLoadingView(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
+        mContext = context;
         initPaint();
         initColor();
     }
@@ -92,9 +95,9 @@ public class HLLoadingView extends View {
         mLinePaint.setStrokeJoin(Paint.Join.ROUND);
         mLinePaint.setStrokeCap(Paint.Cap.ROUND);
 
-        mTextPaint.setTextSize(36);
+        mTextPaint.setTextSize(dp2px(mContext, 16));
         mTextPaint.setAntiAlias(true);
-        mTextPaint.setTypeface(Typeface.DEFAULT_BOLD);
+        mTextPaint.setTypeface(Typeface.DEFAULT);
         mTextPaint.setTextAlign(Paint.Align.CENTER);
         mTextPaint.setColor(Color.parseColor("#eeeeee"));
     }
@@ -109,9 +112,9 @@ public class HLLoadingView extends View {
         // 使宽高保持一致
         mHeight = mWidth = Math.min(mWidth, mHeight);
         //设置间距
-        distance = mHeight - 50;
+        distance = mHeight - dp2px(getContext(), 17);
         // 获取线圆角及宽度
-        mLineBold = 12;
+        mLineBold = dp2px(mContext, 4);
         // 设置线的圆角及宽度
         mLinePaint.setStrokeWidth(mLineBold);
         setMeasuredDimension(mWidth, mHeight);
@@ -159,7 +162,7 @@ public class HLLoadingView extends View {
         RectF rectF = new RectF(0, 0, mWidth, mHeight);
         canvas.drawRoundRect(rectF, 20, 20, mBgPaint);
         float customHeight = mHeight / 3f;
-        if (!TextUtils.isEmpty(mText)){
+        if (!TextUtils.isEmpty(mText)) {
             canvas.drawText(mText, rectF.centerX(), distance, mTextPaint);
         } else {
             customHeight = mHeight / 2f;
@@ -172,7 +175,8 @@ public class HLLoadingView extends View {
             // 设置颜色
             mLinePaint.setColor(mColors[index]);
             // 绘制线条 mWidth/2表示居中显示
-            canvas.drawLine(mWidth / 2f, customHeight + insideRadius, mWidth / 2f, customHeight + insideRadius + mLineLength, mLinePaint);
+            canvas.drawLine(mWidth / 2f, customHeight + dp2px(mContext, insideRadius),
+                    mWidth / 2f, customHeight + dp2px(mContext, insideRadius) + dp2px(mContext, mLineLength), mLinePaint);
             // 旋转角度
             canvas.rotate(360f / mLineCount, mWidth / 2f, customHeight);
         }
