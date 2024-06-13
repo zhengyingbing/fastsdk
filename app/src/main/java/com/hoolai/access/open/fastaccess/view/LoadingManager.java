@@ -19,8 +19,11 @@ public class LoadingManager {
             if (activity==null){
                 return;
             }
-            WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-                    dp2px(activity, 80), dp2px(activity, 80),
+            int width = dp2px(activity, 80);
+            if (message.getBytes().length > 16){
+                width = dp2px(activity, 100);
+            }
+            WindowManager.LayoutParams params = new WindowManager.LayoutParams(width, width,
                     WindowManager.LayoutParams.TYPE_APPLICATION,
                     WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                     PixelFormat.TRANSLUCENT);

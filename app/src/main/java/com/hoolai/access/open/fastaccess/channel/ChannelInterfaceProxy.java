@@ -1,5 +1,7 @@
 package com.hoolai.access.open.fastaccess.channel;
 
+import static java.util.regex.Pattern.compile;
+
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -26,8 +28,6 @@ import com.access.platform.library.AccessFetchMgr;
 import com.access.platform.library.model.AppStatus;
 import com.access.platform.library.model.DynamicType;
 import com.access.platform.library.model.MethodInvoke;
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
@@ -35,7 +35,6 @@ import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.interf.OaidHandler;
 import com.hoolai.access.open.fastaccess.utils.AppUtils;
 import com.hoolai.access.open.fastaccess.utils.ClsUtils;
-import com.hoolai.access.open.fastaccess.utils.FileUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.NetUtils;
 import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
@@ -65,8 +64,6 @@ import java.util.regex.Pattern;
 public abstract class ChannelInterfaceProxy implements ChannelInterface {
 
     AbstractChannelInterfaceImpl mImpl;
-    private boolean isOaidCallback;
-    private static final Pattern pattern = Pattern.compile("([\\w\\.]+:[\\w\\.@\\\\]+,)*([\\w\\.]+:[\\w\\.@\\\\]+)");
     /**
      * 缓存网络探测过的url
      */
@@ -125,7 +122,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             Class<?> callback = Class.forName("com.hoolai.access.oaid.OaidInterface");
             OaidHandler mHandler = new OaidHandler(str -> {
                 Logger.i("ChannelInterfaceProxy.callback oaid:" + str);
-                isOaidCallback = true;
                 if (!TextUtils.isEmpty(str)){
                     SPUtils.getInstance().setStringValue("OAID", str);
                     if (System.currentTimeMillis() - startTime <= 2000){
@@ -376,7 +372,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         String str0 = message.replace(message.substring(0, message.indexOf("，") + 1), "");
         SpannableStringBuilder ssb = new SpannableStringBuilder();
         ssb.append(message);
-        Pattern pattern = Pattern.compile("《(.*?)》");
+        Pattern pattern = compile("《(.*?)》");
         Matcher matcher = pattern.matcher(str0);
         try{
             int i = 0;
