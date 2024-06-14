@@ -272,9 +272,13 @@ public class FastSdk {
         return getChannelInterface().checkPermission(activity, permission, false);
     }
 
-    //当该权限不影响功能运行时，值为false，表示不显示拒绝提示框
-    /*
-    单个权限申请，被拒绝后设置是否弹出提示框
+    /**
+     * 单个权限申请，被拒绝后设置是否弹出提示框
+     * 当该权限不影响功能运行时，值为false，表示不显示拒绝提示框
+     * @param activity
+     * @param permission
+     * @param showRefusedTip
+     * @return 返回授权结果
      */
     public static boolean checkPermission(Activity activity, String permission, boolean showRefusedTip){
         Logger.data(TAG, "FastSdk.checkPermission - " + permission + ", showRefusedTip: " + showRefusedTip);
@@ -293,6 +297,7 @@ public class FastSdk {
     }
 
     //第三方分享
+    @Deprecated
     public static void share(Activity activity, ShareType shareType, ShareParams shareParams){
         Logger.data(TAG, "share params - " + shareType.getDesc() + ", " + shareParams.toString());
         activity.runOnUiThread(new Runnable() {

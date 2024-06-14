@@ -100,7 +100,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     private volatile String message = "";//来自JNI层的消息通知
     private Activity mTopActivity;//最顶层的Activity
     private boolean isShowedSplash;
-    private boolean isOaidCallback;
     private float amount;
     private static final Pattern pattern = Pattern.compile("《(.*?)》");
     private static final int TIRAMISU = 33;
@@ -910,7 +909,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             Class<?> callback = Class.forName("com.hoolai.access.oaid.OaidInterface");
             OaidHandler mHandler = new OaidHandler(str -> {
                 Logger.i("default callback oaid:" + str);
-                isOaidCallback = true;
                 if (TextUtils.isEmpty(str)) {
                     SPUtils.getInstance().setStringValue("OAID", str);
                     if (System.currentTimeMillis() - startTime <= 2000) {

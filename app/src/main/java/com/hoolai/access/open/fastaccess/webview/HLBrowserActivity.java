@@ -45,6 +45,7 @@ public class HLBrowserActivity extends Activity {
         });
         webView.loadUrl(url);
         WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
         settings.setTextZoom(100);//缩放比例
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
