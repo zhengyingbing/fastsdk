@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
@@ -12,6 +13,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.ImageView;
 
+import com.hoolai.access.open.R;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
@@ -43,6 +45,7 @@ public class HLBrowserActivity extends Activity {
                 finish();
             }
         });
+        webView.setBackgroundColor(getResources().getColor(R.color.hl_account_trans));
         webView.loadUrl(url);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -50,6 +53,9 @@ public class HLBrowserActivity extends Activity {
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
         settings.setAllowContentAccess(true);
+        settings.setDomStorageEnabled(true);
+        settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+
         webView.setWebViewClient(new WebViewClient(){
 
             @Override
