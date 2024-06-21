@@ -340,12 +340,18 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                         }
                     });
                 } else if (service == DialogService.COMMON_TIP) {
-                    try {
                         Logger.i("关闭登录页面");
-                        AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLAccountActivity"));
-                    } catch (ClassNotFoundException e) {
-                        Logger.i("未找到HLAccountActivity类：" + e.getMessage());
-                    }
+                        activity.runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                try {
+                                    AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLAccountActivity"));
+                                } catch (ClassNotFoundException e) {
+                                    Logger.i("未找到HLAccountActivity类：" + e.getMessage());
+                                }
+                            }
+                        });
+
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -592,8 +598,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             public void LoginSuccess(UserInfo userInfo) {
                 Logger.i("register 登录成功:" + userInfo.toString());
                 //这里应该是去判断一下当前小号界面和登录界面是否已经关闭,如果未关闭需要执行关闭操作
-                closeLoginView();
                 activity.runOnUiThread(() -> {
+                    closeLoginView();
                     mImpl.loginSuccess(userInfo);
                     CrashSightUtils.setUserId(userInfo.getUid() + "");
                 });
