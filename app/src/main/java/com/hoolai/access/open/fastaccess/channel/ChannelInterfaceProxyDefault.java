@@ -710,19 +710,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
             @Override
             public void LoadSystemSuccess() {
-                String message = "欢迎使用重构官网竖屏，在您使用前，请认真阅读《用户服务协议》、《隐私政策》、《三方信息共享清单》、《儿童隐私保护指引》、《条文1》、《条文2》，以了解我们的服务内容和我们在手机和使用您相关个人信息时的处理规则";
-                Map<String, String> map = new HashMap<>();
-                map.put("message", message);
-                Logger.i("register callback dialog:" + message);
-
-                    activity.runOnUiThread(() -> {
-                        try {
-                            showAgreementDialog(activity, map);
-                        } catch (Exception e) {
-                            CrashSightUtils.report(mTopActivity.getApplicationContext(), e);
-                            Logger.i("关闭隐私弹框时异常：" + e.getMessage());
-                        }
-                    });
                 Logger.i("LoadSystemSuccess");
                 //与隐私弹框时机相同，但只回调其中一个
                 initCrashSight(activity.getApplicationContext());
