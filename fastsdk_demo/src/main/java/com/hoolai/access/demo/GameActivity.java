@@ -385,7 +385,7 @@ public class GameActivity extends Activity {
             Toast.makeText(this, "请先进服!", Toast.LENGTH_SHORT).show();
             return;
         }
-        String itemId = "1";
+        String itemId = "goodId_demo_"+amount;
         if (gameId == 3007){
             itemId = "qin_gift_" + amount / 100 + "_gn";
         }
@@ -395,7 +395,8 @@ public class GameActivity extends Activity {
         payParams.setItemName("钻石");//购买物品名称
         payParams.setAmount(amount);//金额(分)
         payParams.setCount(1);//购买商品数量，例如50元宝，传值50
-        payParams.setCallbackInfo("{\"sid\":\"18583\", \"oid\":\"2615334114762293248\", \"rid\":\"658189921338011648\", \"pid\":\"qin_gift_6_gn\"}");//扩展信息，回调时原样返回,因为各渠道回调参数限制不一致。回调参数暂时只支持长度50。callBackInfo中不要使用这些符号：“|”、“=”、“+”、“/”。
+//        payParams.setCallbackInfo("{\"sid\":\"18583\", \"oid\":\"2615334114762293248\", \"rid\":\"658189921338011648\", \"pid\":\"qin_gift_6_gn\"}");//扩展信息，回调时原样返回,因为各渠道回调参数限制不一致。回调参数暂时只支持长度50。callBackInfo中不要使用这些符号：“|”、“=”、“+”、“/”。
+        payParams.setCallbackInfo(System.currentTimeMillis()+"");//扩展信息，回调时原样返回,因为各渠道回调参数限制不一致。回调参数暂时只支持长度50。callBackInfo中不要使用这些符号：“|”、“=”、“+”、“/”。
         payParams.setCurrency("CNY");//国内可不传或CNY
 //        payParams.setNotifyUrl("https://sdkhub-test.webapp.163.com/api/v1/test/notify/aebfw63ihmaaaaab");
 //        payParams.setNotifyUrl("");

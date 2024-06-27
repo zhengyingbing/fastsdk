@@ -1,9 +1,12 @@
 package com.hoolai.access.open.fastaccess.channel;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -692,6 +695,31 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     }
                     mImpl.queryGoodsInfo(products);
                 });
+            }
+
+            @Override
+            public void OpenPay(String s) {
+                try{
+                    if (TextUtils.isEmpty(s)) {
+                        Logger.i("check browser s is null!");
+                        return;
+                    }
+                    activity.runOnUiThread(new Runnable() {
+                        @SuppressLint("QueryPermissionsNeeded")
+                        @Override
+                        public void run() {
+                            Logger.i("start browser:" + s);
+                            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(s));
+                            if (intent.resolveActivity(activity.getPackageManager()) != null) {
+                                activity.startActivity(intent);
+                            } else {
+                                Logger.i("start browser error!");
+                            }
+                        }
+                    });
+                }catch (Exception e){
+                    Logger.e("start browser error! e:" + e.getMessage());
+                }
             }
         });
     }
