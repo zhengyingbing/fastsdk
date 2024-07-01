@@ -108,6 +108,9 @@ public class HLLoadingView extends View {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
         // 获取view的宽度 默认40dp
         mWidth = (int)mTextPaint.measureText(mText) + 40;
+        if(mWidth < dp2px(getContext(), 80)){
+            mWidth = getViewSize(dp2px(getContext(), 80), heightMeasureSpec);
+        }
         DisplayMetrics dm = getResources().getDisplayMetrics();
         if (mWidth > dm.widthPixels){
             mWidth = dm.widthPixels;
