@@ -28,7 +28,6 @@ import com.access.platform.library.AccessFetchMgr;
 import com.access.platform.library.model.AppStatus;
 import com.access.platform.library.model.DynamicType;
 import com.access.platform.library.model.MethodInvoke;
-import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
@@ -125,7 +124,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
                 if (!TextUtils.isEmpty(str)){
                     SPUtils.getInstance().setStringValue("OAID", str);
                     if (System.currentTimeMillis() - startTime <= 2000){
-                        CrashSightUtils.setUserId(str);
+                        //CrashSightUtils.setUserId(str);
                         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
                         mImpl.mOaid = str;
                     }
@@ -503,7 +502,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             if (context == null){
                 context = AbsActivityManager.getInstance().getCurrentActivity().getApplicationContext();
             }
-            CrashSightUtils.init(context, areaUrl, crashAppId, false);
+            //CrashSightUtils.init(context, areaUrl, crashAppId, false);
         }
     }
 }
