@@ -20,9 +20,6 @@ public class LoadingManager {
                 return;
             }
             int width = dp2px(activity, 80);
-            if (message.getBytes().length > 16){
-                width = dp2px(activity, 100);
-            }
             WindowManager.LayoutParams params = new WindowManager.LayoutParams(width, width,
                     WindowManager.LayoutParams.TYPE_APPLICATION,
                     WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE | WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,

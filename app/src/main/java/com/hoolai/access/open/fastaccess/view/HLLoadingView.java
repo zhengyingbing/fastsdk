@@ -10,6 +10,7 @@ import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.text.TextUtils;
 import android.util.AttributeSet;
+import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.View;
 import android.view.animation.LinearInterpolator;
@@ -106,11 +107,18 @@ public class HLLoadingView extends View {
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
         // 获取view的宽度 默认40dp
-        mWidth = getViewSize(dp2px(getContext(), 80), widthMeasureSpec);
+        mWidth = (int)mTextPaint.measureText(mText) + 40;
+        if(mWidth < dp2px(getContext(), 80)){
+            mWidth = getViewSize(dp2px(getContext(), 80), heightMeasureSpec);
+        }
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        if (mWidth > dm.widthPixels){
+            mWidth = dm.widthPixels;
+        }
         // 获取view的高度 默认40dp
         mHeight = getViewSize(dp2px(getContext(), 80), heightMeasureSpec);
         // 使宽高保持一致
-        mHeight = mWidth = Math.min(mWidth, mHeight);
+//        mHeight = mWidth = Math.min(mWidth, mHeight);
         //设置间距
         distance = mHeight - dp2px(getContext(), 17);
         // 获取线圆角及宽度
@@ -163,6 +171,14 @@ public class HLLoadingView extends View {
         canvas.drawRoundRect(rectF, 20, 20, mBgPaint);
         float customHeight = mHeight / 3f;
         if (!TextUtils.isEmpty(mText)) {
+//            float len = mTextPaint.measureText(mText);
+//            float screenWidth = mContext.getResources().getDisplayMetrics().widthPixels;
+//            if (len > screenWidth){
+//                String ellipsis = "...";
+//                float len2 = mTextPaint.measureText(ellipsis);
+//                float maxWidth = screenWidth - len2;
+//
+//            }
             canvas.drawText(mText, rectF.centerX(), distance, mTextPaint);
         } else {
             customHeight = mHeight / 2f;
