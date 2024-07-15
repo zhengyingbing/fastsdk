@@ -52,7 +52,6 @@ import com.access.platform.library.model.notify.CoreUINotify;
 import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
-import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
@@ -567,7 +566,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                         Logger.i("注意：udid是null或'null'");
                     } else {
                         Logger.i("udid：" + udid);
-                        CrashSightUtils.setUserId(udid);
+                        //CrashSightUtils.setUserId(udid);
                     }
                 }
             }
@@ -621,7 +620,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                         try {
                             showAgreementDialog(activity, dialog.getMap());
                         } catch (Exception e) {
-                            CrashSightUtils.report(mTopActivity.getApplicationContext(), e);
+                            //CrashSightUtils.report(mTopActivity.getApplicationContext(), e);
                             Logger.i("关闭隐私弹框时异常：" + e.getMessage());
                         }
                     });
@@ -710,19 +709,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
             @Override
             public void LoadSystemSuccess() {
-                String message = "欢迎使用重构官网竖屏，在您使用前，请认真阅读《用户服务协议》、《隐私政策》、《三方信息共享清单》、《儿童隐私保护指引》、《条文1》、《条文2》，以了解我们的服务内容和我们在手机和使用您相关个人信息时的处理规则";
-                Map<String, String> map = new HashMap<>();
-                map.put("message", message);
-                Logger.i("register callback dialog:" + message);
-
-                    activity.runOnUiThread(() -> {
-                        try {
-                            showAgreementDialog(activity, map);
-                        } catch (Exception e) {
-                            CrashSightUtils.report(mTopActivity.getApplicationContext(), e);
-                            Logger.i("关闭隐私弹框时异常：" + e.getMessage());
-                        }
-                    });
                 Logger.i("LoadSystemSuccess");
                 //与隐私弹框时机相同，但只回调其中一个
                 initCrashSight(activity.getApplicationContext());
@@ -800,7 +786,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                 loginResult.setChannel(userInfo.getChannel());
                 loginResult.setNickName(uid + "");
                 loginResult.setServerArea(userInfo.getServerArea());
-                CrashSightUtils.setUserId(loginResult.getUid() + "");
+                //CrashSightUtils.setUserId(loginResult.getUid() + "");
                 activity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginSuccess(loginResult));
             }
 
@@ -898,6 +884,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                 }
                 FastSdk.hlPaymentListener.onQuerySuccess(products);
             }
+
+            @Override
+            public void OpenPay(String s) {
+
+            }
         });
     }
 
@@ -977,7 +968,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             if (context == null) {
                 context = AbsActivityManager.getInstance().getCurrentActivity().getApplicationContext();
             }
-            CrashSightUtils.init(context, areaUrl, crashAppId, false);
+            //CrashSightUtils.init(context, areaUrl, crashAppId, false);
         }
     }
 }

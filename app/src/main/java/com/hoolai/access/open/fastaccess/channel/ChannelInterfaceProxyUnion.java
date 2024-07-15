@@ -6,7 +6,6 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Handler;
-import android.os.Looper;
 import android.text.TextUtils;
 import android.widget.Toast;
 
@@ -41,7 +40,6 @@ import com.access.platform.library.model.notify.CoreUINotify;
 import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
-import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelDeepLinkListener;
@@ -169,7 +167,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 try {
                     showAgreementDialog(mImpl.mActivity, map);
                 } catch (Exception e) {
-                    CrashSightUtils.report(mImpl.mActivity.getApplicationContext(), e);
                     Logger.i("关闭隐私弹框时异常：" + e.getMessage());
                 }
             }
@@ -261,7 +258,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                         Logger.i("注意：udid是null或'null'");
                     } else {
                         Logger.i("udid：" + udid);
-                        CrashSightUtils.setUserId(udid);
+                        //CrashSightUtils.setUserId(udid);
                     }
                 }
 
@@ -340,12 +337,18 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                         }
                     });
                 } else if (service == DialogService.COMMON_TIP) {
-                    try {
                         Logger.i("关闭登录页面");
-                        AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLAccountActivity"));
-                    } catch (ClassNotFoundException e) {
-                        Logger.i("未找到HLAccountActivity类：" + e.getMessage());
-                    }
+                        activity.runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                try {
+                                    AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLAccountActivity"));
+                                } catch (ClassNotFoundException e) {
+                                    Logger.i("未找到HLAccountActivity类：" + e.getMessage());
+                                }
+                            }
+                        });
+
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -510,7 +513,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     setOaid(2000);
                 } else {
                     mImpl.mOaid = oaid;
-                    CrashSightUtils.setUserId(oaid);
+                    //CrashSightUtils.setUserId(oaid);
                     AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, oaid);
                 }
 
@@ -592,10 +595,10 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             public void LoginSuccess(UserInfo userInfo) {
                 Logger.i("register 登录成功:" + userInfo.toString());
                 //这里应该是去判断一下当前小号界面和登录界面是否已经关闭,如果未关闭需要执行关闭操作
-                closeLoginView();
                 activity.runOnUiThread(() -> {
+                    closeLoginView();
                     mImpl.loginSuccess(userInfo);
-                    CrashSightUtils.setUserId(userInfo.getUid() + "");
+                    //CrashSightUtils.setUserId(userInfo.getUid() + "");
                 });
             }
 
@@ -686,6 +689,11 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     }
                     mImpl.queryGoodsInfo(products);
                 });
+            }
+
+            @Override
+            public void OpenPay(String s) {
+
             }
         });
     }

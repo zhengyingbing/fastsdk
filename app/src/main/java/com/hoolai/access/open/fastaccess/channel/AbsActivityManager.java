@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.Application;
 import android.os.Build;
 import android.os.Bundle;
+
 import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.model.AppStatus;
 import com.hoolai.access.open.fastaccess.utils.Logger;
@@ -44,12 +45,13 @@ public class AbsActivityManager {
             application.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
                 @Override
                 public void onActivityCreated(Activity activity, Bundle savedInstanceState) {
-                    Logger.i("监听到进入了新的activity:"+activity.getClass());
+                    Logger.i("监听到进入了新的activity:" + activity.getClass());
                 }
+
                 @Override
                 public void onActivityStarted(Activity activity) {
                     //判断是否点击过home键，未点过则忽略
-                    if(HomeKeyReceiver.isBackHome){
+                    if (HomeKeyReceiver.isBackHome) {
                         Logger.i("程序进入前台");
                         AccessDynamicMgr.dynamicInstance().AppStatus(AppStatus.ACTIVE);
                         HomeKeyReceiver.isBackHome = false;
@@ -79,7 +81,7 @@ public class AbsActivityManager {
 
                 @Override
                 public void onActivityDestroyed(Activity activity) {
-                    Logger.i("监听到Activity被销毁:"+activity.getClass());
+                    Logger.i("监听到Activity被销毁:" + activity.getClass());
                     if (mActivitys != null && !mActivitys.isEmpty()) {
                         if (mActivitys.contains(activity)) {
                             pushActivity(activity);
@@ -96,8 +98,8 @@ public class AbsActivityManager {
      * @param activity
      */
     public void popActivity(Activity activity) {
-        Logger.i("添加Activity:"+activity.getClass());
-        if (!mActivitys.contains(activity)){
+        Logger.i("添加Activity:" + activity.getClass());
+        if (!mActivitys.contains(activity)) {
             mActivitys.add(activity);
         }
     }
@@ -118,8 +120,11 @@ public class AbsActivityManager {
      */
     public Activity getCurrentActivity() {
         if (mActivitys != null && !mActivitys.isEmpty()) {
-            Activity activity = mActivitys.get(mActivitys.size() - 1);
-            return activity;
+            if (mActivitys.size() == 1) {
+                return mActivitys.get(0);
+            } else {
+                return mActivitys.get(mActivitys.size() - 1);
+            }
         }
         return null;
     }
@@ -129,8 +134,11 @@ public class AbsActivityManager {
      */
     public void finishCurrentActivity() {
         if (mActivitys != null && !mActivitys.isEmpty()) {
-            Activity activity = mActivitys.get(mActivitys.size() - 1);
-            finishActivity(activity);
+            if (mActivitys.size() == 1) {
+                finishActivity(mActivitys.get(0));
+            } else {
+                finishActivity(mActivitys.get(mActivitys.size() - 1));
+            }
         }
     }
 
@@ -146,7 +154,6 @@ public class AbsActivityManager {
                 LoadingManager.hide();
                 mActivitys.remove(activity);
                 activity.finish();
-                activity = null;
             }
         }
     }
@@ -159,9 +166,15 @@ public class AbsActivityManager {
     public void finishActivity(Class<?> cls) {
         Logger.i("关闭Activity界面:" + cls);
         if (mActivitys != null && !mActivitys.isEmpty()) {
-            for (int i = mActivitys.size() - 1; i >= 0; i--) {
-                if (mActivitys.get(i).getClass().equals(cls)) {
-                    finishActivity(mActivitys.get(i));
+            if (mActivitys.size() == 1) {
+                if (mActivitys.get(0).getClass().equals(cls)) {
+                    finishActivity(mActivitys.get(0));
+                }
+            } else {
+                for (int i = mActivitys.size() - 1; i >= 0; i--) {
+                    if (mActivitys.get(i).getClass().equals(cls)) {
+                        finishActivity(mActivitys.get(i));
+                    }
                 }
             }
         }
@@ -172,15 +185,14 @@ public class AbsActivityManager {
      */
     public void finishAllActivity() {
         if (mActivitys != null) {
-            for (Activity activity :
-                    mActivitys) {
+            for (Activity activity : mActivitys) {
                 finishActivity(activity);
             }
         }
         mActivitys.clear();
     }
 
-    public List<Activity> getAllActivities(){
+    public List<Activity> getAllActivities() {
         return mActivitys;
     }
 }
