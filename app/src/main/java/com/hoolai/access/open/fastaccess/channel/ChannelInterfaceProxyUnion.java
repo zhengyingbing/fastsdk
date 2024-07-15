@@ -40,7 +40,6 @@ import com.access.platform.library.model.notify.CoreUINotify;
 import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
-import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelDeepLinkListener;
@@ -168,7 +167,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 try {
                     showAgreementDialog(mImpl.mActivity, map);
                 } catch (Exception e) {
-                    CrashSightUtils.report(mImpl.mActivity.getApplicationContext(), e);
                     Logger.i("关闭隐私弹框时异常：" + e.getMessage());
                 }
             }
@@ -260,7 +258,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                         Logger.i("注意：udid是null或'null'");
                     } else {
                         Logger.i("udid：" + udid);
-                        CrashSightUtils.setUserId(udid);
+                        //CrashSightUtils.setUserId(udid);
                     }
                 }
 
@@ -515,7 +513,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     setOaid(2000);
                 } else {
                     mImpl.mOaid = oaid;
-                    CrashSightUtils.setUserId(oaid);
+                    //CrashSightUtils.setUserId(oaid);
                     AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, oaid);
                 }
 
@@ -600,7 +598,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 activity.runOnUiThread(() -> {
                     closeLoginView();
                     mImpl.loginSuccess(userInfo);
-                    CrashSightUtils.setUserId(userInfo.getUid() + "");
+                    //CrashSightUtils.setUserId(userInfo.getUid() + "");
                 });
             }
 
@@ -691,6 +689,11 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     }
                     mImpl.queryGoodsInfo(products);
                 });
+            }
+
+            @Override
+            public void OpenPay(String s) {
+
             }
         });
     }
