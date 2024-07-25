@@ -44,11 +44,11 @@ dependencies {
     def dependencies = ext.dependencies
     implementation dependencies.fastjson
     implementation dependencies.accessNative
-    //implementation dependencies.hoolaiCrash
+    implementation dependencies.hoolaiCrash
     if (ext.isUseLocalLibs){
         implementation project(':uTools')
         implementation project(":logTag")
-        //implementation project(':exCrash')
+//        implementation project(':exCrash')
         implementation project(':hotfix')
     }else{
         //注意远程依赖库的版本
