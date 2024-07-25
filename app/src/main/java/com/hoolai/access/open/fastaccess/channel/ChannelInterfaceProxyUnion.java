@@ -244,7 +244,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             ApplicationInfo applicationInfo = activity.getPackageManager().getApplicationInfo(activity.getPackageName(), 0);
             String applicationName = (String) activity.getPackageManager().getApplicationLabel(applicationInfo);
             AccessDynamicMgr.dynamicInstance().UpdateAppInfo(AppInfoType.AppName, applicationName);
-            Logger.i("上传应用名称");
+            AccessDynamicMgr.dynamicInstance().UpdateAppInfo(AppInfoType.AppBundleId, applicationInfo.packageName);
         } catch (PackageManager.NameNotFoundException e) {
             e.printStackTrace();
         }
