@@ -349,6 +349,10 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AppVersion, SysUtil.getAppVersionName(activity.getApplicationContext()));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.SdkVersion, VersionUtils.getSdkVersion(activity));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Network, NetUtils.getNetWorkState(activity));
+        String androidId = SysUtil.getAndroidId(activity);
+        if (!TextUtils.isEmpty(androidId)) {
+            AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AndroidId, androidId);
+        }
         Logger.i("网络类型 == " + NetUtils.getNetWorkState(activity));
         LocaleList locales;
         String toLanguageTags = null;

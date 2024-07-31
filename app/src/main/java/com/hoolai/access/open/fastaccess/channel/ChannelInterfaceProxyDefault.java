@@ -97,7 +97,7 @@ import java.util.regex.Pattern;
  * @desc: 渠道实现类（默认）
  * @date: 2021/10/20 17:20
  */
-public class ChannelInterfaceProxyDefault implements ChannelInterface{
+public class ChannelInterfaceProxyDefault implements ChannelInterface {
     private volatile String message = "";//来自JNI层的消息通知
     private Activity mTopActivity;//最顶层的Activity
     private boolean isShowedSplash;
@@ -113,7 +113,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
      */
     private static final String[] urlKeys = {"gameResourceUrl", "gameLoginServerUrl", "gameServerUrl"};
 
-    private boolean copyAccessConfig,copyAccessIni;
+    private boolean copyAccessConfig, copyAccessIni;
 
     public ChannelInterfaceProxyDefault(AbstractChannelInterfaceImpl abstractChannelInterface) {
     }
@@ -255,8 +255,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         for (String permission : permissions) {
             boolean showDialog = SPUtils.getInstance().getStatus(permission + PermissionUtils.SHOW_REFUSED_TIP);
             Logger.i(permission + "是否显示拒绝提示框:" + showDialog);
-            if (requestCode == permission.hashCode() && grantResults[0] != PackageManager.PERMISSION_GRANTED
-                    && showDialog) {
+            if (requestCode == permission.hashCode() && grantResults[0] != PackageManager.PERMISSION_GRANTED && showDialog) {
                 PermissionUtils.showDialog(mTopActivity, permission);
             }
             PermissionUtils.removePermission(permission);
@@ -291,19 +290,17 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
     public void exit() {
         Logger.i("default.exit");
         CommonDialog dialog = new CommonDialog(mTopActivity);
-        dialog.setTitle("提示").setContent("请选择退出方式~")
-                .setCancelBtnStr("自定义退出").setConfirmBtnStr("直接退出")
-                .setCancelClickListener(new CommonDialog.OnCancelClickListener() {
-                    @Override
-                    public void cancel() {
-                        FastSdk.hlSystemListener.onCustomExit();
-                    }
-                }).setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
-                    @Override
-                    public void confirm() {
-                        FastSdk.hlSystemListener.onExitSuccess("退出成功");
-                    }
-                }).show();
+        dialog.setTitle("提示").setContent("请选择退出方式~").setCancelBtnStr("自定义退出").setConfirmBtnStr("直接退出").setCancelClickListener(new CommonDialog.OnCancelClickListener() {
+            @Override
+            public void cancel() {
+                FastSdk.hlSystemListener.onCustomExit();
+            }
+        }).setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
+            @Override
+            public void confirm() {
+                FastSdk.hlSystemListener.onExitSuccess("退出成功");
+            }
+        }).show();
     }
 
     @Override
@@ -354,13 +351,12 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                 public void run() {
                     Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
                     CommonDialog dialog = new CommonDialog(activity);
-                    dialog.setTitle(eventType.getDesc()).setContent(playerInfo.toString())
-                            .setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
-                                @Override
-                                public void confirm() {
+                    dialog.setTitle(eventType.getDesc()).setContent(playerInfo.toString()).setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
+                        @Override
+                        public void confirm() {
 
-                                }
-                            }).show();
+                        }
+                    }).show();
                 }
             });
         } else {
@@ -514,19 +510,17 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         }
 
         HLAgreementDialog dialog = new HLAgreementDialog(context);
-        dialog.setTitle(AccessFetchMgr.fetchInstance().LocalizationDes("tip"))
-                .setContent(ssb)
-                .setConfirmClickListener(new HLAgreementDialog.OnConfirmClickListener() {
-                    @Override
-                    public void confirm() {
-                        AccessDynamicMgr.dynamicInstance().FinishDialog();
-                    }
-                }).setCancelClickListener(new HLAgreementDialog.OnCancelClickListener() {
-                    @Override
-                    public void cancel() {
-                        AccessDynamicMgr.dynamicInstance().CancelDialog();
-                    }
-                }).show();
+        dialog.setTitle(AccessFetchMgr.fetchInstance().LocalizationDes("tip")).setContent(ssb).setConfirmClickListener(new HLAgreementDialog.OnConfirmClickListener() {
+            @Override
+            public void confirm() {
+                AccessDynamicMgr.dynamicInstance().FinishDialog();
+            }
+        }).setCancelClickListener(new HLAgreementDialog.OnCancelClickListener() {
+            @Override
+            public void cancel() {
+                AccessDynamicMgr.dynamicInstance().CancelDialog();
+            }
+        }).show();
     }
 
     @Override
@@ -673,12 +667,10 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                     String finalMessage = message;
                     activity.runOnUiThread(() -> {
                         //这里的弹窗模块和account/pay模块有联动,需要定义接口联动调用
-                        new AlertDialog.Builder(activity)
-                                .setMessage(finalMessage)
-                                .setPositiveButton("OK", (dialog1, which) -> {
-                                    ToastUtils.toast("ok");
-                                    AccessDynamicMgr.dynamicInstance().FinishDialog();
-                                }).show();
+                        new AlertDialog.Builder(activity).setMessage(finalMessage).setPositiveButton("OK", (dialog1, which) -> {
+                            ToastUtils.toast("ok");
+                            AccessDynamicMgr.dynamicInstance().FinishDialog();
+                        }).show();
                     });
                 }
             }
@@ -944,6 +936,10 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AppVersion, SysUtil.getAppVersionName(activity.getApplicationContext()));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.SdkVersion, VersionUtils.getSdkVersion(activity));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Network, NetUtils.getNetWorkState(activity));
+        String androidId = SysUtil.getAndroidId(activity);
+        if (!TextUtils.isEmpty(androidId)) {
+            AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AndroidId, androidId);
+        }
         LocaleList locales;
         String toLanguageTags = null;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {

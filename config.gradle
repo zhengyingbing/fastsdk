@@ -15,7 +15,7 @@ ext {
 
     version = [
             fastjson    : '1.2.78',
-            accessNative: '0.1.2.1424-rc3',
+            accessNative: '0.1.2.1424-rc4',
             crash       : '4.2.14',
     ]
     dependencies = [
@@ -34,7 +34,7 @@ ext {
     fastsdk = [
             groupId: 'com.hoolai.access.open',
             name   : 'hoolai-core',
-            version: '1.0.3.28-test'
+            version: '1.0.3.27-test2'
     ]
 
     exCrash = [
@@ -58,7 +58,7 @@ ext {
     uTools = [
             groupId: 'com.hoolai.access.open.fastaccess.utils',
             name   : 'uTools',
-            version: '1.0.0.6'
+            version: '1.0.0.7'
     ]
 
 }
