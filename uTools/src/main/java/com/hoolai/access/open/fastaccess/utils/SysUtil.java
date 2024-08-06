@@ -585,4 +585,17 @@ public class SysUtil {
         }
         return appVersionName;
     }
+
+    public static int getAppVersionCode(Context context) {
+        int appVersionCode = 0;
+        try {
+            PackageInfo packageInfo = context.getApplicationContext()
+                    .getPackageManager()
+                    .getPackageInfo(context.getPackageName(), 0);
+            appVersionCode = packageInfo.versionCode;
+        } catch (PackageManager.NameNotFoundException e) {
+            Log.e("", e.getMessage());
+        }
+        return appVersionCode;
+    }
 }

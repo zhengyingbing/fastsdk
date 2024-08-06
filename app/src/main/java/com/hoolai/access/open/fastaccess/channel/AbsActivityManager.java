@@ -118,7 +118,7 @@ public class AbsActivityManager {
      *
      * @return
      */
-    public Activity getCurrentActivity() {
+    public synchronized Activity getCurrentActivity() {
         if (mActivitys != null && !mActivitys.isEmpty()) {
             if (mActivitys.size() == 1) {
                 return mActivitys.get(0);
