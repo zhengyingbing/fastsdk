@@ -341,8 +341,8 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Disk, SysUtil.getSDCardMemory(activity, 0));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Ratio, SysUtil.getRatio(activity));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AvailableMemory, SysUtil.getAvailMemory(activity));
-        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Memory, String.valueOf(SysUtil.getTotalMemory()));
-        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Cpu, String.valueOf(SysUtil.getCpuInfo()));
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Memory, SysUtil.getTotalMemory());
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Cpu, SysUtil.getCpuInfo());
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Carrier, SysUtil.getCarrier(activity));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Imei, String.valueOf(SysUtil.getImei(activity)));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AppVersion, SysUtil.getAppVersionName(activity.getApplicationContext()));
