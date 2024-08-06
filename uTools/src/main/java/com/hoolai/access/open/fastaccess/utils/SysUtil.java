@@ -24,6 +24,8 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 
+import com.hoolai.access.log.LogUtils;
+
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -115,7 +117,9 @@ public class SysUtil {
         ActivityManager am = (ActivityManager) activity.getSystemService(Context.ACTIVITY_SERVICE);
         ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
         am.getMemoryInfo(mi);
-        return Formatter.formatFileSize(activity, mi.availMem);
+        String availMem = Formatter.formatFileSize(activity, mi.availMem).replace("\n", "").replace(" ", "");
+        LogUtils.i("可用内存大小=(" + availMem + ")");
+        return availMem;
     }
 
     /**
@@ -123,25 +127,25 @@ public class SysUtil {
      *
      * @return
      */
-    public static long getTotalMemory() {
+    public static String getTotalMemory() {
         String str1 = "/proc/meminfo";
         String str2 = "";
-        try(FileReader fr = new FileReader(str1);
-            BufferedReader localBufferedReader = new BufferedReader(fr, 8192)) {
+        try (FileReader fr = new FileReader(str1);
+             BufferedReader localBufferedReader = new BufferedReader(fr, 8192)) {
             while ((str2 = localBufferedReader.readLine()) != null) {
                 Log.i(TAG, "---" + str2);
                 if (!TextUtils.isEmpty(str2) && str2.contains("MemTotal")) {
                     String[] split = str2.split(":");
                     String[] strings = split[1].trim().split(" ");
-                    str2 = strings[strings.length - 2].trim();
-                    Log.i(TAG, "---" + str2);
-                    return Long.valueOf(str2);
+                    str2 = strings[strings.length - 2].trim().replace("\n", "");
+                    Logger.i("总内存大小=(" + str2 + ")");
+                    return str2;
                 }
             }
         } catch (IOException e) {
             Log.i(TAG, "获取系统内存大小失败");
         }
-        return 0;
+        return "";
     }
 
     /**
@@ -177,7 +181,9 @@ public class SysUtil {
             sdCardInfo[0] = bSize * bCount;//总大小
             sdCardInfo[1] = bSize * availBlocks;//可用大小
         }
-        return Formatter.formatFileSize(activity, sdCardInfo[index]);
+        String sdCardMem = Formatter.formatFileSize(activity, sdCardInfo[index]).replace("\n", "").replace(" ", "");
+        LogUtils.i("sdCard大小=(" + sdCardMem + ")");
+        return sdCardMem;
     }
 
     /**
@@ -188,8 +194,8 @@ public class SysUtil {
     public static String getCpuInfo() {
         String str1 = "/proc/cpuinfo";
         String str2 = "";
-        try(FileReader fr = new FileReader(str1);
-            BufferedReader localBufferedReader = new BufferedReader(fr, 8192)) {
+        try (FileReader fr = new FileReader(str1);
+             BufferedReader localBufferedReader = new BufferedReader(fr, 8192)) {
             while ((str2 = localBufferedReader.readLine()) != null) {
                 if (!TextUtils.isEmpty(str2) && str2.contains("Hardware")) {
                     String name = "";
@@ -405,8 +411,9 @@ public class SysUtil {
      */
     public static boolean isRootSystems = false;
     public static int hasExecutedRootSystems = 0;
+
     public static boolean isRootSystem() {
-        if (hasExecutedRootSystems == 1){
+        if (hasExecutedRootSystems == 1) {
             return isRootSystems;
         }
         long time = System.currentTimeMillis();
@@ -439,8 +446,9 @@ public class SysUtil {
      */
     public static int hasExecuted = 0;
     public static Boolean isEmulator = false;
+
     public static Boolean isEmulatorBYLightSensor(Context context) {
-        if(hasExecuted ==1){
+        if (hasExecuted == 1) {
             return isEmulator;
         }
         boolean isEmulatorBYLightSensor = false;
@@ -496,6 +504,7 @@ public class SysUtil {
     }
 
     private static long lastClickTime = 0;
+
     /**
      * 处理快速双击，多击事件，在TIME时间内只执行一次事件
      *
@@ -510,6 +519,7 @@ public class SysUtil {
         lastClickTime = currentTime;
         return false;
     }
+
     public static String getMacFromHardware() {
         String mac = "unknown";
         try {
@@ -537,7 +547,7 @@ public class SysUtil {
     }
 
     @SuppressLint("MissingPermission")
-    public static String getImei(Activity activity){
+    public static String getImei(Activity activity) {
         TelephonyManager tm = (TelephonyManager) activity.getSystemService(Context.TELEPHONY_SERVICE);
         try {
             return tm.getDeviceId();
@@ -546,7 +556,7 @@ public class SysUtil {
         }
     }
 
-    public static String getCarrier(Activity activity){
+    public static String getCarrier(Activity activity) {
         TelephonyManager tm = (TelephonyManager) activity.getSystemService(Context.TELEPHONY_SERVICE);
         String name = "unknown";
         try {
