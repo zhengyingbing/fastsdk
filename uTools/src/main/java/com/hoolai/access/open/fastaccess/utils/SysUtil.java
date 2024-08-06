@@ -24,6 +24,8 @@ import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
 
+import com.hoolai.access.log.LogUtils;
+
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -115,7 +117,9 @@ public class SysUtil {
         ActivityManager am = (ActivityManager) activity.getSystemService(Context.ACTIVITY_SERVICE);
         ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
         am.getMemoryInfo(mi);
-        return Formatter.formatFileSize(activity, mi.availMem);
+        String availMem = Formatter.formatFileSize(activity, mi.availMem).replace("\n", "").replace(" ", "");
+        LogUtils.i("可用内存大小=(" + availMem + ")");
+        return availMem;
     }
 
     /**
@@ -123,7 +127,7 @@ public class SysUtil {
      *
      * @return
      */
-    public static long getTotalMemory() {
+    public static String getTotalMemory() {
         String str1 = "/proc/meminfo";
         String str2 = "";
         try (FileReader fr = new FileReader(str1);
@@ -133,15 +137,15 @@ public class SysUtil {
                 if (!TextUtils.isEmpty(str2) && str2.contains("MemTotal")) {
                     String[] split = str2.split(":");
                     String[] strings = split[1].trim().split(" ");
-                    str2 = strings[strings.length - 2].trim();
-                    Log.i(TAG, "---" + str2);
-                    return Long.valueOf(str2);
+                    str2 = strings[strings.length - 2].trim().replace("\n", "");
+                    Logger.i("总内存大小=(" + str2 + ")");
+                    return str2;
                 }
             }
         } catch (IOException e) {
             Log.i(TAG, "获取系统内存大小失败");
         }
-        return 0;
+        return "";
     }
 
     /**
@@ -177,7 +181,9 @@ public class SysUtil {
             sdCardInfo[0] = bSize * bCount;//总大小
             sdCardInfo[1] = bSize * availBlocks;//可用大小
         }
-        return Formatter.formatFileSize(activity, sdCardInfo[index]);
+        String sdCardMem = Formatter.formatFileSize(activity, sdCardInfo[index]).replace("\n", "").replace(" ", "");
+        LogUtils.i("sdCard大小=(" + sdCardMem + ")");
+        return sdCardMem;
     }
 
     /**
