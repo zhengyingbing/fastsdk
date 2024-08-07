@@ -158,7 +158,6 @@ public class GameActivity extends Activity {
     public void onBackPressed() {
 //        super.onBackPressed();
         //如果游戏需要捕获返回事件,请在这里做逻辑判断调用FastSdk.onBackPressed();
-        FastSdk.onBackPressed();
         FastSdk.exit();
     }
 
