@@ -556,6 +556,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             String applicationName = (String) activity.getPackageManager().getApplicationLabel(applicationInfo);
             AccessDynamicMgr.dynamicInstance().UpdateAppInfo(AppInfoType.AppName, applicationName);
             Logger.i("上传应用名称");
+            AccessDynamicMgr.dynamicInstance().UpdateAppInfo(AppInfoType.AppBundleId, applicationInfo.packageName);
         } catch (PackageManager.NameNotFoundException e) {
             e.printStackTrace();
         }
