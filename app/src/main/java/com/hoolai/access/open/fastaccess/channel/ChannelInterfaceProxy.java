@@ -74,13 +74,14 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     private static final String[] urlKeys = {"gameResourceUrl", "gameLoginServerUrl", "gameServerUrl"};
     private static final int TIRAMISU = 33;
 
-    private boolean copyAccessConfig,copyAccessIni;
+    private boolean copyAccessConfig, copyAccessIni;
 
     @Override
     public void copyCfg(boolean cpyCfg, boolean cpyIni) {
         this.copyAccessConfig = cpyCfg;
         this.copyAccessIni = cpyIni;
     }
+
     public ChannelInterfaceProxy(AbstractChannelInterfaceImpl abstractChannelInterfaceImpl) {
         mImpl = abstractChannelInterfaceImpl;
 
@@ -99,7 +100,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             if (Build.VERSION.SDK_INT >= TIRAMISU) {
                 int value = Context.class.getField("RECEIVER_NOT_EXPORTED").getInt(null);
                 activity.getApplicationContext().registerReceiver(receiver, filter, value);
-            }else{
+            } else {
                 activity.getApplicationContext().registerReceiver(receiver, filter);
             }
         } catch (Exception ignore) {
@@ -111,8 +112,8 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         setConfig(activity);
     }
 
-    protected synchronized void setOaid(Activity activity){
-        if (!TextUtils.isEmpty(mImpl.mOaid)){
+    protected synchronized void setOaid(Activity activity) {
+        if (!TextUtils.isEmpty(mImpl.mOaid)) {
             return;
         }
         Logger.i("ChannelInterfaceProxy.开始获取oaid");
@@ -122,9 +123,9 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             Class<?> callback = Class.forName("com.hoolai.access.oaid.OaidInterface");
             OaidHandler mHandler = new OaidHandler(str -> {
                 Logger.i("ChannelInterfaceProxy.callback oaid:" + str);
-                if (!TextUtils.isEmpty(str)){
+                if (!TextUtils.isEmpty(str)) {
                     SPUtils.getInstance().setStringValue("OAID", str);
-                    if (System.currentTimeMillis() - startTime <= 2000){
+                    if (System.currentTimeMillis() - startTime <= 2000) {
                         CrashSightUtils.setUserId(str);
                         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
                         mImpl.mOaid = str;
@@ -140,8 +141,8 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         }
     }
 
-    protected void setOaid(int timeout){
-        if (TextUtils.isEmpty(mImpl.mOaid) && timeout <= 2000){
+    protected void setOaid(int timeout) {
+        if (TextUtils.isEmpty(mImpl.mOaid) && timeout <= 2000) {
             Logger.i("ChannelInterfaceProxy.检测oaid获取：" + timeout);
             try {
                 Thread.sleep(500);
@@ -219,8 +220,8 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         Logger.i("ChannelInterfaceProxy.onRequestPermissionsResult");
-        for (String permission : permissions){
-            if (requestCode == permission.hashCode()){
+        for (String permission : permissions) {
+            if (requestCode == permission.hashCode()) {
                 if (grantResults[0] != PackageManager.PERMISSION_GRANTED) {
                     PermissionUtils.showDialog(mImpl.mActivity, permission);
                 }
@@ -247,7 +248,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     @Override
     public void onConfigurationChanged(Activity activity, Configuration newConfig, Resources res) {
         Logger.i("ChannelInterfaceProxy.onConfigurationChanged");
-        if (newConfig.fontScale != 1){
+        if (newConfig.fontScale != 1) {
             getResources(res);
         }
         mImpl.onConfigurationChanged(activity, newConfig);
@@ -288,7 +289,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             public void run() {
                 Logger.i("ChannelInterfaceProxy.pay:" + payParams.toString());
                 AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_PAY);
-                if(mImpl.checkParams(payParams)){
+                if (mImpl.checkParams(payParams)) {
                     mImpl.pay(payParams);
                 }
             }
@@ -297,31 +298,31 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
 
     @Override
     public void report(EventType eventType, PlayerInfo playerInfo) {
-        Logger.i("ChannelInterfaceProxy.PlayerInfo:"+playerInfo.toString());
+        Logger.i("ChannelInterfaceProxy.PlayerInfo:" + playerInfo.toString());
         mImpl.report(eventType, playerInfo);
-        try{
+        try {
             String extra = playerInfo.getExtra();
-            if (TextUtils.isEmpty(extra)){
+            if (TextUtils.isEmpty(extra)) {
                 return;
             }
-            if(extra.contains(urlKeys[0]) || extra.contains(urlKeys[1]) ||extra.contains(urlKeys[2])){
+            if (extra.contains(urlKeys[0]) || extra.contains(urlKeys[1]) || extra.contains(urlKeys[2])) {
                 clsReport(extra);
             }
-        }catch (Exception ignore){
+        } catch (Exception ignore) {
 
         }
     }
 
-    private synchronized void clsReport(String param){
+    private synchronized void clsReport(String param) {
         Map<String, String> map = new HashMap<>();
         String[] pairs = param.split(",");
-        for(String pair : pairs) {
+        for (String pair : pairs) {
             String[] kv = pair.split(":");
             map.put(kv[0].trim(), kv[1].trim());
         }
-        for (String urlKey : urlKeys){
+        for (String urlKey : urlKeys) {
             String urlValue = map.get(urlKey);
-            if (!TextUtils.isEmpty(urlValue) && !urlList.contains(urlValue)){
+            if (!TextUtils.isEmpty(urlValue) && !urlList.contains(urlValue)) {
                 ClsUtils.ping(urlValue);
 //                    try {
 //                        Class<?> cls = Class.forName("com.hoolai.access.open.fastaccess.utils.ClsUtils");
@@ -334,6 +335,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             }
         }
     }
+
     //第三方统计报送的初始化时机
     protected abstract void register(Activity activity);
 
@@ -352,6 +354,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         String androidId = SysUtil.getAndroidId(activity);
         if (!TextUtils.isEmpty(androidId)) {
             AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AndroidId, androidId);
+            Logger.i("获取androidId：" + androidId);
         }
         Logger.i("网络类型 == " + NetUtils.getNetWorkState(activity));
         LocaleList locales;
@@ -363,10 +366,10 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         if (TextUtils.isEmpty(toLanguageTags)) {
             toLanguageTags = "zh-Hans-CN";
         }
-        if (toLanguageTags.contains(",")){
+        if (toLanguageTags.contains(",")) {
             toLanguageTags = toLanguageTags.split(",")[0];
         }
-        Logger.i("languageTags:"+toLanguageTags);
+        Logger.i("languageTags:" + toLanguageTags);
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Language, toLanguageTags);
     }
 
@@ -378,9 +381,9 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         ssb.append(message);
         Pattern pattern = compile("《(.*?)》");
         Matcher matcher = pattern.matcher(str0);
-        try{
+        try {
             int i = 0;
-            while(matcher.find()){
+            while (matcher.find()) {
                 String url = map.get(String.valueOf(i));
                 String str = matcher.group();
                 ssb.setSpan(new ClickableSpan() {
@@ -390,6 +393,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
 //                        dialog.setTitle(str).setWebUrl(url).show();
                         HLBrowserActivity.start(context, url);
                     }
+
                     @Override
                     public void updateDrawState(TextPaint ds) {
                         super.updateDrawState(ds);
@@ -397,40 +401,40 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
                         ds.setUnderlineText(false);
                         ds.clearShadowLayer();
                     }
-                },  message.indexOf(str), message.indexOf(str) + str.length(),0);
+                }, message.indexOf(str), message.indexOf(str) + str.length(), 0);
                 i++;
             }
-        }catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
         String tip = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
-        if (TextUtils.isEmpty(tip)){
+        if (TextUtils.isEmpty(tip)) {
             tip = "温馨提示";
         }
         HLAgreementDialog dialog = new HLAgreementDialog(context);
         dialog.setTitle(tip)
-        .setContent(ssb)
-        .setConfirmClickListener(new HLAgreementDialog.OnConfirmClickListener() {
-            @Override
-            public void confirm() {
-                AccessDynamicMgr.dynamicInstance().FinishDialog();
-            }
-        }).setCancelClickListener(new HLAgreementDialog.OnCancelClickListener() {
-            @Override
-            public void cancel() {
-                Logger.i("开始执行退出");
-                context.moveTaskToBack(true);
-                context.finish();
-                //建议游戏按照下面代码逻辑，退出程序兼容性最好，否则可能会造成oppop、vivo等渠道退出不彻底，导致再次点击启动应用黑屏。
-                Intent intent = new Intent(Intent.ACTION_MAIN);
-                intent.addCategory(Intent.CATEGORY_HOME);
-                intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                context.startActivity(intent);
-                android.os.Process.killProcess(android.os.Process.myPid());
+                .setContent(ssb)
+                .setConfirmClickListener(new HLAgreementDialog.OnConfirmClickListener() {
+                    @Override
+                    public void confirm() {
+                        AccessDynamicMgr.dynamicInstance().FinishDialog();
+                    }
+                }).setCancelClickListener(new HLAgreementDialog.OnCancelClickListener() {
+                    @Override
+                    public void cancel() {
+                        Logger.i("开始执行退出");
+                        context.moveTaskToBack(true);
+                        context.finish();
+                        //建议游戏按照下面代码逻辑，退出程序兼容性最好，否则可能会造成oppop、vivo等渠道退出不彻底，导致再次点击启动应用黑屏。
+                        Intent intent = new Intent(Intent.ACTION_MAIN);
+                        intent.addCategory(Intent.CATEGORY_HOME);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                        context.startActivity(intent);
+                        android.os.Process.killProcess(android.os.Process.myPid());
 //                AccessDynamicMgr.dynamicInstance().CancelDialog();
 
-            }
-        }).show();
+                    }
+                }).show();
 
     }
 
@@ -454,7 +458,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
 //        return "unknown";
 //    }
 
-    private void setConfig(Activity activity){
+    private void setConfig(Activity activity) {
         File filesDir = activity.getApplicationContext().getFilesDir();
         String sandboxPath = filesDir.getAbsolutePath();
         String resPath = activity.getApplicationContext().getExternalFilesDir("").getAbsolutePath();
@@ -462,22 +466,22 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         try {
             Intent intent = activity.getIntent();
             Uri uri = intent.getData();
-            if (uri != null){
+            if (uri != null) {
                 String secret = uri.getQueryParameter("secret");
                 String host = uri.getQueryParameter("host");
                 String port = uri.getQueryParameter("port");
                 String type = uri.getQueryParameter("type");
-                if (!TextUtils.isEmpty(secret) && !TextUtils.isEmpty(host) && !TextUtils.isEmpty(port)){
-                    secret = secret.replaceAll(" ","+");
+                if (!TextUtils.isEmpty(secret) && !TextUtils.isEmpty(host) && !TextUtils.isEmpty(port)) {
+                    secret = secret.replaceAll(" ", "+");
                     Logger.e("secret：" + secret + "\nhost：" + host + "\nport：" + port);
                     FastSdk.setProxy(TextUtils.isEmpty(type) ? 0 : 1, secret.replace(" ", "+"), host, port);
                     Logger.e("start print log..");
                     Logger.isDebug = true;
                 }
-            }else{
+            } else {
                 Logger.e("no proxy..");
             }
-        }catch (Exception e){
+        } catch (Exception e) {
             e.printStackTrace();
         }
 
@@ -489,22 +493,22 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             playerInfo.setPhylum("1.3");
             report(EventType.CustomerAction, playerInfo);
             FastSdk.hlSystemListener.onInitFailed("初始化失败!配置文件不存在!");
-        }else{
+        } else {
             register(activity);
-            Logger.i("init setConfig ---"+Thread.currentThread().getName());
+            Logger.i("init setConfig ---" + Thread.currentThread().getName());
             AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, true);
         }
     }
 
-    public static void initCrashSight(Context context){
+    public static void initCrashSight(Context context) {
         String areaUrl = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashServerUrl");
         String crashAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashSightId");
-        if (TextUtils.isEmpty(areaUrl) || TextUtils.isEmpty(crashAppId)){
+        if (TextUtils.isEmpty(areaUrl) || TextUtils.isEmpty(crashAppId)) {
             Logger.i("crash参数为空");
-        }else{
+        } else {
             Logger.i("crash初始化url：" + areaUrl);
             Logger.i("crash初始化appId：" + crashAppId);
-            if (context == null){
+            if (context == null) {
                 context = AbsActivityManager.getInstance().getCurrentActivity().getApplicationContext();
             }
             CrashSightUtils.init(context, areaUrl, crashAppId, false);

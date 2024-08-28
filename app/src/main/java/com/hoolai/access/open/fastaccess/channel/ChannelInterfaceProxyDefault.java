@@ -557,6 +557,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             AccessDynamicMgr.dynamicInstance().UpdateAppInfo(AppInfoType.AppName, applicationName);
             Logger.i("上传应用名称");
             AccessDynamicMgr.dynamicInstance().UpdateAppInfo(AppInfoType.AppBundleId, applicationInfo.packageName);
+            Logger.i("上传应用包名");
         } catch (PackageManager.NameNotFoundException e) {
             e.printStackTrace();
         }
@@ -948,6 +949,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         String androidId = SysUtil.getAndroidId(activity);
         if (!TextUtils.isEmpty(androidId)) {
             AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AndroidId, androidId);
+            Logger.i("获取androidId：" + androidId);
         }
         LocaleList locales;
         String toLanguageTags = null;
