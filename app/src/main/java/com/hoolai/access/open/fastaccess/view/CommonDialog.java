@@ -90,7 +90,9 @@ public class CommonDialog extends Dialog {
                 @Override
                 public void onClick(View v) {
                     confirmClickListener.confirm();
-                    dismiss();
+                    if (!confirmClickListener.reserveView()){
+                        dismiss();
+                    }
                 }
             });
         }
@@ -149,6 +151,9 @@ public class CommonDialog extends Dialog {
 
     public interface OnConfirmClickListener{
         void confirm();
+        default boolean reserveView(){
+            return false;
+        }
     }
 
     public interface OnCancelClickListener{

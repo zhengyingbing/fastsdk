@@ -1,9 +1,12 @@
 package com.hoolai.access.open.fastaccess.channel;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.TextUtils;
@@ -337,7 +340,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                             }
                         }
                     });
-                } else if (service == DialogService.COMMON_TIP) {
+                } else if (service == DialogService.COMMON_TIP || service == DialogService.UPDATE_APP) {
                         Logger.i("关闭登录页面");
                         activity.runOnUiThread(new Runnable() {
                             @Override
@@ -363,8 +366,16 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                                 sure = "确定";
                             }
                             CommonDialog commonDialog = new CommonDialog(mTopActivity);
-                            commonDialog.setTitle(title).setContent(message).setConfirmBtnStr(sure).setConfirmClickListener(() -> {
-                                AccessDynamicMgr.dynamicInstance().FinishDialog();
+                            commonDialog.setTitle(title).setContent(message).setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
+                                @Override
+                                public void confirm() {
+                                    AccessDynamicMgr.dynamicInstance().FinishDialog();
+                                }
+
+                                @Override
+                                public boolean reserveView() {
+                                    return dialog.isReserveView();
+                                }
                             });
 
                             if (type == DialogType.NON_MODAL) {
@@ -581,6 +592,31 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     SPUtils.getInstance().setStringValue(sdkVersion, hotfixPath);
                 }
             }
+
+            @Override
+            public void OpenConfig(String s) {
+                try{
+                    if (TextUtils.isEmpty(s)) {
+                        Logger.i("check browser s is null!");
+                        return;
+                    }
+                    activity.runOnUiThread(new Runnable() {
+                        @SuppressLint("QueryPermissionsNeeded")
+                        @Override
+                        public void run() {
+                            Logger.i("start browser:" + s);
+                            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(s));
+                            if (intent.resolveActivity(activity.getPackageManager()) != null) {
+                                activity.startActivity(intent);
+                            } else {
+                                Logger.i("start browser error!");
+                            }
+                        }
+                    });
+                }catch (Exception e){
+                    Logger.e("start browser error! e:" + e.getMessage());
+                }
+            }
         });
 
         //登录回调
@@ -690,11 +726,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     }
                     mImpl.queryGoodsInfo(products);
                 });
-            }
-
-            @Override
-            public void OpenPay(String s) {
-
             }
         });
     }
