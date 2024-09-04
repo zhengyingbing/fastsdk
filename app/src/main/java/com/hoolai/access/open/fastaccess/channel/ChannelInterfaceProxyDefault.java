@@ -1,5 +1,6 @@
 package com.hoolai.access.open.fastaccess.channel;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -625,7 +626,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                             Logger.i("关闭隐私弹框时异常：" + e.getMessage());
                         }
                     });
-                } else if (service == DialogService.COMMON_TIP) {
+                 } else if (service == DialogService.COMMON_TIP || service == DialogService.UPDATE_APP) {
                     mTopActivity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -634,8 +635,16 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                                 title = "提示";
                             }
                             CommonDialog commonDialog = new CommonDialog(mTopActivity);
-                            commonDialog.setTitle(title).setContent(message).setConfirmClickListener(() -> {
-                                AccessDynamicMgr.dynamicInstance().FinishDialog();
+                            commonDialog.setTitle(title).setContent(message).setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
+                                @Override
+                                public void confirm() {
+                                    AccessDynamicMgr.dynamicInstance().FinishDialog();
+                                }
+
+                                @Override
+                                public boolean reserveView() {
+                                    return dialog.isReserveView();
+                                }
                             });
 
                             if (type == DialogType.NON_MODAL) {
@@ -663,7 +672,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 //                    if (childAccounts.size() > 0){
                     //跳转到HLSubAccountActivity
 //                    }
-                    return;
                 } else {
                     if (TextUtils.isEmpty(message)) {
                         message = "这里展示了一个message回调为空的dialog通知";
@@ -757,6 +765,31 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             @Override
             public void LoadHotFix(String hotfixPath) {
 
+            }
+
+            @Override
+            public void OpenConfig(String s) {
+                try{
+                    if (TextUtils.isEmpty(s)) {
+                        Logger.i("check browser s is null!");
+                        return;
+                    }
+                    activity.runOnUiThread(new Runnable() {
+                        @SuppressLint("QueryPermissionsNeeded")
+                        @Override
+                        public void run() {
+                            Logger.i("start browser:" + s);
+                            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(s));
+                            if (intent.resolveActivity(activity.getPackageManager()) != null) {
+                                activity.startActivity(intent);
+                            } else {
+                                Logger.i("start browser error!");
+                            }
+                        }
+                    });
+                }catch (Exception e){
+                    Logger.e("start browser error! e:" + e.getMessage());
+                }
             }
         });
 
@@ -886,10 +919,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                 FastSdk.hlPaymentListener.onQuerySuccess(products);
             }
 
-            @Override
-            public void OpenPay(String s) {
-
-            }
         });
     }
 
