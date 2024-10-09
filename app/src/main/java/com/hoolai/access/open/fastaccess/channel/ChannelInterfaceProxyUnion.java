@@ -171,6 +171,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 try {
                     showAgreementDialog(mImpl.mActivity, map);
                 } catch (Exception e) {
+                    CrashSightUtils.report(mImpl.mActivity.getApplicationContext(), e);
                     Logger.i("关闭隐私弹框时异常：" + e.getMessage());
                 }
             }
@@ -249,6 +250,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             String applicationName = (String) activity.getPackageManager().getApplicationLabel(applicationInfo);
             AccessDynamicMgr.dynamicInstance().UpdateAppInfo(AppInfoType.AppName, applicationName);
             Logger.i("上传应用名称");
+            AccessDynamicMgr.dynamicInstance().UpdateAppInfo(AppInfoType.AppBundleId, applicationInfo.packageName);
+            Logger.i("上传应用包名");
         } catch (PackageManager.NameNotFoundException e) {
             e.printStackTrace();
         }

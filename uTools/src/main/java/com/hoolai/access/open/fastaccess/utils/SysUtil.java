@@ -15,6 +15,7 @@ import android.os.Build;
 import android.os.Debug;
 import android.os.Environment;
 import android.os.StatFs;
+import android.provider.Settings;
 import android.telephony.TelephonyManager;
 import android.text.TextUtils;
 import android.text.format.Formatter;
@@ -597,5 +598,15 @@ public class SysUtil {
             Log.e("", e.getMessage());
         }
         return appVersionCode;
+    }
+
+    public static String getAndroidId(Context context){
+        String androidId = "";
+        try{
+            androidId = Settings.Secure.getString(context.getApplicationContext().getContentResolver(),Settings.Secure.ANDROID_ID);
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+        return  androidId;
     }
 }

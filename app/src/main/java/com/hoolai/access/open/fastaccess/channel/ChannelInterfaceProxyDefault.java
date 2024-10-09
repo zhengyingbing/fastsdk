@@ -54,6 +54,8 @@ import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
 import com.hoolai.access.open.crash.CrashSightUtils;
+import com.hoolai.access.open.crash.CrashSightUtils;
+import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
@@ -555,6 +557,8 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             String applicationName = (String) activity.getPackageManager().getApplicationLabel(applicationInfo);
             AccessDynamicMgr.dynamicInstance().UpdateAppInfo(AppInfoType.AppName, applicationName);
             Logger.i("上传应用名称");
+            AccessDynamicMgr.dynamicInstance().UpdateAppInfo(AppInfoType.AppBundleId, applicationInfo.packageName);
+            Logger.i("上传应用包名");
         } catch (PackageManager.NameNotFoundException e) {
             e.printStackTrace();
         }
@@ -971,6 +975,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AppVersion, SysUtil.getAppVersionName(activity.getApplicationContext()));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.SdkVersion, VersionUtils.getSdkVersion(activity));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Network, NetUtils.getNetWorkState(activity));
+        String androidId = SysUtil.getAndroidId(activity);
+        if (!TextUtils.isEmpty(androidId)) {
+            AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AndroidId, androidId);
+            Logger.i("获取androidId：" + androidId);
+        }
         LocaleList locales;
         String toLanguageTags = null;
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.N) {
