@@ -689,14 +689,13 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
 
             @Override
             public void AttachmentSuccess(PayType payType, OrderInfo orderInfo) {
-                Logger.i("预订单成功回调:" + orderInfo.toString());
+                Logger.i("AttachmentSuccess:" + orderInfo.toString());
                 activity.runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
                         String sandbox = orderInfo.getOptInfo().get("sandbox");
-                        Logger.i("沙箱支付下单回调:" + orderInfo);
                         if (TextUtils.equals("true", sandbox)) {
-                            String title = TextUtils.equals("true", sandbox) ? "沙箱环境" : "正式环境";
+                            String title = "测试";
                             StringBuffer sb = new StringBuffer();
                             sb.append("\n").append("角色ID：").append(orderInfo.getOptInfo().get("roleId"));
                             sb.append(", ").append("角色名称：").append(orderInfo.getOptInfo().get("roleName"));

@@ -866,7 +866,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
 
             @Override
             public void AttachmentSuccess(PayType payType, OrderInfo orderInfo) {
-                Logger.i("沙箱支付下单回调:" + orderInfo.toString());
+                Logger.i("AttachmentSuccess:" + orderInfo.toString());
                 String sandbox = orderInfo.getOptInfo().get("sandbox");
                 String title = TextUtils.equals("true", sandbox) ? "沙箱环境" : "正式环境";
                 StringBuffer sb = new StringBuffer();
