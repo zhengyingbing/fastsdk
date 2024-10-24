@@ -8,6 +8,8 @@ import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 
+import com.hoolai.access.open.fastaccess.channel.request.AccessActivityDataInfo;
+import com.hoolai.access.open.fastaccess.channel.request.AccessActivityType;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
@@ -96,4 +98,6 @@ public interface ChannelInterface {
     void openAccountCenter(Activity activity);
 
     void openService(Activity activity);
+
+    void accessParticipate(AccessActivityType activityType, AccessActivityDataInfo activityDataType);
 }
