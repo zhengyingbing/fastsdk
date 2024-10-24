@@ -13,6 +13,8 @@ import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessPayMgr;
 import com.access.platform.library.AccessUserMgr;
 import com.access.platform.library.model.AccountType;
+import com.access.platform.library.model.ActivityDataType;
+import com.access.platform.library.model.ActivityType;
 import com.access.platform.library.model.AppStatus;
 import com.access.platform.library.model.DataFlag;
 import com.access.platform.library.model.DataType;
@@ -27,6 +29,8 @@ import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelDeepLinkListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
+import com.hoolai.access.open.fastaccess.channel.request.AccessActivityDataInfo;
+import com.hoolai.access.open.fastaccess.channel.request.AccessActivityType;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
@@ -37,7 +41,6 @@ import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
-import com.hoolai.access.open.fastaccess.utils.AutoRunnerLogger;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 
@@ -430,5 +433,17 @@ public abstract class AbstractChannelInterfaceImpl {
 
     public void channelAuth(AccountType accountType) {
 
+    }
+
+    protected void accessParticipate(AccessActivityType type, AccessActivityDataInfo info) {
+        if (TextUtils.isEmpty(info.getCode())){
+            Logger.i("cd_key code is null, return");
+            return;
+        }
+        ActivityType activityType = ActivityType.activityTypeBy(type.getType());
+        Map<ActivityDataType, String> map = new HashMap<>();
+        map.put(ActivityDataType.CODE, info.getCode());
+        Logger.i("开始报送：类型：" + type.getDesc() + "， 内容：" + map);
+        AccessPayMgr.payInstance().Participate(activityType, map);
     }
 }

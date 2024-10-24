@@ -30,6 +30,8 @@ import com.access.platform.library.AccessFetchMgr;
 import com.access.platform.library.AccessPayMgr;
 import com.access.platform.library.AccessUserMgr;
 import com.access.platform.library.model.AccountType;
+import com.access.platform.library.model.ActivityDataType;
+import com.access.platform.library.model.ActivityType;
 import com.access.platform.library.model.AdType;
 import com.access.platform.library.model.AppInfoType;
 import com.access.platform.library.model.ChildAccount;
@@ -54,8 +56,8 @@ import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
 import com.hoolai.access.open.crash.CrashSightUtils;
-import com.hoolai.access.open.crash.CrashSightUtils;
-import com.hoolai.access.log.LogUtils;
+import com.hoolai.access.open.fastaccess.channel.request.AccessActivityDataInfo;
+import com.hoolai.access.open.fastaccess.channel.request.AccessActivityType;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
@@ -99,7 +101,7 @@ import java.util.regex.Pattern;
  * @desc: 渠道实现类（默认）
  * @date: 2021/10/20 17:20
  */
-public class ChannelInterfaceProxyDefault implements ChannelInterface{
+public class ChannelInterfaceProxyDefault implements ChannelInterface {
     private volatile String message = "";//来自JNI层的消息通知
     private Activity mTopActivity;//最顶层的Activity
     private boolean isShowedSplash;
@@ -115,7 +117,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
      */
     private static final String[] urlKeys = {"gameResourceUrl", "gameLoginServerUrl", "gameServerUrl"};
 
-    private boolean copyAccessConfig,copyAccessIni;
+    private boolean copyAccessConfig, copyAccessIni;
 
     public ChannelInterfaceProxyDefault(AbstractChannelInterfaceImpl abstractChannelInterface) {
     }
@@ -630,7 +632,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                             Logger.i("关闭隐私弹框时异常：" + e.getMessage());
                         }
                     });
-                 } else if (service == DialogService.COMMON_TIP || service == DialogService.UPDATE_APP) {
+                } else if (service == DialogService.COMMON_TIP || service == DialogService.UPDATE_APP) {
                     mTopActivity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -773,7 +775,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
             @Override
             public void OpenConfig(String s) {
-                try{
+                try {
                     if (TextUtils.isEmpty(s)) {
                         Logger.i("check browser s is null!");
                         return;
@@ -791,7 +793,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                             }
                         }
                     });
-                }catch (Exception e){
+                } catch (Exception e) {
                     Logger.e("start browser error! e:" + e.getMessage());
                 }
             }
@@ -864,7 +866,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
 
             @Override
             public void AttachmentSuccess(PayType payType, OrderInfo orderInfo) {
-                Logger.i("沙箱支付下单回调:" + orderInfo.toString());
+                Logger.i("AttachmentSuccess:" + orderInfo.toString());
                 String sandbox = orderInfo.getOptInfo().get("sandbox");
                 String title = TextUtils.equals("true", sandbox) ? "沙箱环境" : "正式环境";
                 StringBuffer sb = new StringBuffer();
@@ -880,7 +882,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                     public void run() {
                         CommonDialog dialog = new CommonDialog(activity);
                         dialog.setTitle(title).setContent(str1).setConfirmClickListener(() -> {
-                            AccessPayMgr.payInstance().FinishOrder(orderInfo.getOrderId());
+                            AccessPayMgr.payInstance().FinishChannelOrder();
                         }).setCancelClickListener(() -> FastSdk.hlPaymentListener.onPayFailed("pay cancel")).show();
                     }
                 });
@@ -1010,4 +1012,18 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             CrashSightUtils.init(context, areaUrl, crashAppId, false);
         }
     }
+
+    @Override
+    public void accessParticipate(AccessActivityType type, AccessActivityDataInfo info) {
+        if (TextUtils.isEmpty(info.getCode())) {
+            Logger.i("cd_key code is null, return");
+            return;
+        }
+        ActivityType activityType = ActivityType.activityTypeBy(type.getType());
+        Map<ActivityDataType, String> map = new HashMap<>();
+        map.put(ActivityDataType.CODE, info.getCode());
+        Logger.i("accessActivityType：" + type.getDesc() + "， accessActivityDataInfo：" + map);
+        AccessPayMgr.payInstance().Participate(activityType, map);
+    }
+
 }
