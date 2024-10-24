@@ -8,6 +8,9 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Bundle;
+
+import com.hoolai.access.open.fastaccess.channel.request.AccessActivityDataInfo;
+import com.hoolai.access.open.fastaccess.channel.request.AccessActivityType;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
@@ -350,5 +353,9 @@ public class FastSdk {
 
     public static void openService(Activity activity){
         getChannelInterface().openService(activity);
+    }
+
+    public static void accessParticipate(AccessActivityType activityType, AccessActivityDataInfo activityDataType){
+        getChannelInterface().accessParticipate(activityType, activityDataType);
     }
 }
