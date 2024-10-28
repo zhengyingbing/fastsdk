@@ -43,6 +43,7 @@ import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
+import com.hoolai.access.open.fastaccess.utils.ViewUtils;
 
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
@@ -436,14 +437,19 @@ public abstract class AbstractChannelInterfaceImpl {
     }
 
     protected void accessParticipate(AccessActivityType type, AccessActivityDataInfo info) {
-        if (TextUtils.isEmpty(info.getCode())){
-            Logger.i("cd_key code is null, return");
-            return;
-        }
-        ActivityType activityType = ActivityType.activityTypeBy(type.getType());
-        Map<ActivityDataType, String> map = new HashMap<>();
-        map.put(ActivityDataType.CODE, info.getCode());
-        Logger.i("开始报送：类型：" + type.getDesc() + "， 内容：" + map);
-        AccessPayMgr.payInstance().Participate(activityType, map);
+        ThreadPoolManager.CACHED_EXECUTOR.execute(() -> {
+            if (ViewUtils.isFastDoubleClick("accessParticipate")) {
+                return;
+            }
+            if (TextUtils.isEmpty(info.getCode())) {
+                Logger.i("cd_key code is null, return");
+                return;
+            }
+            ActivityType activityType = ActivityType.activityTypeBy(type.getType());
+            Map<ActivityDataType, String> map = new HashMap<>();
+            map.put(ActivityDataType.CODE, info.getCode());
+            Logger.i("开始报送：类型：" + type.getDesc() + "， 内容：" + map);
+            AccessPayMgr.payInstance().Participate(activityType, map);
+        });
     }
 }
