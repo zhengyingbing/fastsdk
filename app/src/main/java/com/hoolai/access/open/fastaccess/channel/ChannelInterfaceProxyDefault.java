@@ -81,6 +81,7 @@ import com.hoolai.access.open.fastaccess.utils.SysUtil;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.utils.VersionUtils;
+import com.hoolai.access.open.fastaccess.utils.ViewUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
 import com.hoolai.access.open.fastaccess.view.HLAgreementDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
@@ -1015,15 +1016,20 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
 
     @Override
     public void accessParticipate(AccessActivityType type, AccessActivityDataInfo info) {
-        if (TextUtils.isEmpty(info.getCode())) {
-            Logger.i("cd_key code is null, return");
-            return;
-        }
-        ActivityType activityType = ActivityType.activityTypeBy(type.getType());
-        Map<ActivityDataType, String> map = new HashMap<>();
-        map.put(ActivityDataType.CODE, info.getCode());
-        Logger.i("accessActivityType：" + type.getDesc() + "， accessActivityDataInfo：" + map);
-        AccessPayMgr.payInstance().Participate(activityType, map);
+        ThreadPoolManager.CACHED_EXECUTOR.execute(() -> {
+            if (ViewUtils.isFastDoubleClick("accessParticipate")) {
+                return;
+            }
+            if (TextUtils.isEmpty(info.getCode())) {
+                Logger.i("cd_key code is null, return");
+                return;
+            }
+            ActivityType activityType = ActivityType.activityTypeBy(type.getType());
+            Map<ActivityDataType, String> map = new HashMap<>();
+            map.put(ActivityDataType.CODE, info.getCode());
+            Logger.i("accessActivityType：" + type.getDesc() + "， accessActivityDataInfo：" + map);
+            AccessPayMgr.payInstance().Participate(activityType, map);
+        });
     }
 
 }
