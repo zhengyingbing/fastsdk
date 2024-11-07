@@ -254,7 +254,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             Logger.i("上传应用名称");
             AccessDynamicMgr.dynamicInstance().UpdateAppInfo(AppInfoType.AppBundleId, applicationInfo.packageName);
             Logger.i("上传应用包名");
-        } catch (PackageManager.NameNotFoundException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
         AccessDataMgr.dataInstance().Register(AdType.Access, new CoreDataNotify() {

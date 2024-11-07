@@ -562,7 +562,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             Logger.i("上传应用名称");
             AccessDynamicMgr.dynamicInstance().UpdateAppInfo(AppInfoType.AppBundleId, applicationInfo.packageName);
             Logger.i("上传应用包名");
-        } catch (PackageManager.NameNotFoundException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
         AccessDataMgr.dataInstance().Register(AdType.Access, new CoreDataNotify() {
@@ -980,8 +980,12 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Network, NetUtils.getNetWorkState(activity));
         String androidId = SysUtil.getAndroidId(activity);
         if (!TextUtils.isEmpty(androidId)) {
-            AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AndroidId, androidId);
-            Logger.i("获取androidId：" + androidId);
+            try{
+                AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AndroidId, androidId);
+                Logger.i("获取androidId：" + androidId);
+            }catch (Exception e){
+                e.printStackTrace();
+            }
         }
         LocaleList locales;
         String toLanguageTags = null;
