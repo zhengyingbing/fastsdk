@@ -119,11 +119,7 @@ public class CommonDialog extends Dialog {
     }
 
     public CommonDialog setContent(String content){
-        if(TextUtils.isEmpty(content)){
-            contentStr = "内容一共七个字";
-        }else{
-            contentStr = content;
-        }
+        contentStr = content;
         return this;
     }
     public CommonDialog setCancelBtnStr(String str){

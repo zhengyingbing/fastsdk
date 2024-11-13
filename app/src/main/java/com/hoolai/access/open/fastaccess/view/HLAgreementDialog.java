@@ -109,11 +109,7 @@ public class HLAgreementDialog extends Dialog {
     }
 
     public HLAgreementDialog setContent(SpannableStringBuilder content){
-        if(TextUtils.isEmpty(content)){
-            contentStr = new SpannableStringBuilder().append("内容一共七个字");
-        }else{
-            contentStr = content;
-        }
+        contentStr = content;
         return this;
     }
 
