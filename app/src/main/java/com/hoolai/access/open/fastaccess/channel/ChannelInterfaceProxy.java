@@ -353,10 +353,10 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Network, NetUtils.getNetWorkState(activity));
         String androidId = SysUtil.getAndroidId(activity);
         if (!TextUtils.isEmpty(androidId)) {
-            try{
+            try {
                 AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AndroidId, androidId);
                 Logger.i("获取androidId：" + androidId);
-            }catch (Exception e){
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
@@ -378,7 +378,15 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     }
 
     protected static void showAgreementDialog(final Activity context, Map<String, String> map) {
+        if (map == null) {
+            Logger.i("隐私协议map为空");
+            return;
+        }
         String message = map.get("message");
+        if (message == null) {
+            Logger.i("隐私协议message为空");
+            return;
+        }
         //部分应用名带书名号，故只处理第一个逗号之后的内容
         String str0 = message.replace(message.substring(0, message.indexOf("，") + 1), "");
         SpannableStringBuilder ssb = new SpannableStringBuilder();

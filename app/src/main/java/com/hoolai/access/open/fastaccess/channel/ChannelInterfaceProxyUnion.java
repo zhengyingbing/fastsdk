@@ -324,8 +324,15 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             @Override
             public void PopDialog(Dialog dialog) {
                 DialogType type = dialog.getType();
-                message = dialog.getMap().get("message");
-                if (message.contains("20时至21时")){
+                  Map<String, String> map = dialog.getMap();
+                if (map == null) {
+                    return;
+                }
+                message = map.get("message");
+                if (TextUtils.isEmpty(message)) {
+                    return;
+                }
+                if (message.contains("20时至21时")) {
                     firstLoginTm = System.currentTimeMillis();
                 }
 
@@ -810,7 +817,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     return;
                 }
                 long durationTime = System.currentTimeMillis() - firstLoginTm;
-                if(durationTime <= 5000) {
+                if (durationTime <= 5000) {
                     Logger.i("请在5秒后登录");
                     return;
                 }
