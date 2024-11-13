@@ -89,6 +89,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
     //初始化是否收到回调，5s内未收到会进行一次额外报送
     private boolean hasInitChannel;
     private float amount;
+    private long firstLoginTm;
 
     public ChannelInterfaceProxyUnion(AbstractChannelInterfaceImpl abstractChannelInterfaceImpl) {
         super(abstractChannelInterfaceImpl);
@@ -324,6 +325,10 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             public void PopDialog(Dialog dialog) {
                 DialogType type = dialog.getType();
                 message = dialog.getMap().get("message");
+                if (message.contains("20时至21时")){
+                    firstLoginTm = System.currentTimeMillis();
+                }
+
                 DialogService service = dialog.getService();
                 Logger.i("register callback dialog:" + message + ",type:" + type + ",service:" + service);
 
@@ -802,6 +807,11 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             public void run() {
                 if (FastSdk.hlAccountListener == null) {
                     ToastUtils.toast("请检查代码, 是否实例化账号回调接口!");
+                    return;
+                }
+                long durationTime = System.currentTimeMillis() - firstLoginTm;
+                if(durationTime <= 5000) {
+                    Logger.i("请在5秒后登录");
                     return;
                 }
                 AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_LOGIN);
