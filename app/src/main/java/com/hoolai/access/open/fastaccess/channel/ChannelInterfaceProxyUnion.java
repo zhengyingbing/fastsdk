@@ -254,7 +254,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             Logger.i("上传应用名称");
             AccessDynamicMgr.dynamicInstance().UpdateAppInfo(AppInfoType.AppBundleId, applicationInfo.packageName);
             Logger.i("上传应用包名");
-        } catch (PackageManager.NameNotFoundException e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
         AccessDataMgr.dataInstance().Register(AdType.Access, new CoreDataNotify() {
@@ -323,7 +323,15 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             @Override
             public void PopDialog(Dialog dialog) {
                 DialogType type = dialog.getType();
-                message = dialog.getMap().get("message");
+                  Map<String, String> map = dialog.getMap();
+                if (map == null) {
+                    return;
+                }
+                message = map.get("message");
+                if (TextUtils.isEmpty(message)) {
+                    return;
+                }
+
                 DialogService service = dialog.getService();
                 Logger.i("register callback dialog:" + message + ",type:" + type + ",service:" + service);
 
