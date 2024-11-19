@@ -324,12 +324,9 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             public void PopDialog(Dialog dialog) {
                 DialogType type = dialog.getType();
                   Map<String, String> map = dialog.getMap();
-                if (map == null) {
-                    return;
-                }
-                message = map.get("message");
-                if (TextUtils.isEmpty(message)) {
-                    return;
+
+                if (map != null && map.containsKey("message")) {
+                    message = map.get("message");
                 }
 
                 DialogService service = dialog.getService();

@@ -81,8 +81,8 @@ public class HLAgreementDialog extends Dialog {
             confirmBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    confirmClickListener.confirm();
                     dismiss();
+                    confirmClickListener.confirm();
                 }
             });
         }
@@ -92,8 +92,8 @@ public class HLAgreementDialog extends Dialog {
             cancelBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    cancelClickListener.cancel();
                     dismiss();
+                    cancelClickListener.cancel();
                 }
             });
         }
