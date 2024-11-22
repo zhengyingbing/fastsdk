@@ -96,8 +96,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
         mImpl.hlPaymentListener = paymentListener;
         mImpl.hlDeepLinkListener = deepLinkListener;
         try {
-            ApplicationInfo appInfo = activity.getPackageManager().getApplicationInfo(
-                    activity.getPackageName(), PackageManager.GET_META_DATA);
+            ApplicationInfo appInfo = activity.getPackageManager().getApplicationInfo(activity.getPackageName(), PackageManager.GET_META_DATA);
             if (appInfo.metaData != null) {
                 isCloudEnv = appInfo.metaData.getBoolean(GlobalConfig.CLOUD_ENV);
             }
@@ -290,8 +289,11 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 activity.runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                        ToastUtils.showToast(message, Toast.LENGTH_LONG);
+                        Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
+                        if (activity != null) {
+                            mTopActivity = activity;
+                            ToastUtils.showToast(message, Toast.LENGTH_LONG);
+                        }
                     }
                 });
             }
@@ -337,17 +339,17 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                         }
                     });
                 } else if (service == DialogService.COMMON_TIP) {
-                        Logger.i("关闭登录页面");
-                        activity.runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                try {
-                                    AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLAccountActivity"));
-                                } catch (ClassNotFoundException e) {
-                                    Logger.i("未找到HLAccountActivity类：" + e.getMessage());
-                                }
+                    Logger.i("关闭登录页面");
+                    activity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLAccountActivity"));
+                            } catch (ClassNotFoundException e) {
+                                Logger.i("未找到HLAccountActivity类：" + e.getMessage());
                             }
-                        });
+                        }
+                    });
 
                     activity.runOnUiThread(new Runnable() {
                         @Override
@@ -396,9 +398,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     Logger.i("获取小号列表，数量：" + childAccounts.size());
                     if (childAccounts != null && childAccounts.size() > 0) {
                         //跳转到HLSubAccountActivity
-                        activity.runOnUiThread(() ->
-                                mImpl.startSubAccount(activity)
-                        );
+                        activity.runOnUiThread(() -> mImpl.startSubAccount(activity));
                     }
                     return;
                 } else if (service == DialogService.CONFIRM_INTERACTION) {
@@ -419,8 +419,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                                 cancel = "取消";
                             }
                             CommonDialog commonDialog = new CommonDialog(mTopActivity);
-                            commonDialog.setTitle(title).setContent(message).
-                                    setConfirmBtnStr(sure).setConfirmClickListener(() -> {
+                            commonDialog.setTitle(title).setContent(message).setConfirmBtnStr(sure).setConfirmClickListener(() -> {
                                 try {
                                     Class<?> bindClass = Class.forName("com.hoolai.oversea.activity.BindAccountActivity");
                                     AbsActivityManager.getInstance().finishActivity(bindClass);
@@ -445,12 +444,10 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     String finalMessage = message;
                     activity.runOnUiThread(() -> {
                         //这里的弹窗模块和account/pay模块有联动,需要定义接口联动调用
-                        new AlertDialog.Builder(activity)
-                                .setMessage(finalMessage)
-                                .setPositiveButton("OK", (dialog1, which) -> {
-                                    ToastUtils.toast("ok");
-                                    AccessDynamicMgr.dynamicInstance().FinishDialog();
-                                }).show();
+                        new AlertDialog.Builder(activity).setMessage(finalMessage).setPositiveButton("OK", (dialog1, which) -> {
+                            ToastUtils.toast("ok");
+                            AccessDynamicMgr.dynamicInstance().FinishDialog();
+                        }).show();
                     });
                 }
             }
@@ -459,9 +456,14 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             public void ShowLoading(String message) {
                 Logger.i("show loading：" + message);
                 activity.runOnUiThread(() -> {
-                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                    Logger.i("当前栈顶Activity:" + mTopActivity.getClass());
-                    LoadingManager.show(mTopActivity, message);
+                    Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
+                    if (activity != null) {
+                        mTopActivity = activity;
+                        Logger.i("当前栈顶Activity:" + mTopActivity.getClass());
+                        LoadingManager.show(mTopActivity, message);
+                    } else {
+                        Logger.e("栈顶Activity为空！:" + mTopActivity);
+                    }
                 });
             }
 
@@ -580,6 +582,11 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     SPUtils.getInstance().setStringValue(sdkVersion, hotfixPath);
                 }
             }
+
+            @Override
+            public void OpenConfig(String s) {
+
+            }
         });
 
         //登录回调
@@ -689,11 +696,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     }
                     mImpl.queryGoodsInfo(products);
                 });
-            }
-
-            @Override
-            public void OpenPay(String s) {
-
             }
         });
     }
