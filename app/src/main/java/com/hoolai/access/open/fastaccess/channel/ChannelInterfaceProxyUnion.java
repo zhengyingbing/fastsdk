@@ -2,8 +2,11 @@ package com.hoolai.access.open.fastaccess.channel;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
+import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.TextUtils;
@@ -25,7 +28,6 @@ import com.access.platform.library.model.DialogService;
 import com.access.platform.library.model.DialogType;
 import com.access.platform.library.model.DynamicType;
 import com.access.platform.library.model.GoodsItem;
-import com.access.platform.library.model.GoodsType;
 import com.access.platform.library.model.InitInfo;
 import com.access.platform.library.model.MethodInvoke;
 import com.access.platform.library.model.OrderInfo;
@@ -65,7 +67,11 @@ import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.utils.VersionUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
+import com.hoolai.access.open.fastaccess.webview.HLBrowserActivity;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -97,7 +103,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
         mImpl.hlPaymentListener = paymentListener;
         mImpl.hlDeepLinkListener = deepLinkListener;
         try {
-            ApplicationInfo appInfo = activity.getPackageManager().getApplicationInfo(activity.getPackageName(), PackageManager.GET_META_DATA);
+            ApplicationInfo appInfo = activity.getPackageManager().getApplicationInfo(
+                    activity.getPackageName(), PackageManager.GET_META_DATA);
             if (appInfo.metaData != null) {
                 isCloudEnv = appInfo.metaData.getBoolean(GlobalConfig.CLOUD_ENV);
             }
@@ -445,10 +452,12 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     String finalMessage = message;
                     activity.runOnUiThread(() -> {
                         //这里的弹窗模块和account/pay模块有联动,需要定义接口联动调用
-                        new AlertDialog.Builder(activity).setMessage(finalMessage).setPositiveButton("OK", (dialog1, which) -> {
-                            ToastUtils.toast("ok");
-                            AccessDynamicMgr.dynamicInstance().FinishDialog();
-                        }).show();
+                        new AlertDialog.Builder(activity)
+                                .setMessage(finalMessage)
+                                .setPositiveButton("OK", (dialog1, which) -> {
+                                    ToastUtils.toast("ok");
+                                    AccessDynamicMgr.dynamicInstance().FinishDialog();
+                                }).show();
                     });
                 }
             }
@@ -586,7 +595,51 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
 
             @Override
             public void OpenConfig(String s, WebMode webMode) {
-                Logger.i("OpenConfig:"+s);
+                if (TextUtils.isEmpty(s)) {
+                    Logger.i("OpenConfig isEmpty! s:"+s);
+                    return;
+                }
+
+                if (webMode == WebMode.BROWSER){
+                    activity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            Logger.i("WebMode.BROWSER ok " + s);
+                            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(s));
+                            if (intent.resolveActivity(activity.getPackageManager()) != null) {
+                                activity.startActivity(intent);
+                            } else {
+                                Logger.i("start mode error!");
+                            }
+                        }
+                    });
+                    return;
+                }
+
+                if (webMode == WebMode.IN_APP) {
+                    Logger.i("WebMode.IN_APP ok " + s);
+                    // 获取 PwWebViewActivity 类
+                    try {
+                        Class<?> activityClass  = Class.forName("com.hoolai.oversea.model.PwWebViewActivity");
+                        Field companionField = activityClass.getDeclaredField("Companion");
+                        Object companion = companionField.get(null);
+
+                        // 获取 startPay 方法
+                        Method startPayMethod = activityClass.getDeclaredClasses()[0].getMethod(
+                                "startPay",
+                                Context.class,
+                                String.class,
+                                String.class
+                        );
+
+                        // 调用 startPay 方法
+                        startPayMethod.invoke(companion, (Context)activity, "alipay", s);
+                    } catch (Exception e) {
+                        Logger.i("start WebMode.IN_APP error!");
+                        e.printStackTrace();
+                    }
+                    return;
+                }
             }
         });
 
