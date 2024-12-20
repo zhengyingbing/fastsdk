@@ -9,6 +9,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.widget.Toast;
 
@@ -436,11 +437,18 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                                 } catch (Exception e) {
                                     e.printStackTrace();
                                 }
-                                AccessDynamicMgr.dynamicInstance().FinishDialog();
+                                new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                                    @Override
+                                    public void run() {
+                                        AccessDynamicMgr.dynamicInstance().FinishDialog();
+                                    }
+                                }, 50);
                             }).setCancelBtnStr(cancel).setCancelClickListener(new CommonDialog.OnCancelClickListener() {
                                 @Override
                                 public void cancel() {
-                                    AccessDynamicMgr.dynamicInstance().CancelDialog();
+                                    ThreadPoolManager.EXECUTOR.execute(() -> {
+                                        AccessDynamicMgr.dynamicInstance().CancelDialog();
+                                    });
                                 }
                             }).show();
                         }
@@ -596,11 +604,11 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             @Override
             public void OpenConfig(String s, WebMode webMode) {
                 if (TextUtils.isEmpty(s)) {
-                    Logger.i("OpenConfig isEmpty! s:"+s);
+                    Logger.i("OpenConfig isEmpty! s:" + s);
                     return;
                 }
 
-                if (webMode == WebMode.BROWSER){
+                if (webMode == WebMode.BROWSER) {
                     activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -620,7 +628,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     Logger.i("WebMode.IN_APP ok " + s);
                     // 获取 PwWebViewActivity 类
                     try {
-                        Class<?> activityClass  = Class.forName("com.hoolai.oversea.model.PwWebViewActivity");
+                        Class<?> activityClass = Class.forName("com.hoolai.oversea.model.PwWebViewActivity");
                         Field companionField = activityClass.getDeclaredField("Companion");
                         Object companion = companionField.get(null);
 
@@ -633,7 +641,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                         );
 
                         // 调用 startPay 方法
-                        startPayMethod.invoke(companion, (Context)activity, "alipay", s);
+                        startPayMethod.invoke(companion, (Context) activity, "alipay", s);
                     } catch (Exception e) {
                         Logger.i("start WebMode.IN_APP error!");
                         e.printStackTrace();

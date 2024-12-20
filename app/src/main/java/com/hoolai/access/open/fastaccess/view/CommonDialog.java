@@ -70,84 +70,86 @@ public class CommonDialog extends Dialog {
         confirmBtn = findViewById(ResUtils.getViewId("hl_dialog_confirm"));
 
         StateListDrawable stateListDrawable = ColorUtils.getBtnDrawable();
-        if (stateListDrawable.getState().length > 0){
+        if (stateListDrawable.getState().length > 0) {
             confirmBtn.setBackground(stateListDrawable);
         }
         titleTv.setText(titleStr);
         contentTv.setText(contentStr);
 
-        if (!TextUtils.isEmpty(cancelBtnStr)){
+        if (!TextUtils.isEmpty(cancelBtnStr)) {
             cancelBtn.setText(cancelBtnStr);
         }
-        if (!TextUtils.isEmpty(confirmBtnStr)){
+        if (!TextUtils.isEmpty(confirmBtnStr)) {
             confirmBtn.setText(confirmBtnStr);
         }
     }
 
-    private void initData(){
-        if (confirmClickListener != null){
+    private void initData() {
+        if (confirmClickListener != null) {
             confirmBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    confirmClickListener.confirm();
                     dismiss();
+                    confirmClickListener.confirm();
                 }
             });
         }
 
-        if (cancelClickListener != null){
+        if (cancelClickListener != null) {
             cancelBtn.setVisibility(View.VISIBLE);
             cancelBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    cancelClickListener.cancel();
                     dismiss();
+                    cancelClickListener.cancel();
                 }
             });
         }
     }
 
-    public CommonDialog setTitle(String title){
-        if(TextUtils.isEmpty(title)){
+    public CommonDialog setTitle(String title) {
+        if (TextUtils.isEmpty(title)) {
             titleStr = "温馨提示";
-        }else{
+        } else {
             titleStr = title;
         }
         return this;
     }
 
-    public CommonDialog setContent(String content){
+    public CommonDialog setContent(String content) {
         contentStr = content;
         return this;
     }
-    public CommonDialog setCancelBtnStr(String str){
-        if(!TextUtils.isEmpty(str)){
+
+    public CommonDialog setCancelBtnStr(String str) {
+        if (!TextUtils.isEmpty(str)) {
             cancelBtnStr = str;
         }
         return this;
     }
-    public CommonDialog setConfirmBtnStr(String str){
-        if(!TextUtils.isEmpty(str)){
+
+    public CommonDialog setConfirmBtnStr(String str) {
+        if (!TextUtils.isEmpty(str)) {
             confirmBtnStr = str;
         }
         return this;
     }
 
     public CommonDialog setConfirmClickListener(OnConfirmClickListener confirmClickListener) {
-        this.confirmClickListener =  confirmClickListener;
+        this.confirmClickListener = confirmClickListener;
         return this;
     }
 
     public CommonDialog setCancelClickListener(OnCancelClickListener cancelClickListener) {
-        this.cancelClickListener =  cancelClickListener;
+        this.cancelClickListener = cancelClickListener;
         return this;
     }
 
-    public interface OnConfirmClickListener{
+    public interface OnConfirmClickListener {
         void confirm();
     }
 
-    public interface OnCancelClickListener{
+    public interface OnCancelClickListener {
         void cancel();
     }
 
