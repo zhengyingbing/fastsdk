@@ -128,6 +128,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             playerInfo.setExtendAction("channel_init_success");
             playerInfo.setPhylum("1.4");
             report(EventType.CustomerAction, playerInfo);
+            Logger.i("callback init success status");
             FastSdk.hlSystemListener.onInitSuccess(initResult);
         }
 
