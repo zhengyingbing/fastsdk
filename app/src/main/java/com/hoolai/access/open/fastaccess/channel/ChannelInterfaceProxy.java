@@ -186,7 +186,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     @Override
     public void onDestroy(Activity activity) {
         Logger.i("ChannelInterfaceProxy.onDestroy");
-        Logger.i("ChannelInterfaceProxy.程序终止");
         AccessDynamicMgr.dynamicInstance().AppStatus(AppStatus.TERMINATE);
         LoadingManager.hide();
         mImpl.onDestroy();
