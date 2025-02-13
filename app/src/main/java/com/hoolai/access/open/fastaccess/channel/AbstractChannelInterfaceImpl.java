@@ -128,6 +128,7 @@ public abstract class AbstractChannelInterfaceImpl {
      * 由代理层调用，渠道需要报送此点位时需要重写此方法
      */
     protected void initFailed() {
+        Logger.i("callback init failed status");
         mActivity.runOnUiThread(() -> FastSdk.hlSystemListener.onInitFailed("初始化失败!"));
     }
 
