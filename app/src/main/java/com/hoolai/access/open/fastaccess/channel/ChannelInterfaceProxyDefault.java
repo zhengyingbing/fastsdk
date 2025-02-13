@@ -48,6 +48,7 @@ import com.access.platform.library.model.PayInfo;
 import com.access.platform.library.model.PayType;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
+import com.access.platform.library.model.WebMode;
 import com.access.platform.library.model.notify.CoreDataNotify;
 import com.access.platform.library.model.notify.CorePayNotify;
 import com.access.platform.library.model.notify.CoreSystemNotify;
@@ -775,7 +776,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             }
 
             @Override
-            public void OpenConfig(String s) {
+            public void OpenConfig(String s, WebMode webMode) {
                 try {
                     if (TextUtils.isEmpty(s)) {
                         Logger.i("check browser s is null!");
