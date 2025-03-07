@@ -429,6 +429,10 @@ public abstract class AbstractChannelInterfaceImpl {
 
     }
 
+    public void openAccountCenter(Activity activity, String url) {
+
+    }
+
     public void openService(Activity activity) {
 
     }
