@@ -183,4 +183,26 @@ public class PlayerInfo {
               ", extra='" + extra + '\'' +
               '}';
    }
+
+   public String format() {
+      return "roleId='" + roleId + '\'' +
+              "\nroleName='" + roleName + '\'' +
+              "\nroleLevel='" + roleLevel + '\'' +
+              "\nzoneId='" + zoneId + '\'' +
+              "\nzoneName='" + zoneName + '\'' +
+              "\nserverId='" + serverId + '\'' +
+              "\nserverName='" + serverName + '\'' +
+              "\nbalance='" + balance + '\'' +
+              "\nvip='" + vip + '\'' +
+              "\npartyName='" + partyName + '\'' +
+              "\nappVersion='" + appVersion + '\'' +
+              "\nappResVersion='" + appResVersion + '\'' +
+              "\nextendAction='" + extendAction + '\'' +
+              "\nroleCreateTime='" + roleCreateTime + '\'' +
+              "\nphylum='" + phylum + '\'' +
+              "\nclassField='" + classField + '\'' +
+              "\nextra='" + extra + '\'';
+   }
 }
+
+

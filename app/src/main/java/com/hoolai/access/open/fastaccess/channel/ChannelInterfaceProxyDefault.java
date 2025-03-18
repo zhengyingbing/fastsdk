@@ -86,6 +86,7 @@ import com.hoolai.access.open.fastaccess.utils.ViewUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
 import com.hoolai.access.open.fastaccess.view.HLAgreementDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
+import com.hoolai.access.open.fastaccess.view.ReportDialog;
 import com.hoolai.access.open.fastaccess.webview.HLBrowserActivity;
 
 import java.io.File;
@@ -359,9 +360,9 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                 @Override
                 public void run() {
                     Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
-                    CommonDialog dialog = new CommonDialog(activity);
-                    dialog.setTitle(eventType.getDesc()).setContent(playerInfo.toString())
-                            .setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
+                    ReportDialog dialog = new ReportDialog(activity);
+                    dialog.setTitle(eventType.getDesc()).setContent(playerInfo.format())
+                            .setConfirmClickListener(new ReportDialog.OnConfirmClickListener() {
                                 @Override
                                 public void confirm() {
 
@@ -981,10 +982,10 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Network, NetUtils.getNetWorkState(activity));
         String androidId = SysUtil.getAndroidId(activity);
         if (!TextUtils.isEmpty(androidId)) {
-            try{
+            try {
                 AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AndroidId, androidId);
                 Logger.i("获取androidId：" + androidId);
-            }catch (Exception e){
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
