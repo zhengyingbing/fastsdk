@@ -1,7 +1,6 @@
 package com.hoolai.access.open.fastaccess.data;
 
 import android.app.Activity;
-import android.content.Context;
 import android.text.TextUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import java.lang.reflect.Method;
@@ -39,6 +38,21 @@ public class FzDataInfo {
         try {
             fzClass = Class.forName(FANGZHOU_SDK_CLASS_NAME);
             mFzobj = fzClass.newInstance();
+            Method declaredMethod = fzClass.getMethod("fzInit", Activity.class);
+            declaredMethod.invoke(mFzobj, activity);
+        } catch (Exception e) {
+            Logger.d(" fangzhou sdk configuration not exit!");
+        }
+    }
+    /**
+     * 方舟SDK注册监听
+     */
+    public void update(Activity activity) {
+        try {
+            if (fzClass == null && mFzobj == null){
+                fzClass = Class.forName(FANGZHOU_SDK_CLASS_NAME);
+                mFzobj = fzClass.newInstance();
+            }
             Method declaredMethod = fzClass.getMethod("update", Activity.class);
             declaredMethod.invoke(mFzobj, activity);
         } catch (Exception e) {
@@ -54,7 +68,7 @@ public class FzDataInfo {
      */
     public void sendData(Activity activity, String action, Map<String, Object> gameInfo) {
         try {
-            if (fzClass == null && mFzobj ==null){
+            if (fzClass == null && mFzobj == null){
                 Logger.i("fangzhou not init!");
             }
 

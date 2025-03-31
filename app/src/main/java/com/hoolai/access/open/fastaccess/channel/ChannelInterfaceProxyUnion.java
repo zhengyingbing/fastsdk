@@ -512,20 +512,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             @Override
             public void LoadSystemSuccess() {
                 Logger.i("loadSystemSuccess");
-                activity.runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        initCrashSight(activity.getApplicationContext());
-                        ClsUtils.init(activity.getApplicationContext());
-                        /*try {
-                            Class<?> cls = Class.forName("com.hoolai.access.open.fastaccess.utils.ClsUtils");
-                            Method method = cls.getDeclaredMethod("init", new Class[]{Context.class});
-                            method.invoke(cls.newInstance(), new Object[]{activity.getApplicationContext()});
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }*/
-                    }
-                });
                 AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
 
                 updateDeviceInfo(activity);
@@ -540,19 +526,23 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     setOaid(2000);
                 } else {
                     mImpl.mOaid = oaid;
-                    CrashSightUtils.setUserId(oaid);
                     AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, oaid);
                 }
-
-                registOtherDataSend(activity);
-
+                FzDataInfo.getInstance().update(activity);
                 activity.runOnUiThread(() -> {
                     mImpl.loadSystemSuccess(activity);
                 });
             }
 
-            private void registOtherDataSend(Activity activity) {
-                FzDataInfo.getInstance().init(activity);
+            @Override
+            public void UpdateResourceSuccess() {
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        mImpl.updateResourceSuccess(activity);
+                    }
+                });
+
             }
 
             @Override

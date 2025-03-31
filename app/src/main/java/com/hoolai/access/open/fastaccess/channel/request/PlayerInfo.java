@@ -1,4 +1,7 @@
 package com.hoolai.access.open.fastaccess.channel.request;
+
+import com.access.platform.library.util.TypeUtil;
+
 /**
  * @author: zhengyingbing
  * @desc: 客户端创角、升级请求实体类
@@ -154,11 +157,33 @@ public class PlayerInfo {
    }
 
    public String getExtra() {
+      if (extra.endsWith(",")) {
+         extra = extra.substring(0, extra.length() - 1);
+      }
       return extra;
    }
 
+   /**
+    * 此方法已过时，请使用 {@link #addExtra(String|int|double)} 代替
+    */
+   @Deprecated
    public void setExtra(String extra) {
-      this.extra = extra;
+      this.extra += extra;
+      if (!extra.endsWith(",")) {
+         this.extra += ",";
+      }
+   }
+
+   public void addExtra(String k, int v) {
+      extra += k + ":" + TypeUtil.crateValue(v) + ",";
+   }
+
+   public void addExtra(String k, double v) {
+      extra += k + ":" + TypeUtil.crateValue(v) + ",";
+   }
+
+   public void addExtra(String k, String v) {
+      extra += k + ":" + TypeUtil.crateValue(v) + ",";
    }
 
    @Override
@@ -180,7 +205,7 @@ public class PlayerInfo {
               ", roleCreateTime='" + roleCreateTime + '\'' +
               ", phylum='" + phylum + '\'' +
               ", classField='" + classField + '\'' +
-              ", extra='" + extra + '\'' +
+              ", extra='" + getExtra() + '\'' +
               '}';
    }
 
@@ -201,7 +226,7 @@ public class PlayerInfo {
               "\nroleCreateTime='" + roleCreateTime + '\'' +
               "\nphylum='" + phylum + '\'' +
               "\nclassField='" + classField + '\'' +
-              "\nextra='" + extra + '\'';
+              "\nextra='" + getExtra() + '\'';
    }
 }
 
