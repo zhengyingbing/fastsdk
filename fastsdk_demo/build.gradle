@@ -1,17 +1,19 @@
 plugins {
     id 'com.android.application'
+//    id 'auto-patch-plugin'
+    id 'robust'
     id 'maven'
 }
 
 android {
-    compileSdkVersion 34
+    compileSdkVersion 30
 
     defaultConfig {
 //        applicationId "com.hdll.ggplayen1"
 //        applicationId "com.hoolai.sdsxszycsgdt"
         applicationId "com.hoolai.access.demo"
         minSdkVersion 21
-        targetSdkVersion 34
+        targetSdkVersion 30
         versionCode 24
         versionName "1.2.4"
 
@@ -70,4 +72,5 @@ dependencies {
         //注意远程依赖库的版本
         implementation "com.hoolai.access.open:hoolai-core:1.0.3.16"
     }
+    implementation 'com.hoolai.hotfix:robust:0.0.0.4'
 }

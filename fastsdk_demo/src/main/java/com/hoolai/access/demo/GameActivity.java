@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,6 +32,11 @@ import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
+import com.meituan.robust.patch.annotaion.Modify;
+//import com.meituan.robust.PatchExecutor;
+//import com.meituan.robust.PatchManipulateImp;
+//import com.meituan.robust.RobustCallBackSample;
+//import com.meituan.robust.patch.annotaion.Modify;
 
 import java.util.List;
 import java.util.UUID;
@@ -40,6 +46,7 @@ import java.util.UUID;
  * 接入文档地址 http://support.hoolai.com/docs/#/android/complete
  */
 public class GameActivity extends Activity {
+    private  final int REQUEST_CODE_SDCARD_READ = 1;
 
     private TextView contentTv;
     private LoginResult userResponse;
@@ -81,9 +88,11 @@ public class GameActivity extends Activity {
     }
 
     @Override
+    @Modify
     protected void onStart() {
         super.onStart();
         FastSdk.onStart(this);
+        Log.d("补丁","sdasdasda");
     }
 
     @Override
@@ -505,4 +514,14 @@ public class GameActivity extends Activity {
             }
         }, 500);//延迟500ms启动
     }
+
+    public void loadPatch(View view) {
+            runRobust();
+    }
+
+    private void runRobust() {
+//        new PatchExecutor(getApplicationContext(), new PatchManipulateImp(), new RobustCallBackSample()).start();
+
+    }
+
 }
