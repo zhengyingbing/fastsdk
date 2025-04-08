@@ -9,14 +9,13 @@ import com.access.platform.library.AccessDynamicMgr;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 //import com.hoolai.access.hotfix.PatchManager;
+import com.hoolai.access.open.fastaccess.hotfix.PatchManipulateImp;
+import com.hoolai.access.open.fastaccess.hotfix.RobustCallBackSample;
 import com.hoolai.access.open.fastaccess.utils.FileUtils;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.meituan.robust.PatchExecutor;
-import com.meituan.robust.PatchManipulate;
-import com.meituan.robust.PatchManipulateImp;
-import com.meituan.robust.RobustCallBackSample;
 
 import java.io.File;
 import java.io.FileOutputStream;
