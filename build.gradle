@@ -16,6 +16,8 @@ buildscript {
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:4.0.2'
+        classpath 'com.hoolai.hotfix:auto_patch:0.0.8.9.6'
+        classpath 'com.hoolai.hotfix:patch_plugin:0.0.6.3'
     }
 }
 

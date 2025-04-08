@@ -5,6 +5,8 @@ if (ext.isLibrary){
     apply plugin:'maven'
 }else{
     apply plugin:'com.android.application'
+//    apply plugin: 'auto-patch-plugin'
+    apply plugin: 'robust'
     apply plugin:'maven'
 }
 
@@ -49,7 +51,7 @@ dependencies {
         implementation project(':uTools')
         implementation project(":logTag")
         //implementation project(':exCrash')
-        implementation project(':hotfix')
+//        implementation project(':hotfix')
     }else{
         //注意远程依赖库的版本
         implementation 'com.hoolai.access.open.fastaccess.utils:uTools:1.0.0.9@aar'
@@ -57,6 +59,7 @@ dependencies {
         implementation 'com.hoolai.access.log:logTag:+@aar'
         implementation 'com.hoolai.access.hotfix:hotfix:+@aar'
     }
+    implementation 'com.hoolai.hotfix:robust:0.0.0.3'
 }
 
 //上传到nexus
