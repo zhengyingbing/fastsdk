@@ -90,9 +90,9 @@ public class PatchManipulateLocalImp extends PatchManipulate {
 //        patch.setTempPath(context.getCacheDir() + File.separator + "robust" + File.separator + "patch");
 //        patch.setTempPath(context.getExternalFilesDir("").getAbsolutePath() + File.separator + "robust" + File.separator + "patch");
 //        patch.setTempPath(context.getExternalFilesDir("").getAbsolutePath() + File.separator + "robust" + File.separator + "patch");
-        String dst = context.getExternalFilesDir("").getAbsolutePath() + File.separator + "patch";
+        String dst = context.getExternalFilesDir("").getAbsolutePath() + File.separator +  "robust" + File.separator+"patch";
         File dstDir = new File(dst);
-        if (!dstDir.exists()) {
+        if (!dstDir.getParentFile().exists()) {
             dstDir.mkdirs();
         }
 //        patch.setTempPath(dst);
