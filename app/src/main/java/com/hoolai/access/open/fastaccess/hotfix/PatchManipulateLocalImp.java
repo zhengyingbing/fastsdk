@@ -3,6 +3,7 @@ package com.hoolai.access.open.fastaccess.hotfix;
 import android.content.Context;
 import android.util.Log;
 
+import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.meituan.robust.Patch;
 import com.meituan.robust.PatchManipulate;
 import com.meituan.robust.RobustApkHashUtils;
@@ -61,6 +62,7 @@ public class PatchManipulateLocalImp extends PatchManipulate {
         Log.w("robust", "robustApkHash :" + robustApkHash);
         //connect to network to get patch list on servers
         //在这里去联网获取补丁列表
+//        Patch patch = new Patch();
         Patch patch = new Patch();
 //        patch.setName("123");
         //we recommend LocalPath store the origin patch.jar which may be encrypted,while TempPath is the true runnable jar
@@ -86,7 +88,15 @@ public class PatchManipulateLocalImp extends PatchManipulate {
         //do your verification, put the real patch to patch
         //放到app的私有目录
 //        patch.setTempPath(context.getCacheDir() + File.separator + "robust" + File.separator + "patch");
-        patch.setTempPath(context.getExternalFilesDir("").getAbsolutePath() + File.separator + "robust" + File.separator + "patch");
+//        patch.setTempPath(context.getExternalFilesDir("").getAbsolutePath() + File.separator + "robust" + File.separator + "patch");
+//        patch.setTempPath(context.getExternalFilesDir("").getAbsolutePath() + File.separator + "robust" + File.separator + "patch");
+        String dst = context.getExternalFilesDir("").getAbsolutePath() + File.separator + "patch";
+        File dstDir = new File(dst);
+        if (!dstDir.exists()) {
+            dstDir.mkdirs();
+        }
+//        patch.setTempPath(dst);
+        patch.setLocalPath(dst);
 
         //in the sample we just copy the file
 //        try {
