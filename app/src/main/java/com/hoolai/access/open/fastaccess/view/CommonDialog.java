@@ -13,7 +13,6 @@ import android.widget.TextView;
 
 import com.hoolai.access.open.fastaccess.utils.ColorUtils;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
-import com.meituan.robust.patch.annotaion.Modify;
 
 /**
  * @author: zhengyingbing
@@ -110,14 +109,12 @@ public class CommonDialog extends Dialog {
         }
     }
 
-//    @Modify
     public CommonDialog setTitle(String title){
         if(TextUtils.isEmpty(title)){
             titleStr = "温馨提示";
         }else{
             titleStr = title;
         }
-//        titleStr = "加载补丁";
         return this;
     }
 

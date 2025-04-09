@@ -8,7 +8,6 @@ import com.access.platform.library.AccessConfigMgr;
 import com.access.platform.library.AccessDynamicMgr;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
-//import com.hoolai.access.hotfix.PatchManager;
 import com.hoolai.access.open.fastaccess.hotfix.PatchManipulateLocalImp;
 import com.hoolai.access.open.fastaccess.hotfix.RobustCallBackLocal;
 import com.hoolai.access.open.fastaccess.utils.FileUtils;
@@ -94,7 +93,6 @@ public abstract class AbstractApplicationImpl{
 
     public void attachBaseContext(Application application, Context base) {
         Logger.i("attachBaseContext:"+application);
-
     }
 
     public void onTrimMemory(Application application, int level) {

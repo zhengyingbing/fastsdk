@@ -8,7 +8,6 @@ import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Bundle;
-import android.widget.Toast;
 
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityDataInfo;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityType;
@@ -25,8 +24,6 @@ import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.utils.ViewUtils;
-import com.meituan.robust.patch.annotaion.Add;
-import com.meituan.robust.patch.annotaion.Modify;
 
 import java.util.Arrays;
 import java.util.Map;
@@ -87,23 +84,13 @@ public class FastSdk {
     /**
      * 登录账号
      */
-//    @Modify
     public static void login() {
         Logger.data(TAG, "FastSdk.login");
-//        Logger.data(TAG,"FastSdk.login.hotfix");
-//        test();
-//        queryGoodsInfo();
-        exit();
         if (!ViewUtils.isFastDoubleClick("fastSdkLogin")) {
             getChannelInterface().login();
         }
     }
 
-//    @Add
-//    public static void test(){
-//        Logger.data(TAG, "FastSdk.test");
-//        ToastUtils.toast("补丁");
-//    }
     /**
      * 注销账号
      */
@@ -145,8 +132,6 @@ public class FastSdk {
             return;
         }
         getChannelInterface().queryGoodsInfo();
-
-        ToastUtils.toast("sdasdadsada");
     }
 
     /**
