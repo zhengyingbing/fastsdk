@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * Created by hedingxu on 17/11/26.
  */
-public class RobustCallBackSample implements RobustCallBack {
+public class RobustCallBackLocal implements RobustCallBack {
 
     @Override
     public void onPatchListFetched(boolean result, boolean isNet, List<Patch> patches) {

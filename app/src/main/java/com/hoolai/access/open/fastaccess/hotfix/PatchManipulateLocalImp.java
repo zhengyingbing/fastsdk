@@ -33,15 +33,15 @@ import java.util.List;
  * setTempPath设置的补丁加载完毕即刻删除，如果不需要加密和解密补丁，两者没有啥区别
  */
 
-public class PatchManipulateImp extends PatchManipulate {
+public class PatchManipulateLocalImp extends PatchManipulate {
 
     private String mQueryName;
     private boolean isLocalOnly;
 
-    public PatchManipulateImp() {
+    public PatchManipulateLocalImp() {
     }
 
-    public PatchManipulateImp(boolean isLocalOnly, String queryName) {
+    public PatchManipulateLocalImp(boolean isLocalOnly, String queryName) {
         this.mQueryName = queryName;
         this.isLocalOnly = isLocalOnly;
     }

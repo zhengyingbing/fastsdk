@@ -22,6 +22,9 @@ buildscript {
 }
 
 allprojects {
+    configurations.all {
+        resolutionStrategy.cacheChangingModulesFor 0, 'seconds'
+    }
     repositories {
         maven {
             url 'https://sdk.wdyxgames.com/nexus/repository/sdk-public/'

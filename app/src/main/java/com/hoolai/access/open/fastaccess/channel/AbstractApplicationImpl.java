@@ -9,8 +9,8 @@ import com.access.platform.library.AccessDynamicMgr;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 //import com.hoolai.access.hotfix.PatchManager;
-import com.hoolai.access.open.fastaccess.hotfix.PatchManipulateImp;
-import com.hoolai.access.open.fastaccess.hotfix.RobustCallBackSample;
+import com.hoolai.access.open.fastaccess.hotfix.PatchManipulateLocalImp;
+import com.hoolai.access.open.fastaccess.hotfix.RobustCallBackLocal;
 import com.hoolai.access.open.fastaccess.utils.FileUtils;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.log.LogUtils;
@@ -61,7 +61,7 @@ public abstract class AbstractApplicationImpl{
                 // 没有新的实现方式，还按照之前的方式处理
                 mInstance = new VoidApplicationImpl();
             }
-            new PatchExecutor(application, new PatchManipulateImp(), new RobustCallBackSample()).start();
+            new PatchExecutor(application, new PatchManipulateLocalImp(), new RobustCallBackLocal()).start();
             mInstance.setConfig(application);
         }
         return mInstance;
