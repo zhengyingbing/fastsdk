@@ -772,7 +772,35 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
 
             @Override
             public void LoadHotFix(String hotfixPath) {
-
+                Logger.i("loadHotFix：" + hotfixPath);
+                //clear dexFile md5 Exception cache
+                SPUtils.getInstance().setStatus(SPUtils.HOTFIX_DEX_EXCEPTION, false);
+                if (TextUtils.isEmpty(hotfixPath)) {
+                    Logger.e("receive clear dex md5 instructions！");
+                    //clear dex md5
+                    SPUtils.getInstance().setStringValue("hotfix_md5", "");
+                    Logger.i("clear dex md5 ok!");
+                } else {
+                    String hotfix_md5 = SPUtils.getInstance().getStringValue("hotfix_md5");
+                    if (!TextUtils.isEmpty(hotfix_md5)) {
+                        Logger.i("check oldDex hotfix_md5 is " + hotfix_md5);
+                    }
+                    File dexFile = new File(hotfixPath);
+                    if (dexFile.exists()) {
+                        String fileMd5 = com.hoolai.access.open.fastaccess.utils.FileUtils.getFileMD5(dexFile);
+                        if (!TextUtils.isEmpty(fileMd5)) {
+                            Logger.i("check new dexFile md5 is " + fileMd5);
+                            //mark dex md5
+                            SPUtils.getInstance().setStringValue("hotfix_md5", fileMd5);
+                            //cache dex path
+                            SPUtils.getInstance().setStringValue(fileMd5, dexFile.getAbsolutePath());
+                        } else {
+                            Logger.e("check dexFile md5 is empty!:" + fileMd5);
+                        }
+                    } else {
+                        Logger.e("check dexFile is not exist!");
+                    }
+                }
             }
 
             @Override

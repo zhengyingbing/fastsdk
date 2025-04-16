@@ -59,7 +59,7 @@ dependencies {
         implementation 'com.hoolai.access.log:logTag:+@aar'
         implementation 'com.hoolai.access.hotfix:hotfix:+@aar'
     }
-    implementation 'com.hoolai.hotfix:robust:0.0.0.5'
+    implementation 'com.hoolai.hotfix:robust:0.0.0.8'
 }
 
 //上传到nexus
