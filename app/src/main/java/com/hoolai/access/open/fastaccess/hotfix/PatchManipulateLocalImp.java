@@ -1,9 +1,12 @@
 package com.hoolai.access.open.fastaccess.hotfix;
 
 import android.content.Context;
+import android.text.TextUtils;
 import android.util.Log;
 
 import com.hoolai.access.open.fastaccess.utils.Logger;
+import com.hoolai.access.open.fastaccess.utils.SPUtils;
+import com.hoolai.access.open.fastaccess.utils.VersionUtils;
 import com.meituan.robust.Patch;
 import com.meituan.robust.PatchManipulate;
 import com.meituan.robust.RobustApkHashUtils;
@@ -16,23 +19,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
-
-/**
- * Created by mivanzhang on 17/2/27.
- * <p>
- * We recommend you rewrite your own PatchManipulate class ,adding your special patch Strategy，in the demo we just load the patch directly
- *
- * <br>
- * Pay attention to the difference of patch's LocalPath and patch's TempPath
- *
- * <br>
- * We recommend LocalPath store the origin patch.jar which may be encrypted,while TempPath is the true runnable jar
- * <br>
- * <br>
- * 我们推荐继承PatchManipulate实现你们App独特的A补丁加载策略，其中setLocalPath设置补丁的原始路径，这个路径存储的补丁是加密过得，setTempPath存储解密之后的补丁，是可以执行的jar文件
- * <br>
- * setTempPath设置的补丁加载完毕即刻删除，如果不需要加密和解密补丁，两者没有啥区别
- */
 
 public class PatchManipulateLocalImp extends PatchManipulate {
 
@@ -71,6 +57,19 @@ public class PatchManipulateLocalImp extends PatchManipulate {
 //        patch.setLocalPath(Environment.getExternalStorageDirectory().getPath()+ File.separator+"robust"+File.separator + "patch");
 //        patch.setLocalPath("robust/patch");
         //setPatchesInfoImplClassFullName 设置项各个App可以独立定制，需要确保的是setPatchesInfoImplClassFullName设置的包名是和xml配置项patchPackname保持一致，而且类名必须是：PatchesInfoImpl
+
+        String sdkVersion = VersionUtils.getSdkVersion(context).trim();
+        String patchPath = SPUtils.getInstance().getStringValue(sdkVersion);
+
+        if (TextUtils.isEmpty(patchPath)) {
+            patchPath = context.getExternalFilesDir("").getAbsolutePath() + File.separator + "robust" + File.separator + "patch";
+            File dstDir = new File(patchPath);
+            if (!dstDir.getParentFile().exists()) {
+                dstDir.getParentFile().mkdirs();
+            }
+        }
+//        patch.setTempPath(dst);
+        patch.setLocalPath(patchPath);
         //请注意这里的设置
         patch.setPatchesInfoImplClassFullName("com.hoolai.hotfix.patch.PatchesInfoImpl");
         List patches = new ArrayList<Patch>();
@@ -86,17 +85,18 @@ public class PatchManipulateLocalImp extends PatchManipulate {
     @Override
     protected boolean verifyPatch(Context context, Patch patch) {
         //do your verification, put the real patch to patch
+        //TODO 可以进行补丁签名或Md5校验
         //放到app的私有目录
 //        patch.setTempPath(context.getCacheDir() + File.separator + "robust" + File.separator + "patch");
 //        patch.setTempPath(context.getExternalFilesDir("").getAbsolutePath() + File.separator + "robust" + File.separator + "patch");
 //        patch.setTempPath(context.getExternalFilesDir("").getAbsolutePath() + File.separator + "robust" + File.separator + "patch");
-        String dst = context.getExternalFilesDir("").getAbsolutePath() + File.separator +  "robust" + File.separator+"patch";
-        File dstDir = new File(dst);
-        if (!dstDir.getParentFile().exists()) {
-            dstDir.getParentFile().mkdirs();
-        }
-//        patch.setTempPath(dst);
-        patch.setLocalPath(dst);
+//        String dst = context.getExternalFilesDir("").getAbsolutePath() + File.separator +  "robust" + File.separator+"patch";
+//        File dstDir = new File(dst);
+//        if (!dstDir.getParentFile().exists()) {
+//            dstDir.getParentFile().mkdirs();
+//        }
+////        patch.setTempPath(dst);
+//        patch.setLocalPath(dst);
 
         //in the sample we just copy the file
 //        try {
@@ -187,6 +187,7 @@ public class PatchManipulateLocalImp extends PatchManipulate {
      */
     @Override
     protected boolean ensurePatchExist(Patch patch) {
-        return true;
+        File file = new File(patch.getLocalPath());
+        return (file != null && file.exists()) ? true : false;
     }
 }
