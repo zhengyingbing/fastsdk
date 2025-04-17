@@ -32,11 +32,6 @@ import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
-import com.meituan.robust.patch.annotaion.Modify;
-//import com.meituan.robust.PatchExecutor;
-//import com.meituan.robust.PatchManipulateImp;
-//import com.meituan.robust.RobustCallBackSample;
-//import com.meituan.robust.patch.annotaion.Modify;
 
 import java.util.List;
 import java.util.UUID;
@@ -88,11 +83,9 @@ public class GameActivity extends Activity {
     }
 
     @Override
-    @Modify
     protected void onStart() {
         super.onStart();
         FastSdk.onStart(this);
-        Log.d("补丁","sdasdasda");
     }
 
     @Override
@@ -133,6 +126,7 @@ public class GameActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         FastSdk.onNewIntent(intent);
+        Logger.d("asdasda");
     }
 
     @Override
@@ -514,14 +508,4 @@ public class GameActivity extends Activity {
             }
         }, 500);//延迟500ms启动
     }
-
-    public void loadPatch(View view) {
-            runRobust();
-    }
-
-    private void runRobust() {
-//        new PatchExecutor(getApplicationContext(), new PatchManipulateImp(), new RobustCallBackSample()).start();
-
-    }
-
 }
