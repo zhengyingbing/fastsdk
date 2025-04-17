@@ -58,6 +58,8 @@ import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.data.FzDataInfo;
+import com.hoolai.access.open.fastaccess.hotfix.HotFixConstants;
+import com.hoolai.access.open.fastaccess.hotfix.ReportTask;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.utils.AutoRunnerLogger;
 import com.hoolai.access.open.fastaccess.utils.ClsUtils;
@@ -582,6 +584,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                         mImpl.applicationInit(activity);
                     }
                 });
+
+                ReportTask.getInstance().notifyStartReport();
             }
 
             @Override
@@ -600,15 +604,15 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             @Override
             public void LoadHotFix(String hotfixPath) {
                 Logger.i("loadHotFix：" + hotfixPath);
-                //clear dexFile md5 Exception cache
-                SPUtils.getInstance().setStatus(SPUtils.HOTFIX_DEX_EXCEPTION, false);
+//                //clear dexFile md5 Exception cache
+//                SPUtils.getInstance().setStatus(SPUtils.HOTFIX_DEX_EXCEPTION, false);
                 if (TextUtils.isEmpty(hotfixPath)) {
                     Logger.e("receive clear dex md5 instructions！");
                     //clear dex md5
-                    SPUtils.getInstance().setStringValue("hotfix_md5", "");
+                    SPUtils.getInstance().setStringValue(HotFixConstants.HOTFIX_DEX_MD5, "");
                     Logger.i("clear dex md5 ok!");
                 } else {
-                    String hotfix_md5 = SPUtils.getInstance().getStringValue("hotfix_md5");
+                    String hotfix_md5 = SPUtils.getInstance().getStringValue(HotFixConstants.HOTFIX_DEX_MD5);
                     if (!TextUtils.isEmpty(hotfix_md5)) {
                         Logger.i("check oldDex hotfix_md5 is " + hotfix_md5);
                     }
