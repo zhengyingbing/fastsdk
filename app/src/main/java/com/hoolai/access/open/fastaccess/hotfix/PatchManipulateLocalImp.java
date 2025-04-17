@@ -32,7 +32,7 @@ public class PatchManipulateLocalImp extends PatchManipulate {
      * @return
      */
     @Override
-    protected List<Patch> fetchPatchList(Context context) {
+    public List<Patch> fetchPatchList(Context context) {
         String fileMd5 = SPUtils.getInstance().getStringValue("hotfix_md5");
         if (TextUtils.isEmpty(fileMd5)) {
             return null;
@@ -65,7 +65,7 @@ public class PatchManipulateLocalImp extends PatchManipulate {
      * @return you can verify your patches here
      */
     @Override
-    protected boolean verifyPatch(Context context, Patch patch) {
+    public boolean verifyPatch(Context context, Patch patch) {
         //do your verification, put the real patch to patch
         //TODO 可以进行补丁签名或Md5校验
         String fileMd5 = patch.getMd5();
@@ -149,7 +149,7 @@ public class PatchManipulateLocalImp extends PatchManipulate {
      * @return you may download your patches here, you can check whether patch is in the phone
      */
     @Override
-    protected boolean ensurePatchExist(Patch patch) {
+    public boolean ensurePatchExist(Patch patch) {
         File file = new File(patch.getLocalPath());
         if (file != null && file.exists()) {
             if (Build.VERSION.SDK_INT >= 34) {
