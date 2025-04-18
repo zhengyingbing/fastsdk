@@ -126,7 +126,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
                 if (!TextUtils.isEmpty(str)) {
                     SPUtils.getInstance().setStringValue("OAID", str);
                     if (System.currentTimeMillis() - startTime <= 2000) {
-                        CrashSightUtils.setUserId(str);
                         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
                         mImpl.mOaid = str;
                     }

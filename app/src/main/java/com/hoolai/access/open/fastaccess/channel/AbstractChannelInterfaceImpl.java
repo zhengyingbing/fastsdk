@@ -1,6 +1,7 @@
 package com.hoolai.access.open.fastaccess.channel;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
@@ -10,6 +11,7 @@ import android.view.MotionEvent;
 
 import com.access.platform.library.AccessDataMgr;
 import com.access.platform.library.AccessDynamicMgr;
+import com.access.platform.library.AccessFetchMgr;
 import com.access.platform.library.AccessPayMgr;
 import com.access.platform.library.AccessUserMgr;
 import com.access.platform.library.model.AccountType;
@@ -24,6 +26,7 @@ import com.access.platform.library.model.PayInfo;
 import com.access.platform.library.model.PayType;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
+import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
@@ -39,8 +42,10 @@ import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
+import com.hoolai.access.open.fastaccess.data.FzDataInfo;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
+import com.hoolai.access.open.fastaccess.utils.ClsUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ViewUtils;
@@ -111,6 +116,32 @@ public abstract class AbstractChannelInterfaceImpl {
     //此处注册底层报送的监听器
     protected void loadSystemSuccess(Activity activity) {
 
+    }
+
+    protected void updateResourceSuccess(Activity activity) {
+        Logger.i("updateResourceSuccess -> 开始初始化三方报送模块");
+        initCrashSight(activity.getApplicationContext());
+        ClsUtils.init(activity.getApplicationContext());
+        FzDataInfo.getInstance().init(activity);
+
+    }
+
+    protected void initCrashSight(Context context) {
+        String areaUrl = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashServerUrl");
+        String crashAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashSightId");
+        if (TextUtils.isEmpty(areaUrl) || TextUtils.isEmpty(crashAppId)) {
+            Logger.i("crash参数为空");
+        } else {
+            Logger.i("crash初始化url：" + areaUrl);
+            Logger.i("crash初始化appId：" + crashAppId);
+            if (context == null) {
+                context = AbsActivityManager.getInstance().getCurrentActivity().getApplicationContext();
+            }
+            CrashSightUtils.init(context, areaUrl, crashAppId, false);
+        }
+        if (!TextUtils.isEmpty(mOaid)) {
+            CrashSightUtils.setUserId(mOaid);
+        }
     }
 
     protected abstract void applicationInit(Activity activity);
@@ -426,6 +457,10 @@ public abstract class AbstractChannelInterfaceImpl {
     }
 
     public void openAccountCenter(Activity activity) {
+
+    }
+
+    public void openAccountCenter(Activity activity, String url) {
 
     }
 
