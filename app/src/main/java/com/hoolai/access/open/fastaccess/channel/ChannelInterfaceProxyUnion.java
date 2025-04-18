@@ -378,6 +378,9 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                                 sure = "确定";
                             }
                             CommonDialog commonDialog = new CommonDialog(mTopActivity);
+                            if (map != null && map.containsKey("cancel")) {
+                                commonDialog.setCancelBtnStr(map.get("cancel"));
+                            }
                             commonDialog.setTitle(title).setContent(message).setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
                                 @Override
                                 public void confirm() {
@@ -509,20 +512,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             @Override
             public void LoadSystemSuccess() {
                 Logger.i("loadSystemSuccess");
-                activity.runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        initCrashSight(activity.getApplicationContext());
-                        ClsUtils.init(activity.getApplicationContext());
-                        /*try {
-                            Class<?> cls = Class.forName("com.hoolai.access.open.fastaccess.utils.ClsUtils");
-                            Method method = cls.getDeclaredMethod("init", new Class[]{Context.class});
-                            method.invoke(cls.newInstance(), new Object[]{activity.getApplicationContext()});
-                        } catch (Exception e) {
-                            e.printStackTrace();
-                        }*/
-                    }
-                });
                 AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
 
                 updateDeviceInfo(activity);
@@ -537,19 +526,23 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     setOaid(2000);
                 } else {
                     mImpl.mOaid = oaid;
-                    CrashSightUtils.setUserId(oaid);
                     AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, oaid);
                 }
-
-                registOtherDataSend(activity);
-
+                FzDataInfo.getInstance().update(activity);
                 activity.runOnUiThread(() -> {
                     mImpl.loadSystemSuccess(activity);
                 });
             }
 
-            private void registOtherDataSend(Activity activity) {
-                FzDataInfo.getInstance().init(activity);
+            @Override
+            public void UpdateResourceSuccess() {
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        mImpl.updateResourceSuccess(activity);
+                    }
+                });
+
             }
 
             @Override
@@ -608,23 +601,28 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             @Override
             public void OpenConfig(String s, WebMode webMode) {
                 try {
-                    if (TextUtils.isEmpty(s)) {
-                        Logger.i("check browser s is null!");
-                        return;
-                    }
-                    activity.runOnUiThread(new Runnable() {
-                        @SuppressLint("QueryPermissionsNeeded")
-                        @Override
-                        public void run() {
-                            Logger.i("start browser:" + s);
-                            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(s));
-                            if (intent.resolveActivity(activity.getPackageManager()) != null) {
-                                activity.startActivity(intent);
-                            } else {
-                                Logger.i("start browser error!");
-                            }
+                    if (webMode == WebMode.BROWSER) {
+                        if (TextUtils.isEmpty(s)) {
+                            Logger.i("check browser s is null!");
+                            return;
                         }
-                    });
+                        activity.runOnUiThread(new Runnable() {
+                            @SuppressLint("QueryPermissionsNeeded")
+                            @Override
+                            public void run() {
+                                Logger.i("start browser:" + s);
+                                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(s));
+                                if (intent.resolveActivity(activity.getPackageManager()) != null) {
+                                    activity.startActivity(intent);
+                                } else {
+                                    Logger.i("start browser error!");
+                                }
+                            }
+                        });
+                    }else if (webMode == WebMode.IN_APP) {
+                        mImpl.openAccountCenter(activity, s);
+                    }
+
                 } catch (Exception e) {
                     Logger.e("start browser error! e:" + e.getMessage());
                 }

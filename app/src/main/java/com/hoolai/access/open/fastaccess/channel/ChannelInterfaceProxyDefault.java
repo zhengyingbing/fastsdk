@@ -43,6 +43,7 @@ import com.access.platform.library.model.DialogType;
 import com.access.platform.library.model.DynamicType;
 import com.access.platform.library.model.GoodsItem;
 import com.access.platform.library.model.InitInfo;
+import com.access.platform.library.model.NotifyDataAdv;
 import com.access.platform.library.model.OrderInfo;
 import com.access.platform.library.model.PayInfo;
 import com.access.platform.library.model.PayType;
@@ -86,6 +87,7 @@ import com.hoolai.access.open.fastaccess.utils.ViewUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
 import com.hoolai.access.open.fastaccess.view.HLAgreementDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
+import com.hoolai.access.open.fastaccess.view.ReportDialog;
 import com.hoolai.access.open.fastaccess.webview.HLBrowserActivity;
 
 import java.io.File;
@@ -359,9 +361,9 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                 @Override
                 public void run() {
                     Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
-                    CommonDialog dialog = new CommonDialog(activity);
-                    dialog.setTitle(eventType.getDesc()).setContent(playerInfo.toString())
-                            .setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
+                    ReportDialog dialog = new ReportDialog(activity);
+                    dialog.setTitle(eventType.getDesc()).setContent(playerInfo.format())
+                            .setConfirmClickListener(new ReportDialog.OnConfirmClickListener() {
                                 @Override
                                 public void confirm() {
 
@@ -580,6 +582,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                     }
                 }
             }
+
+            @Override
+            public void ReportDataAdv(NotifyDataAdv notifyData) {
+                Logger.i("NotifyDataAdv收到报送回调: " + JSON.toJSONString(notifyData.getGameDataAdv()));
+            }
         });
 
         //动态下发提示和弹窗
@@ -728,8 +735,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             public void LoadSystemSuccess() {
                 Logger.i("LoadSystemSuccess");
                 //与隐私弹框时机相同，但只回调其中一个
-                initCrashSight(activity.getApplicationContext());
-                ClsUtils.init(activity.getApplicationContext());
                 AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
 
                 updateDeviceInfo(activity);
@@ -745,6 +750,17 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                 } else {
                     AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, oaid);
                 }
+            }
+
+            @Override
+            public void UpdateResourceSuccess() {
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        initCrashSight(activity.getApplicationContext());
+                        ClsUtils.init(activity.getApplicationContext());
+                    }
+                });
             }
 
             @Override
@@ -981,10 +997,10 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Network, NetUtils.getNetWorkState(activity));
         String androidId = SysUtil.getAndroidId(activity);
         if (!TextUtils.isEmpty(androidId)) {
-            try{
+            try {
                 AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AndroidId, androidId);
                 Logger.i("获取androidId：" + androidId);
-            }catch (Exception e){
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         }
@@ -1004,20 +1020,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Language, toLanguageTags);
     }
 
-    public static void initCrashSight(Context context) {
-        String areaUrl = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashServerUrl");
-        String crashAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashSightId");
-        if (TextUtils.isEmpty(areaUrl) || TextUtils.isEmpty(crashAppId)) {
-            Logger.i("crash参数为空");
-        } else {
-            Logger.i("crash初始化url：" + areaUrl);
-            Logger.i("crash初始化appId：" + crashAppId);
-            if (context == null) {
-                context = AbsActivityManager.getInstance().getCurrentActivity().getApplicationContext();
-            }
-            CrashSightUtils.init(context, areaUrl, crashAppId, false);
-        }
-    }
+
 
     @Override
     public void accessParticipate(AccessActivityType type, AccessActivityDataInfo info) {
@@ -1036,5 +1039,18 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             AccessPayMgr.payInstance().Participate(activityType, map);
         });
     }
-
+    protected void initCrashSight(Context context) {
+        String areaUrl = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashServerUrl");
+        String crashAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashSightId");
+        if (TextUtils.isEmpty(areaUrl) || TextUtils.isEmpty(crashAppId)) {
+            Logger.i("crash参数为空");
+        } else {
+            Logger.i("crash初始化url：" + areaUrl);
+            Logger.i("crash初始化appId：" + crashAppId);
+            if (context == null) {
+                context = AbsActivityManager.getInstance().getCurrentActivity().getApplicationContext();
+            }
+            CrashSightUtils.init(context, areaUrl, crashAppId, false);
+        }
+    }
 }
