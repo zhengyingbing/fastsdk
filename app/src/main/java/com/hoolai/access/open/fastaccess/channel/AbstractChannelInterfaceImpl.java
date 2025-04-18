@@ -139,7 +139,9 @@ public abstract class AbstractChannelInterfaceImpl {
             }
             CrashSightUtils.init(context, areaUrl, crashAppId, false);
         }
-        CrashSightUtils.setUserId(mOaid);
+        if (!TextUtils.isEmpty(mOaid)) {
+            CrashSightUtils.setUserId(mOaid);
+        }
     }
 
     protected abstract void applicationInit(Activity activity);
