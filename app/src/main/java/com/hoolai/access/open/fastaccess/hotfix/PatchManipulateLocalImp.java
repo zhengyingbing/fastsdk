@@ -17,7 +17,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.Enumeration;
 import java.util.List;
+import java.util.jar.JarEntry;
+import java.util.jar.JarFile;
 
 public class PatchManipulateLocalImp extends PatchManipulate {
 
@@ -43,17 +46,17 @@ public class PatchManipulateLocalImp extends PatchManipulate {
             return null;
         }
         Patch patch = new Patch();
-//        if (TextUtils.isEmpty(patchPath)) {
-//            patchPath = context.getExternalFilesDir("").getAbsolutePath() + File.separator + "robust" + File.separator + "patch";
-//            File dstDir = new File(patchPath);
-//            if (!dstDir.getParentFile().exists()) {
-//                dstDir.getParentFile().mkdirs();
-//            }
-//        }
+        if (TextUtils.isEmpty(patchPath)) {
+            patchPath = context.getExternalFilesDir("").getAbsolutePath() + File.separator + "robust" + File.separator + "patch";
+            File dstDir = new File(patchPath);
+            if (!dstDir.getParentFile().exists()) {
+                dstDir.getParentFile().mkdirs();
+            }
+        }
         patch.setMd5(fileMd5);
         patch.setLocalPath(patchPath);
         //请注意这里的设置
-        patch.setPatchesInfoImplClassFullName("com.hoolai.hotfix.patch.PatchesInfoImpl");
+//        patch.setPatchesInfoImplClassFullName("com.hoolai.hotfix.patch.PatchesInfoImpl");
         List patches = new ArrayList<Patch>();
         patches.add(patch);
         return patches;
@@ -73,8 +76,31 @@ public class PatchManipulateLocalImp extends PatchManipulate {
         if (fileMd5 != localFileMd5) {
             return false;
         }
-        return true;
+        //TODO 获取patch映射类
+        String classPath = findClassInJar(new File(patch.getLocalPath()),"PatchesInfoImpl");
+        if (!TextUtils.isEmpty(classPath)){
+            patch.setPatchesInfoImplClassFullName(classPath);
+            return true;
+        }
+        return false;
     }
+
+    public String findClassInJar(File jarFile, String targetClass) {
+        try (JarFile jar = new JarFile(jarFile)) {
+            Enumeration<JarEntry> entries = jar.entries();
+            while (entries.hasMoreElements()) {
+                JarEntry entry = entries.nextElement();
+                if (entry.getName().endsWith(".class") &&
+                        entry.getName().contains(targetClass + ".class")) {
+                    return entry.getName().replace('/', '.').replace(".class","");
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
 
     public void copyFileFromAssets(Context context, String srcPath, String dstPath) {
 

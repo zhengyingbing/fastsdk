@@ -6,7 +6,7 @@ if (ext.isLibrary) {
 } else {
     apply plugin: 'com.android.application'
 //    apply plugin: 'auto-patch-plugin'
-//    apply plugin: 'robust'
+    apply plugin: 'robust'
     apply plugin: 'maven'
 }
 
