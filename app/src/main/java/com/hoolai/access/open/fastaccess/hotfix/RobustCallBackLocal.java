@@ -38,6 +38,7 @@ public class RobustCallBackLocal implements RobustCallBack {
 
     @Override
     public void onPatchApplied(boolean result, Patch patch) {
+        SPUtils.getInstance().setStatus(patch.getName()+"_"+patch.getMd5(),!result);
         Log.d("RobustCallBack", "onPatchApplied result: " + result);
         Log.d("RobustCallBack", "onPatchApplied patch: " + patch.getName());
         ReportTask.getInstance().toDexEventReport(patch.getMd5(), result ? HotFixConstants.HOTFIX_STATUS_SUCCESS : HotFixConstants.HOTFIX_STATUS_FAIL, result ? "ok" : "fail");
@@ -53,7 +54,6 @@ public class RobustCallBackLocal implements RobustCallBack {
     @Override
     public void exceptionNotify(Throwable throwable, String where, Patch patch) {
         Log.e("RobustCallBack", "exceptionNotify where: " + where, throwable);
-//        SPUtils.getInstance().setStatus(HotFixConstants.HOTFIX_DEX_EXCEPTION, true);
         String message = throwable.getMessage();
         String msg = throwable.getStackTrace()[0].toString();
         String k = msg + "@msg=" + message;

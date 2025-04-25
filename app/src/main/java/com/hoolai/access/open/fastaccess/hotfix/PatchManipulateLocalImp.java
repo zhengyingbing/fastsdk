@@ -4,6 +4,7 @@ import android.content.Context;
 import android.os.Build;
 import android.text.TextUtils;
 
+import com.access.platform.library.model.PatchInfo;
 import com.hoolai.access.open.fastaccess.utils.FileUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
@@ -23,8 +24,10 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 
 public class PatchManipulateLocalImp extends PatchManipulate {
+    private PatchInfo mPatchInfo;
 
-    public PatchManipulateLocalImp() {
+    public PatchManipulateLocalImp(PatchInfo patchInfo) {
+        this.mPatchInfo = patchInfo;
     }
 
     /***
@@ -36,29 +39,40 @@ public class PatchManipulateLocalImp extends PatchManipulate {
      */
     @Override
     public List<Patch> fetchPatchList(Context context) {
-        String fileMd5 = SPUtils.getInstance().getStringValue("hotfix_md5");
-        if (TextUtils.isEmpty(fileMd5)) {
-            return null;
+        List patches = new ArrayList<Patch>();
+        if (mPatchInfo != null) {
+            Patch patch = new Patch();
+            patch.setLocalPath(mPatchInfo.getLocalPath());
+            patch.setName(mPatchInfo.getFlag());
+            patch.setMd5(mPatchInfo.getOriginPatchFingerprint());
+            patches.add(patch);
         }
 
-        String patchPath = SPUtils.getInstance().getStringValue(fileMd5);
-        if (TextUtils.isEmpty(patchPath)) {
-            return null;
+        /*String patchPath = context.getExternalFilesDir("").getAbsolutePath() + File.separator + "robust" + File.separator + "patch";
+        File dstDir = new File(patchPath);
+        if (!dstDir.getParentFile().exists()) {
+            dstDir.getParentFile().mkdirs();
         }
         Patch patch = new Patch();
-        if (TextUtils.isEmpty(patchPath)) {
-            patchPath = context.getExternalFilesDir("").getAbsolutePath() + File.separator + "robust" + File.separator + "patch";
-            File dstDir = new File(patchPath);
-            if (!dstDir.getParentFile().exists()) {
-                dstDir.getParentFile().mkdirs();
-            }
-        }
-        patch.setMd5(fileMd5);
+
+//        patch.setMd5(fileMd5);
         patch.setLocalPath(patchPath);
         //请注意这里的设置
 //        patch.setPatchesInfoImplClassFullName("com.hoolai.hotfix.patch.PatchesInfoImpl");
+
+        Patch patch1 = new Patch();
+        String patchPath1 = context.getExternalFilesDir("").getAbsolutePath() + File.separator + "robust" + File.separator + "patch1";
+        File dstDir1 = new File(patchPath);
+        if (!dstDir1.getParentFile().exists()) {
+            dstDir1.getParentFile().mkdirs();
+        }
+//        patch.setMd5(fileMd5);
+        patch1.setLocalPath(patchPath1);
+
+
         List patches = new ArrayList<Patch>();
         patches.add(patch);
+        patches.add(patch1);*/
         return patches;
     }
 
@@ -70,15 +84,22 @@ public class PatchManipulateLocalImp extends PatchManipulate {
     @Override
     public boolean verifyPatch(Context context, Patch patch) {
         //do your verification, put the real patch to patch
-        //TODO 可以进行补丁签名或Md5校验
+
+        //验证是否加载发生过异常
+        if (SPUtils.getInstance().getStatus(patch.getName() + "_" + patch.getMd5())) {
+            return false;
+        }
+
+        //可以进行补丁签名或Md5校验
         String fileMd5 = patch.getMd5();
         String localFileMd5 = FileUtils.getFileMD5(new File(patch.getLocalPath()));
         if (fileMd5 != localFileMd5) {
             return false;
         }
-        //TODO 获取patch映射类
-        String classPath = findClassInJar(new File(patch.getLocalPath()),"PatchesInfoImpl");
-        if (!TextUtils.isEmpty(classPath)){
+
+        //获取patch映射类
+        String classPath = findClassInJar(new File(patch.getLocalPath()), "PatchesInfoImpl");
+        if (!TextUtils.isEmpty(classPath)) {
             patch.setPatchesInfoImplClassFullName(classPath);
             return true;
         }
@@ -92,7 +113,7 @@ public class PatchManipulateLocalImp extends PatchManipulate {
                 JarEntry entry = entries.nextElement();
                 if (entry.getName().endsWith(".class") &&
                         entry.getName().contains(targetClass + ".class")) {
-                    return entry.getName().replace('/', '.').replace(".class","");
+                    return entry.getName().replace('/', '.').replace(".class", "");
                 }
             }
         } catch (Exception e) {

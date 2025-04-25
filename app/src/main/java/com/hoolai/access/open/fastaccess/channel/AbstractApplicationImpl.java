@@ -60,7 +60,6 @@ public abstract class AbstractApplicationImpl{
                 // 没有新的实现方式，还按照之前的方式处理
                 mInstance = new VoidApplicationImpl();
             }
-            new PatchExecutor(application, new PatchManipulateLocalImp(), new RobustCallBackLocal()).start();
             mInstance.setConfig(application);
         }
         return mInstance;
