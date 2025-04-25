@@ -6,7 +6,7 @@ if (ext.isLibrary) {
 } else {
     apply plugin: 'com.android.application'
 //    apply plugin: 'auto-patch-plugin'
-    apply plugin: 'robust'
+//    apply plugin: 'robust'
     apply plugin: 'maven'
 }
 
@@ -73,7 +73,7 @@ dependencies {
         implementation 'com.hoolai.access.log:logTag:+@aar'
         implementation 'com.hoolai.access.hotfix:hotfix:+@aar'
     }
-    implementation 'com.hoolai.hotfix:robust:0.0.0.9'
+    implementation 'com.hoolai.hotfix:robust:0.0.1'
 }
 
 //上传到nexus
