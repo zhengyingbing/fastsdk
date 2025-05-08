@@ -52,7 +52,11 @@ public class ReportTask {
             return;
         }
         mReportQueue.offer(data);
-        LogUtils.d(TAG, "add Data Queue: " + data.toString() + ", size: " + mReportQueue.size());
+        LogUtils.i(TAG, "add Data Queue: " + data.toString() + ", size: " + mReportQueue.size());
+
+        if (mIsReporting.compareAndSet(false, true)) {
+            processReportQueue();
+        }
     }
 
     /**
@@ -89,6 +93,7 @@ public class ReportTask {
      * 处理报送队列
      */
     private void processReportQueue() {
+        LogUtils.i(TAG, "开始处理队列，当前队列大小: " + mReportQueue.size());
         while (!mReportQueue.isEmpty()) {
             ReportData data = mReportQueue.poll();
             if (data != null) {
@@ -116,6 +121,7 @@ public class ReportTask {
         reportData.setMd5(fileMd5);
         reportData.setEventName(eventName);
         reportData.setExceptionMsg(exceptionMsg);
-        ReportTask.getInstance().addReportData(reportData);
+        LogUtils.i(TAG, "toDexEventReport: " + reportData.toString());
+        addReportData(reportData);
     }
 }
