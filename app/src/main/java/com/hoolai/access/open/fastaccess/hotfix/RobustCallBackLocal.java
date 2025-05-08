@@ -1,19 +1,12 @@
 package com.hoolai.access.open.fastaccess.hotfix;
 
-import android.content.Context;
 import android.util.Log;
 
-import com.access.platform.library.AccessDataMgr;
-import com.access.platform.library.model.DataFlag;
-import com.access.platform.library.model.DataType;
-import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.meituan.robust.Patch;
 import com.meituan.robust.RobustCallBack;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Created by hedingxu on 17/11/26.
@@ -38,7 +31,7 @@ public class RobustCallBackLocal implements RobustCallBack {
 
     @Override
     public void onPatchApplied(boolean result, Patch patch) {
-        SPUtils.getInstance().setStatus(patch.getName()+"_"+patch.getMd5(),!result);
+        SPUtils.getInstance().setStatus(patch.getName() + "_" + patch.getMd5(), !result);
         Log.d("RobustCallBack", "onPatchApplied result: " + result);
         Log.d("RobustCallBack", "onPatchApplied patch: " + patch.getName());
         ReportTask.getInstance().toDexEventReport(patch.getMd5(), result ? HotFixConstants.HOTFIX_STATUS_SUCCESS : HotFixConstants.HOTFIX_STATUS_FAIL, result ? "ok" : "fail");
