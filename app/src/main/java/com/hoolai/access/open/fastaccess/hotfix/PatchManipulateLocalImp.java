@@ -90,13 +90,6 @@ public class PatchManipulateLocalImp extends PatchManipulate {
             return false;
         }
 
-        //可以进行补丁签名或Md5校验
-        String fileMd5 = patch.getMd5();
-        String localFileMd5 = FileUtils.getFileMD5(new File(patch.getLocalPath()));
-        if (fileMd5 != localFileMd5) {
-            return false;
-        }
-
         //获取patch映射类
         String classPath = findClassInJar(new File(patch.getLocalPath()), "PatchesInfoImpl");
         if (!TextUtils.isEmpty(classPath)) {
