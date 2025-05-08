@@ -44,6 +44,7 @@ import com.access.platform.library.model.DynamicType;
 import com.access.platform.library.model.GoodsItem;
 import com.access.platform.library.model.InitInfo;
 import com.access.platform.library.model.OrderInfo;
+import com.access.platform.library.model.PatchInfo;
 import com.access.platform.library.model.PayInfo;
 import com.access.platform.library.model.PayType;
 import com.access.platform.library.model.SdkViewFlag;
@@ -68,8 +69,9 @@ import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.channel.test.TestLoginActivity;
-import com.hoolai.access.open.fastaccess.hotfix.HotFixConstants;
+import com.hoolai.access.open.fastaccess.hotfix.PatchManipulateLocalImp;
 import com.hoolai.access.open.fastaccess.hotfix.ReportTask;
+import com.hoolai.access.open.fastaccess.hotfix.RobustCallBackLocal;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.interf.OaidHandler;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
@@ -89,6 +91,7 @@ import com.hoolai.access.open.fastaccess.view.CommonDialog;
 import com.hoolai.access.open.fastaccess.view.HLAgreementDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
 import com.hoolai.access.open.fastaccess.webview.HLBrowserActivity;
+import com.meituan.robust.PatchExecutor;
 
 import java.io.File;
 import java.lang.reflect.Method;
@@ -777,32 +780,14 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             @Override
             public void LoadHotFix(String hotfixPath) {
                 Logger.i("loadHotFix：" + hotfixPath);
-                //clear dexFile md5 Exception cache
-//                SPUtils.getInstance().setStatus(SPUtils.HOTFIX_DEX_EXCEPTION, false);
-                if (TextUtils.isEmpty(hotfixPath)) {
-                    Logger.e("receive clear dex md5 instructions！");
-                    //clear dex md5
-                    SPUtils.getInstance().setStringValue(HotFixConstants.HOTFIX_DEX_MD5, "");
-                    Logger.i("clear dex md5 ok!");
-                } else {
-                    String hotfix_md5 = SPUtils.getInstance().getStringValue(HotFixConstants.HOTFIX_DEX_MD5);
-                    if (!TextUtils.isEmpty(hotfix_md5)) {
-                        Logger.i("check oldDex hotfix_md5 is " + hotfix_md5);
-                    }
-                    File dexFile = new File(hotfixPath);
-                    if (dexFile.exists()) {
-                        String fileMd5 = com.hoolai.access.open.fastaccess.utils.FileUtils.getFileMD5(dexFile);
-                        if (!TextUtils.isEmpty(fileMd5)) {
-                            Logger.i("check new dexFile md5 is " + fileMd5);
-                            //mark dex md5
-                            SPUtils.getInstance().setStringValue("hotfix_md5", fileMd5);
-                            //cache dex path
-                            SPUtils.getInstance().setStringValue(fileMd5, dexFile.getAbsolutePath());
-                        } else {
-                            Logger.e("check dexFile md5 is empty!:" + fileMd5);
-                        }
-                    } else {
-                        Logger.e("check dexFile is not exist!");
+            }
+
+            @Override
+            public void LoadPatch(PatchInfo patchInfo) {
+                if (patchInfo != null) {
+                    Logger.i("patchInfo:" + JSON.toJSONString(patchInfo));
+                    if (!TextUtils.isEmpty(patchInfo.getLocalPath())) {
+                        new PatchExecutor(activity, new PatchManipulateLocalImp(patchInfo), new RobustCallBackLocal()).start();
                     }
                 }
             }

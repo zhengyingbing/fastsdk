@@ -15,7 +15,7 @@ ext {
 
     version = [
             fastjson    : '1.2.78',
-            accessNative: '0.1.2.1428-rc1',
+            accessNative: '0.1.2.1428-rc8',
             crash       : '4.2.14',
     ]
     dependencies = [
