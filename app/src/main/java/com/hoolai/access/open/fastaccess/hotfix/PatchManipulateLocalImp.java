@@ -197,13 +197,15 @@ public class PatchManipulateLocalImp extends PatchManipulate {
      */
     @Override
     public boolean ensurePatchExist(Patch patch) {
-        File file = new File(patch.getLocalPath());
-        if (file != null && file.exists()) {
-            if (Build.VERSION.SDK_INT >= 34) {
-                Logger.i("dexFile.setReadOnly");
-                file.setReadOnly();
+        if (patch != null && !TextUtils.isEmpty(patch.getLocalPath())) {
+            File file = new File(patch.getLocalPath());
+            if (file != null && file.exists()) {
+                if (Build.VERSION.SDK_INT >= 34) {
+                    Logger.i("dexFile.setReadOnly");
+                    file.setReadOnly();
+                }
+                return true;
             }
-            return true;
         }
         return false;
     }
