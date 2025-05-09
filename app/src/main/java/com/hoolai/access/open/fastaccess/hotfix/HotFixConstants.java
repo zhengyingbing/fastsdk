@@ -16,7 +16,7 @@ public class HotFixConstants {
      */
     public static final String HOTFIX_STATUS_SUCCESS = "hotfix_success";
 
-    public static final String HOTFIX_STATUS_FAIL = "hotfix_fail";
+    public static final String HOTFIX_STATUS_FAIL = "hotfix_failure";
     public static final String HOTFIX_STATUS_EXCEPTION = "hotfix_exception";
 
 }

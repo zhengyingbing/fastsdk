@@ -1,7 +1,7 @@
 plugins {
     id 'com.android.application'
 //    id 'auto-patch-plugin'
-//    id 'robust'
+    id 'robust'
     id 'maven'
 }
 
@@ -41,12 +41,12 @@ android {
     }
     buildTypes {
         release {
-            signingConfig signingConfigs.qsmy
+            signingConfig signingConfigs.sds
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {
-            signingConfig signingConfigs.qsmy
+            signingConfig signingConfigs.sds
         }
     }
     compileOptions {
@@ -60,7 +60,7 @@ dependencies {
 //    implementation 'androidx.recyclerview:recyclerview:1.1.0'
     def ext = rootProject.ext
     if (ext.isLibrary) {
-        implementation project(":app")
+        implementation project(":fastsdk")
         implementation project(":logTag")
         //implementation project(':exCrash')
         implementation project(':uTools')
