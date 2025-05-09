@@ -84,12 +84,6 @@ public class PatchManipulateLocalImp extends PatchManipulate {
     @Override
     public boolean verifyPatch(Context context, Patch patch) {
         //do your verification, put the real patch to patch
-
-        //验证是否加载发生过异常
-        if (SPUtils.getInstance().getStatus(patch.getName() + "_" + patch.getMd5())) {
-            return false;
-        }
-
         //获取patch映射类
         String classPath = findClassInJar(new File(patch.getLocalPath()), "PatchesInfoImpl");
         if (!TextUtils.isEmpty(classPath)) {
@@ -190,14 +184,24 @@ public class PatchManipulateLocalImp extends PatchManipulate {
      */
     @Override
     public boolean ensurePatchExist(Patch patch) {
-        if (patch != null && !TextUtils.isEmpty(patch.getLocalPath())) {
-            File file = new File(patch.getLocalPath());
-            if (file != null && file.exists()) {
-                if (Build.VERSION.SDK_INT >= 34) {
-                    Logger.i("dexFile.setReadOnly");
-                    file.setReadOnly();
+
+        if (patch != null) {
+            if (!TextUtils.isEmpty(patch.getName()) && !TextUtils.isEmpty(patch.getMd5())) {
+                //验证是否加载发生过异常
+                if (SPUtils.getInstance().getStatus(patch.getName() + "_" + patch.getMd5())) {
+                    return false;
                 }
-                return true;
+            }
+
+            if (!TextUtils.isEmpty(patch.getLocalPath())) {
+                File file = new File(patch.getLocalPath());
+                if (file != null && file.exists()) {
+                    if (Build.VERSION.SDK_INT >= 34) {
+                        Logger.i("dexFile.setReadOnly");
+                        file.setReadOnly();
+                    }
+                    return true;
+                }
             }
         }
         return false;
