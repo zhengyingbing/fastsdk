@@ -72,5 +72,5 @@ dependencies {
         //注意远程依赖库的版本
         implementation "com.hoolai.access.open:hoolai-core:1.0.3.16"
     }
-    implementation 'com.hoolai.hotfix:robust:0.0.0.4'
+    implementation 'com.hoolai.hotfix:robust:0.0.1'
 }
