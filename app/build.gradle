@@ -71,7 +71,7 @@ dependencies {
         implementation 'com.hoolai.access.open.fastaccess.utils:uTools:1.0.0.9@aar'
         //implementation 'com.hoolai.access.trace:exCrash:+@aar'
         implementation 'com.hoolai.access.log:logTag:+@aar'
-        implementation 'com.hoolai.access.hotfix:hotfix:+@aar'
+//        implementation 'com.hoolai.access.hotfix:hotfix:+@aar'
     }
     implementation 'com.hoolai.hotfix:robust:0.1.1.47caf-rc1'
 }
