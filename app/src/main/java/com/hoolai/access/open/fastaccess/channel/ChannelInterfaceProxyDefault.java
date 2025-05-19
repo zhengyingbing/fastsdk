@@ -53,6 +53,7 @@ import com.access.platform.library.model.notify.CoreUINotify;
 import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
+import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
@@ -567,7 +568,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                         Logger.i("注意：udid是null或'null'");
                     } else {
                         Logger.i("udid：" + udid);
-                        //CrashSightUtils.setUserId(udid);
+                        CrashSightUtils.setUserId(udid);
                     }
                 }
             }
@@ -621,7 +622,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                         try {
                             showAgreementDialog(activity, dialog.getMap());
                         } catch (Exception e) {
-                            //CrashSightUtils.report(mTopActivity.getApplicationContext(), e);
+                            CrashSightUtils.report(mTopActivity.getApplicationContext(), e);
                             Logger.i("关闭隐私弹框时异常：" + e.getMessage());
                         }
                     });
@@ -792,7 +793,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
                 loginResult.setChannel(userInfo.getChannel());
                 loginResult.setNickName(uid + "");
                 loginResult.setServerArea(userInfo.getServerArea());
-                //CrashSightUtils.setUserId(loginResult.getUid() + "");
+                CrashSightUtils.setUserId(loginResult.getUid() + "");
                 activity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginSuccess(loginResult));
             }
 
@@ -969,7 +970,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface{
             if (context == null) {
                 context = AbsActivityManager.getInstance().getCurrentActivity().getApplicationContext();
             }
-            //CrashSightUtils.init(context, areaUrl, crashAppId, false);
+            CrashSightUtils.init(context, areaUrl, crashAppId, false);
         }
     }
 }

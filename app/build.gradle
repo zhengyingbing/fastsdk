@@ -44,7 +44,7 @@ dependencies {
     def dependencies = ext.dependencies
     implementation dependencies.fastjson
     implementation dependencies.accessNative
-    //implementation dependencies.hoolaiCrash
+    implementation dependencies.hoolaiCrash
     if (ext.isUseLocalLibs){
         implementation project(':uTools')
         implementation project(":logTag")

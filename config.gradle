@@ -15,8 +15,8 @@ ext {
 
     version = [
             fastjson    : '1.2.78',
-            accessNative: '0.1.2.1425-global',
-            crash       : '4.2.14',
+            accessNative: '0.1.2.1426.1-global',
+            crash       : '4.3.3.998',
     ]
     dependencies = [
             fastjson    : "com.alibaba:fastjson:${version.fastjson}",
