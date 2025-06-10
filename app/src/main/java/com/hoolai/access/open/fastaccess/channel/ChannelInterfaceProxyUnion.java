@@ -316,9 +316,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 Logger.i("popViewToast:" + message);
                 activity.runOnUiThread(() -> {
                     ToastUtils.toast(message);
-                    if (message.equals("授权信息不正确")) {
-                        mImpl.loginFailed(message);
-                    }
                 });
             }
 
@@ -429,44 +426,9 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     }
                     return;
                 } else if (service == DialogService.CONFIRM_INTERACTION) {
-                    activity.runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                            String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
-                            if (TextUtils.isEmpty(title)) {
-                                title = "提示";
-                            }
-                            String sure = AccessFetchMgr.fetchInstance().LocalizationDes("sure");
-                            if (TextUtils.isEmpty(sure)) {
-                                sure = "确定";
-                            }
-                            String cancel = AccessFetchMgr.fetchInstance().LocalizationDes("cancel");
-                            if (TextUtils.isEmpty(cancel)) {
-                                cancel = "取消";
-                            }
-                            CommonDialog commonDialog = new CommonDialog(mTopActivity);
-                            commonDialog.setTitle(title).setContent(message).
-                                    setConfirmBtnStr(sure).setConfirmClickListener(() -> {
-                                        try {
-                                            Class<?> bindClass = Class.forName("com.hoolai.oversea.activity.BindAccountActivity");
-                                            AbsActivityManager.getInstance().finishActivity(bindClass);
-                                            Class<?> switchClass = Class.forName("com.hoolai.oversea.activity.SwitchAccountActivity");
-                                            AbsActivityManager.getInstance().finishActivity(switchClass);
-                                        } catch (Exception e) {
-                                            e.printStackTrace();
-                                        }
-                                        AccessDynamicMgr.dynamicInstance().FinishDialog();
-                                    }).setCancelBtnStr(cancel).setCancelClickListener(new CommonDialog.OnCancelClickListener() {
-                                        @Override
-                                        public void cancel() {
-                                            AccessDynamicMgr.dynamicInstance().CancelDialog();
-                                        }
-                                    }).show();
-                        }
-                    });
+                    CoreNotifyBridge.getInstance().confirmInteraction(activity,mImpl,message);
                 } else {
-                    if (TextUtils.isEmpty(message)) {
+                    /*if (TextUtils.isEmpty(message)) {
                         message = "这里展示了一个message回调为空的dialog通知";
                     }
                     String finalMessage = message;
@@ -478,7 +440,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                                     ToastUtils.toast("ok");
                                     AccessDynamicMgr.dynamicInstance().FinishDialog();
                                 }).show();
-                    });
+                    });*/
+                    Logger.e("Warning！JNI 返回了未定义的dialog状态!");
                 }
             }
 
@@ -600,32 +563,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
 
             @Override
             public void OpenConfig(String s, WebMode webMode) {
-                try {
-                    if (webMode == WebMode.BROWSER) {
-                        if (TextUtils.isEmpty(s)) {
-                            Logger.i("check browser s is null!");
-                            return;
-                        }
-                        activity.runOnUiThread(new Runnable() {
-                            @SuppressLint("QueryPermissionsNeeded")
-                            @Override
-                            public void run() {
-                                Logger.i("start browser:" + s);
-                                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(s));
-                                if (intent.resolveActivity(activity.getPackageManager()) != null) {
-                                    activity.startActivity(intent);
-                                } else {
-                                    Logger.i("start browser error!");
-                                }
-                            }
-                        });
-                    }else if (webMode == WebMode.IN_APP) {
-                        mImpl.openAccountCenter(activity, s);
-                    }
-
-                } catch (Exception e) {
-                    Logger.e("start browser error! e:" + e.getMessage());
-                }
+                Logger.i("open config:" + s);
+                SystemNotifyBridge.getInstance().openConfig(activity, mImpl, s, webMode);
             }
         });
 
