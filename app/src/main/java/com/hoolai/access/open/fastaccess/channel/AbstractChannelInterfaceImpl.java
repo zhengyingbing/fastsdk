@@ -493,6 +493,11 @@ public abstract class AbstractChannelInterfaceImpl {
 
     }
 
+    /**
+     * 打开web模式
+     * @param activity
+     * @param s url
+     */
     public void openWebMode(Activity activity, String s) {
 
     }

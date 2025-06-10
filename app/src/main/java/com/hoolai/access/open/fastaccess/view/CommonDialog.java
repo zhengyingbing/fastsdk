@@ -89,10 +89,10 @@ public class CommonDialog extends Dialog {
             confirmBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    confirmClickListener.confirm();
                     if (!confirmClickListener.reserveView()){
                         dismiss();
                     }
+                    confirmClickListener.confirm();
                 }
             });
         }

@@ -325,7 +325,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             @Override
             public void PopDialog(Dialog dialog) {
                 DialogType type = dialog.getType();
-                  Map<String, String> map = dialog.getMap();
+                Map<String, String> map = dialog.getMap();
 
                 if (map != null && map.containsKey("message")) {
                     message = map.get("message");
@@ -381,7 +381,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                             if (map != null && map.containsKey("cancel")) {
                                 commonDialog.setCancelBtnStr(map.get("cancel"));
                             }
-                            commonDialog.setTitle(title).setContent(message).setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
+
+                            commonDialog.setConfirmBtnStr(sure).setTitle(title).setContent(message).setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
                                 @Override
                                 public void confirm() {
                                     AccessDynamicMgr.dynamicInstance().FinishDialog();
@@ -427,9 +428,19 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     }
                     return;
                 } else if (service == DialogService.CONFIRM_INTERACTION) {
-                    CoreNotifyBridge.getInstance().confirmInteraction(activity,mImpl,message);
+                    mImpl.confirmInteraction(activity, message);
                 } else {
-                    Logger.e("Warning！JNI 返回了未定义的dialog状态!");
+                    Logger.e("Warning! 返回了未定义的dialog状态!");
+                    /*String finalMessage = message;
+                    activity.runOnUiThread(() -> {
+                        //这里的弹窗模块和account/pay模块有联动,需要定义接口联动调用
+                        new AlertDialog.Builder(activity)
+                                .setMessage(finalMessage)
+                                .setPositiveButton("OK", (dialog1, which) -> {
+                                    ToastUtils.toast("ok");
+                                    AccessDynamicMgr.dynamicInstance().FinishDialog();
+                                }).show();
+                    });*/
                 }
             }
 

@@ -34,14 +34,6 @@ public class SystemNotifyBridge {
 
     public void openConfig(Activity activity, AbstractChannelInterfaceImpl mImpl, String s, WebMode webMode) {
         try {
-            switch (webMode) {
-                case NO_MODE:
-                    break;
-                case BROWSER:
-                    break;
-                default:
-                    break;
-            }
             if (webMode == WebMode.BROWSER) {
                 if (TextUtils.isEmpty(s)) {
                     Logger.i("check browser s is null!");
