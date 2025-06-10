@@ -492,4 +492,8 @@ public abstract class AbstractChannelInterfaceImpl {
     public void confirmInteraction(Activity activity, String message) {
 
     }
+
+    public void openWebMode(Activity activity, String s) {
+
+    }
 }

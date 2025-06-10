@@ -61,7 +61,7 @@ public class SystemNotifyBridge {
                     }
                 });
             } else if (webMode == WebMode.IN_APP) {
-                mImpl.openAccountCenter(activity, s);
+                mImpl.openWebMode(activity, s);
             }
 
         } catch (Exception e) {
