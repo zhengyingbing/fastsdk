@@ -30,7 +30,8 @@ public class CoreNotifyBridge {
     }
 
     public void confirmInteraction(Activity activity, AbstractChannelInterfaceImpl mImpl, String message) {
-        activity.runOnUiThread(new Runnable() {
+        mImpl.confirmInteraction(activity, message);
+        /*activity.runOnUiThread(new Runnable() {
             @Override
             public void run() {
                 Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
@@ -65,6 +66,6 @@ public class CoreNotifyBridge {
                             }
                         }).show();
             }
-        });
+        });*/
     }
 }

@@ -18,7 +18,8 @@ public class SystemNotifyBridge {
 
     private static volatile SystemNotifyBridge instance;
 
-    private SystemNotifyBridge() {}
+    private SystemNotifyBridge() {
+    }
 
     public static SystemNotifyBridge getInstance() {
         if (instance == null) {
@@ -33,6 +34,14 @@ public class SystemNotifyBridge {
 
     public void openConfig(Activity activity, AbstractChannelInterfaceImpl mImpl, String s, WebMode webMode) {
         try {
+            switch (webMode) {
+                case NO_MODE:
+                    break;
+                case BROWSER:
+                    break;
+                default:
+                    break;
+            }
             if (webMode == WebMode.BROWSER) {
                 if (TextUtils.isEmpty(s)) {
                     Logger.i("check browser s is null!");
@@ -51,7 +60,7 @@ public class SystemNotifyBridge {
                         }
                     }
                 });
-            }else if (webMode == WebMode.IN_APP) {
+            } else if (webMode == WebMode.IN_APP) {
                 mImpl.openAccountCenter(activity, s);
             }
 

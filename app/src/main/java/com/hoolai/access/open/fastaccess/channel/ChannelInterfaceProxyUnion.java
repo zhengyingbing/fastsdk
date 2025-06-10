@@ -429,19 +429,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 } else if (service == DialogService.CONFIRM_INTERACTION) {
                     CoreNotifyBridge.getInstance().confirmInteraction(activity,mImpl,message);
                 } else {
-                    /*if (TextUtils.isEmpty(message)) {
-                        message = "这里展示了一个message回调为空的dialog通知";
-                    }
-                    String finalMessage = message;
-                    activity.runOnUiThread(() -> {
-                        //这里的弹窗模块和account/pay模块有联动,需要定义接口联动调用
-                        new AlertDialog.Builder(activity)
-                                .setMessage(finalMessage)
-                                .setPositiveButton("OK", (dialog1, which) -> {
-                                    ToastUtils.toast("ok");
-                                    AccessDynamicMgr.dynamicInstance().FinishDialog();
-                                }).show();
-                    });*/
                     Logger.e("Warning！JNI 返回了未定义的dialog状态!");
                 }
             }

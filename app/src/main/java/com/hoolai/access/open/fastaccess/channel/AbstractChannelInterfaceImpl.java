@@ -488,4 +488,8 @@ public abstract class AbstractChannelInterfaceImpl {
             AccessPayMgr.payInstance().Participate(activityType, map);
         });
     }
+
+    public void confirmInteraction(Activity activity, String message) {
+
+    }
 }
