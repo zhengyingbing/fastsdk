@@ -81,7 +81,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         this.copyAccessConfig = cpyCfg;
         this.copyAccessIni = cpyIni;
     }
-
     public ChannelInterfaceProxy(AbstractChannelInterfaceImpl abstractChannelInterfaceImpl) {
         mImpl = abstractChannelInterfaceImpl;
 
@@ -123,7 +122,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             Class<?> callback = Class.forName("com.hoolai.access.oaid.OaidInterface");
             OaidHandler mHandler = new OaidHandler(str -> {
                 Logger.i("ChannelInterfaceProxy.callback oaid:" + str);
-                if (!TextUtils.isEmpty(str)) {
+                if (!TextUtils.isEmpty(str)){
                     SPUtils.getInstance().setStringValue("OAID", str);
                     if (System.currentTimeMillis() - startTime <= 2000) {
                         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);

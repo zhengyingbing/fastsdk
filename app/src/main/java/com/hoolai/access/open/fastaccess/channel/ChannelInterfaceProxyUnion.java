@@ -301,8 +301,11 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 activity.runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                        ToastUtils.showToast(message, Toast.LENGTH_LONG);
+                        Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
+                        if (activity != null) {
+                            mTopActivity = activity;
+                            ToastUtils.showToast(message, Toast.LENGTH_LONG);
+                        }
                     }
                 });
             }
@@ -420,9 +423,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                     Logger.i("获取小号列表，数量：" + childAccounts.size());
                     if (childAccounts != null && childAccounts.size() > 0) {
                         //跳转到HLSubAccountActivity
-                        activity.runOnUiThread(() ->
-                                mImpl.startSubAccount(activity)
-                        );
+                        activity.runOnUiThread(() -> mImpl.startSubAccount(activity));
                     }
                     return;
                 } else if (service == DialogService.CONFIRM_INTERACTION) {
@@ -449,9 +450,14 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             public void ShowLoading(String message) {
                 Logger.i("show loading：" + message);
                 activity.runOnUiThread(() -> {
-                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                    Logger.i("当前栈顶Activity:" + mTopActivity.getClass());
-                    LoadingManager.show(mTopActivity, message);
+                    Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
+                    if (activity != null) {
+                        mTopActivity = activity;
+                        Logger.i("当前栈顶Activity:" + mTopActivity.getClass());
+                        LoadingManager.show(mTopActivity, message);
+                    } else {
+                        Logger.e("栈顶Activity为空！:" + mTopActivity);
+                    }
                 });
             }
 
