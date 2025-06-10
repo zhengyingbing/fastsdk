@@ -68,10 +68,16 @@ uploadArchives {
     }
     if (ext.isLibrary && !ext.isUseLocalLibs){
         repositories.mavenDeployer {
-            repository(url: PROJ_UPLOADE_URL) {
-                authentication(userName: PROJ_UPLOADE_USERNAME, password: PROJ_UPLOADE_PASSWORD)
-            }
             def fastsdk = rootProject.ext.fastsdk
+            if (fastsdk.version.contains("-SNAPSHOT")) {
+                repository(url: PROJ_UPLOADE_URL_TEST) {
+                    authentication(userName: PROJ_UPLOADE_USERNAME, password: PROJ_UPLOADE_PASSWORD)
+                }
+            } else {
+                repository(url: PROJ_UPLOADE_URL) {
+                    authentication(userName: PROJ_UPLOADE_USERNAME, password: PROJ_UPLOADE_PASSWORD)
+                }
+            }
             pom.version = fastsdk.version
             pom.artifactId = fastsdk.name
             pom.groupId = fastsdk.groupId
