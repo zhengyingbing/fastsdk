@@ -503,13 +503,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
 
             @Override
             public void UpdateResourceSuccess() {
-                activity.runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        mImpl.updateResourceSuccess(activity);
-                    }
-                });
-
+                mImpl.updateResourceSuccess(activity);
             }
 
             @Override

@@ -120,9 +120,9 @@ public abstract class AbstractChannelInterfaceImpl {
 
     protected void updateResourceSuccess(Activity activity) {
         Logger.i("updateResourceSuccess -> 开始初始化三方报送模块");
+        FzDataInfo.getInstance().init(activity);
         initCrashSight(activity.getApplicationContext());
         ClsUtils.init(activity.getApplicationContext());
-        FzDataInfo.getInstance().init(activity);
 
     }
 
