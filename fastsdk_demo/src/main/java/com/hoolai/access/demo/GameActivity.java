@@ -468,7 +468,12 @@ public class GameActivity extends Activity {
         playerInfo.setPartyName("帮派名称");
         playerInfo.setClassField("aaaa");
         playerInfo.setExtendAction("aaaatest");
-        playerInfo.setExtra("a:arm,b:bom");//扩展信息,格式:key:value,key:value
+
+        playerInfo.addExtra("a", 1);
+        playerInfo.addExtra("b", 2.0);
+        playerInfo.addExtra("c", "3");
+
+//        playerInfo.setExtra("a:arm,b:bom");//扩展信息,格式:key:value,key:value
         playerInfo.setPhylum("1");
         //对于sdk海外版自定义事件报送，需要在传ACTION的时候做如下处理，中文版可以忽略
         //userExtData.put(UserExtDataKeys.ACTION, "oversea_custom");
@@ -504,5 +509,9 @@ public class GameActivity extends Activity {
                 scrollView.scrollTo(0, end);
             }
         }, 500);//延迟500ms启动
+    }
+
+    public void customInfo(View view) {
+        sendPlayRoleInfo(EventType.CustomerAction);
     }
 }
