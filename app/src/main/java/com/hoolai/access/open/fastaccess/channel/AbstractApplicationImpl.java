@@ -8,11 +8,14 @@ import com.access.platform.library.AccessConfigMgr;
 import com.access.platform.library.AccessDynamicMgr;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
-import com.hoolai.access.hotfix.PatchManager;
+import com.hoolai.access.open.fastaccess.hotfix.PatchManipulateLocalImp;
+import com.hoolai.access.open.fastaccess.hotfix.RobustCallBackLocal;
 import com.hoolai.access.open.fastaccess.utils.FileUtils;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
+import com.meituan.robust.PatchExecutor;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -66,7 +69,7 @@ public abstract class AbstractApplicationImpl{
         Context context = application.getApplicationContext();
         if (context != null){
             SPUtils.getInstance().init(context);
-            PatchManager.loadDex(context);
+//            PatchManager.loadDex(context);
         }
     }
 

@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -40,6 +41,7 @@ import java.util.UUID;
  * 接入文档地址 http://support.hoolai.com/docs/#/android/complete
  */
 public class GameActivity extends Activity {
+    private  final int REQUEST_CODE_SDCARD_READ = 1;
 
     private TextView contentTv;
     private LoginResult userResponse;
@@ -124,6 +126,7 @@ public class GameActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         FastSdk.onNewIntent(intent);
+        Logger.d("asdasda");
     }
 
     @Override

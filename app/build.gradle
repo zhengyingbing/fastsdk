@@ -1,11 +1,13 @@
 def ext = rootProject.ext
 
-if (ext.isLibrary){
-    apply plugin:'com.android.library'
-    apply plugin:'maven'
-}else{
-    apply plugin:'com.android.application'
-    apply plugin:'maven'
+if (ext.isLibrary) {
+    apply plugin: 'com.android.library'
+    apply plugin: 'maven'
+} else {
+    apply plugin: 'com.android.application'
+//    apply plugin: 'auto-patch-plugin'
+    apply plugin: 'robust'
+    apply plugin: 'maven'
 }
 
 android {
@@ -17,6 +19,8 @@ android {
         targetSdkVersion android.targetSdkVersion
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+
     }
 
     buildTypes {
@@ -33,8 +37,20 @@ android {
         checkReleaseBuilds false
         abortOnError false
     }
+    buildFeatures {
+        buildConfig = true  // AGP 4.0.2+ 需显式启用‌
+    }
 }
-
+//configurations {
+//    debugCompileClasspath {
+//        canBeConsumed = true
+////        attributes {
+////            attribute(BuildTypeAttr.ATTRIBUTE, objects.named(BuildType, "debug"))
+////            attribute(AndroidTypeAttr.ATTRIBUTE, objects.named(AndroidType, "Aar"))
+////            attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_API))
+////        }
+//    }
+//}
 dependencies {
     implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs')
     implementation(group: 'com.tencentcloudapi.cls', name: 'cls-network-diagnosis-reporter-android', version: '1.0.10')
@@ -42,31 +58,32 @@ dependencies {
     implementation "com.squareup.okhttp3:okhttp:3.14.9"
 
     def dependencies = ext.dependencies
-    implementation dependencies.fastjson
-    implementation dependencies.accessNative
-    implementation dependencies.hoolaiCrash
-    if (ext.isUseLocalLibs){
-        implementation project(':uTools')
-        implementation project(":logTag")
+    api dependencies.fastjson
+    api dependencies.accessNative
+    api dependencies.hoolaiCrash
+    if (ext.isUseLocalLibs) {
+        api project(':uTools')
+        api project(":logTag")
         //implementation project(':exCrash')
-        implementation project(':hotfix')
-    }else{
+//        implementation project(':hotfix')
+    } else {
         //注意远程依赖库的版本
         implementation 'com.hoolai.access.open.fastaccess.utils:uTools:1.0.0.9@aar'
         //implementation 'com.hoolai.access.trace:exCrash:+@aar'
         implementation 'com.hoolai.access.log:logTag:+@aar'
-        implementation 'com.hoolai.access.hotfix:hotfix:+@aar'
+//        implementation 'com.hoolai.access.hotfix:hotfix:+@aar'
     }
+    implementation 'com.hoolai.hotfix:robust:0.1.1.47caf-rc1'
 }
 
 //上传到nexus
 uploadArchives {
-    doFirst{
-        if (ext.isUseLocalLibs){
+    doFirst {
+        if (ext.isUseLocalLibs) {
             throw new Exception("无法上传,检查library引用")
         }
     }
-    if (ext.isLibrary && !ext.isUseLocalLibs){
+    if (ext.isLibrary && !ext.isUseLocalLibs) {
         repositories.mavenDeployer {
             def fastsdk = rootProject.ext.fastsdk
             if (fastsdk.version.contains("-SNAPSHOT")) {
@@ -82,7 +99,7 @@ uploadArchives {
             pom.artifactId = fastsdk.name
             pom.groupId = fastsdk.groupId
         }
-    }else{
+    } else {
         println("检查本地依赖库引入!!!")
     }
 }

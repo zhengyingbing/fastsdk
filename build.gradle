@@ -16,6 +16,8 @@ buildscript {
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:4.0.2'
+        classpath 'com.hoolai.hotfix:auto_patch:0.1.1.29018-rc1'
+        classpath 'com.hoolai.hotfix:patch_plugin:0.1.1.65ed0-rc2'
     }
 }
 
@@ -35,3 +37,6 @@ allprojects {
 task clean(type: Delete) {
     delete rootProject.buildDir
 }
+
+
+

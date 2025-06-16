@@ -45,6 +45,7 @@ import com.access.platform.library.model.GoodsItem;
 import com.access.platform.library.model.InitInfo;
 import com.access.platform.library.model.NotifyDataAdv;
 import com.access.platform.library.model.OrderInfo;
+import com.access.platform.library.model.PatchInfo;
 import com.access.platform.library.model.PayInfo;
 import com.access.platform.library.model.PayType;
 import com.access.platform.library.model.SdkViewFlag;
@@ -69,6 +70,9 @@ import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.channel.test.TestLoginActivity;
+import com.hoolai.access.open.fastaccess.hotfix.PatchManipulateLocalImp;
+import com.hoolai.access.open.fastaccess.hotfix.ReportTask;
+import com.hoolai.access.open.fastaccess.hotfix.RobustCallBackLocal;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.interf.OaidHandler;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
@@ -89,6 +93,7 @@ import com.hoolai.access.open.fastaccess.view.HLAgreementDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
 import com.hoolai.access.open.fastaccess.view.ReportDialog;
 import com.hoolai.access.open.fastaccess.webview.HLBrowserActivity;
+import com.meituan.robust.PatchExecutor;
 
 import java.io.File;
 import java.lang.reflect.Method;
@@ -777,6 +782,8 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                         FastSdk.hlSystemListener.onInitSuccess(initResult);
                     }
                 });
+
+                ReportTask.getInstance().notifyStartReport();
             }
 
             @Override
@@ -788,7 +795,17 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
 
             @Override
             public void LoadHotFix(String hotfixPath) {
+                Logger.i("loadHotFix：" + hotfixPath);
+            }
 
+            @Override
+            public void LoadPatch(PatchInfo patchInfo) {
+                if (patchInfo != null) {
+                    Logger.i("patchInfo:" + JSON.toJSONString(patchInfo));
+                    if (!TextUtils.isEmpty(patchInfo.getLocalPath())) {
+                        new PatchExecutor(activity, new PatchManipulateLocalImp(patchInfo), new RobustCallBackLocal()).start();
+                    }
+                }
             }
 
             @Override
