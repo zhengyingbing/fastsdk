@@ -10,6 +10,8 @@ public class ReportData {
     private String eventName;
     private String exceptionMsg;
 
+    private Integer strategyId;
+
     public String getMd5() {
         return md5;
     }
@@ -34,8 +36,16 @@ public class ReportData {
         this.exceptionMsg = exceptionMsg;
     }
 
+    public Integer getStrategyId() {
+        return strategyId;
+    }
+
+    public void setStrategyId(Integer strategyId) {
+        this.strategyId = strategyId;
+    }
+
     @Override
     public String toString() {
-        return "md5:" + md5 + "\n" + "eventName:" + eventName + "\n" + "exceptionMsg:" + exceptionMsg;
+        return "md5:" + md5 + "\n" + "eventName:" + eventName + "\n" + "exceptionMsg:" + exceptionMsg+ "\n" + "strategyId:" + strategyId;
     }
 }

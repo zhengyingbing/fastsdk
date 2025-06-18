@@ -5,6 +5,7 @@ import com.access.platform.library.model.DataFlag;
 import com.access.platform.library.model.DataType;
 import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.fastaccess.data.ReportData;
+import com.meituan.robust.Patch;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -104,7 +105,7 @@ public class ReportTask {
                     Map<DataFlag, String> dataInfo = new HashMap<>();
                     dataInfo.put(DataFlag.EXTEND_ACTION, eventName);
                     msg = msg.replaceAll(":", "#").replaceAll(",", "@");
-                    dataInfo.put(DataFlag.EXTRA, "reason:" + msg + ",uniqueId:" + md5);
+                    dataInfo.put(DataFlag.EXTRA, "reason:" + msg + ",uniqueId:" + md5 + ",strategyId:" + data.getStrategyId());
                     AccessDataMgr.dataInstance().SendData(DataType.CUSTOMER_ACTION, dataInfo);
                 } catch (Exception e) {
                     LogUtils.e(TAG, "报送数据异常: " + e.getMessage());
@@ -116,11 +117,12 @@ public class ReportTask {
         LogUtils.i(TAG, "报送队列处理完成");
     }
 
-    public void toDexEventReport(String fileMd5, String eventName, String exceptionMsg) {
+    public void toDexEventReport(Patch patch, String eventName, String exceptionMsg) {
         ReportData reportData = new ReportData();
-        reportData.setMd5(fileMd5);
+        reportData.setMd5(patch.getMd5());
         reportData.setEventName(eventName);
         reportData.setExceptionMsg(exceptionMsg);
+        reportData.setStrategyId(patch.getStrategyId());
         LogUtils.i(TAG, "toDexEventReport: " + reportData.toString());
         addReportData(reportData);
     }

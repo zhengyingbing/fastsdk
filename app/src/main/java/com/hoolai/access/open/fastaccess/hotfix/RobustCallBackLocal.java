@@ -34,14 +34,14 @@ public class RobustCallBackLocal implements RobustCallBack {
         SPUtils.getInstance().setStatus(patch.getName() + "_" + patch.getMd5(), !result);
         Log.d("RobustCallBack", "onPatchApplied result: " + result);
         Log.d("RobustCallBack", "onPatchApplied patch: " + patch.getName());
-        ReportTask.getInstance().toDexEventReport(patch.getMd5(), result ? HotFixConstants.HOTFIX_STATUS_SUCCESS : HotFixConstants.HOTFIX_STATUS_FAIL, result ? "ok" : "fail");
+        ReportTask.getInstance().toDexEventReport(patch, result ? HotFixConstants.HOTFIX_STATUS_SUCCESS : HotFixConstants.HOTFIX_STATUS_FAIL, result ? "ok" : "fail");
     }
 
     @Override
     public void logNotify(String log, String where, Patch patch) {
         Log.d("RobustCallBack", "logNotify log: " + log);
         Log.d("RobustCallBack", "logNotify where: " + where);
-        ReportTask.getInstance().toDexEventReport(patch.getMd5(), HotFixConstants.HOTFIX_STATUS_EXCEPTION, log);
+        ReportTask.getInstance().toDexEventReport(patch, HotFixConstants.HOTFIX_STATUS_EXCEPTION, log);
     }
 
     @Override
@@ -51,6 +51,6 @@ public class RobustCallBackLocal implements RobustCallBack {
         String msg = throwable.getStackTrace()[0].toString();
         String k = msg + "@msg=" + message;
         String v = k.replaceAll(":", "#").replaceAll(",", "@");
-        ReportTask.getInstance().toDexEventReport(patch.getMd5(), HotFixConstants.HOTFIX_STATUS_EXCEPTION, v);
+        ReportTask.getInstance().toDexEventReport(patch, HotFixConstants.HOTFIX_STATUS_EXCEPTION, v);
     }
 }

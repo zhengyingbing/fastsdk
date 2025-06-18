@@ -45,6 +45,7 @@ public class PatchManipulateLocalImp extends PatchManipulate {
             patch.setLocalPath(mPatchInfo.getLocalPath());
             patch.setName(mPatchInfo.getFlag());
             patch.setMd5(mPatchInfo.getOriginPatchFingerprint());
+            patch.setStrategyId(mPatchInfo.getStrategyId());
             patches.add(patch);
         }
 
