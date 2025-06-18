@@ -2,6 +2,7 @@ package com.hoolai.access.open.fastaccess.hotfix;
 
 import android.util.Log;
 
+import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.meituan.robust.Patch;
 import com.meituan.robust.RobustCallBack;
@@ -32,21 +33,19 @@ public class RobustCallBackLocal implements RobustCallBack {
     @Override
     public void onPatchApplied(boolean result, Patch patch) {
         SPUtils.getInstance().setStatus(patch.getName() + "_" + patch.getMd5(), !result);
-        Log.d("RobustCallBack", "onPatchApplied result: " + result);
-        Log.d("RobustCallBack", "onPatchApplied patch: " + patch.getName());
+        Logger.data("RobustCallBack", "onPatchApplied patch Md5: " + patch.getMd5() + " name: " + patch.getName() + " result: " + result);
         ReportTask.getInstance().toDexEventReport(patch, result ? HotFixConstants.HOTFIX_STATUS_SUCCESS : HotFixConstants.HOTFIX_STATUS_FAIL, result ? "ok" : "fail");
     }
 
     @Override
     public void logNotify(String log, String where, Patch patch) {
-        Log.d("RobustCallBack", "logNotify log: " + log);
-        Log.d("RobustCallBack", "logNotify where: " + where);
+        Logger.data("RobustCallBack", "logNotify patch Md5: " + patch.getMd5() + " name: " + patch.getName() + " log: " + log + " where: " + where);
         ReportTask.getInstance().toDexEventReport(patch, HotFixConstants.HOTFIX_STATUS_EXCEPTION, log);
     }
 
     @Override
     public void exceptionNotify(Throwable throwable, String where, Patch patch) {
-        Log.e("RobustCallBack", "exceptionNotify where: " + where, throwable);
+        Logger.data("RobustCallBack", "exceptionNotify patch Md5: " + patch.getMd5() + " name: " + patch.getName() + " where: " + where + " throwable: " + Log.getStackTraceString(throwable));
         String message = throwable.getMessage();
         String msg = throwable.getStackTrace()[0].toString();
         String k = msg + "@msg=" + message;

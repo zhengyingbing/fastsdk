@@ -799,12 +799,10 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             }
 
             @Override
-            public void LoadPatch(PatchInfo patchInfo) {
-                if (patchInfo != null) {
-                    Logger.i("patchInfo:" + JSON.toJSONString(patchInfo));
-                    if (!TextUtils.isEmpty(patchInfo.getLocalPath())) {
-                        new PatchExecutor(activity, new PatchManipulateLocalImp(patchInfo), new RobustCallBackLocal()).start();
-                    }
+            public void LoadPatch(List<PatchInfo> patchInfos) {
+                if (patchInfos != null && patchInfos.size() > 0) {
+                    Logger.i("patchInfo:" + JSON.toJSONString(patchInfos));
+                    new PatchExecutor(activity, new PatchManipulateLocalImp(patchInfos), new RobustCallBackLocal()).start();
                 }
             }
 
@@ -1038,7 +1036,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
     }
 
 
-
     @Override
     public void accessParticipate(AccessActivityType type, AccessActivityDataInfo info) {
         ThreadPoolManager.CACHED_EXECUTOR.execute(() -> {
@@ -1056,6 +1053,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             AccessPayMgr.payInstance().Participate(activityType, map);
         });
     }
+
     protected void initCrashSight(Context context) {
         String areaUrl = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashServerUrl");
         String crashAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashSightId");

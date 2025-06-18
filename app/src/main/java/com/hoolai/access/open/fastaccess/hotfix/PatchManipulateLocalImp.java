@@ -24,10 +24,10 @@ import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 
 public class PatchManipulateLocalImp extends PatchManipulate {
-    private PatchInfo mPatchInfo;
+    private List<PatchInfo> mPatchInfos;
 
-    public PatchManipulateLocalImp(PatchInfo patchInfo) {
-        this.mPatchInfo = patchInfo;
+    public PatchManipulateLocalImp(List<PatchInfo> patchInfo) {
+        this.mPatchInfos = patchInfo;
     }
 
     /***
@@ -40,14 +40,17 @@ public class PatchManipulateLocalImp extends PatchManipulate {
     @Override
     public List<Patch> fetchPatchList(Context context) {
         List patches = new ArrayList<Patch>();
-        if (mPatchInfo != null) {
-            Patch patch = new Patch();
-            patch.setLocalPath(mPatchInfo.getLocalPath());
-            patch.setName(mPatchInfo.getFlag());
-            patch.setMd5(mPatchInfo.getOriginPatchFingerprint());
-            patch.setStrategyId(mPatchInfo.getStrategyId());
-            patches.add(patch);
+        for (PatchInfo mPatchInfo : mPatchInfos) {
+            if (mPatchInfo != null) {
+                Patch patch = new Patch();
+                patch.setLocalPath(mPatchInfo.getLocalPath());
+                patch.setName(mPatchInfo.getFlag());
+                patch.setMd5(mPatchInfo.getOriginPatchFingerprint());
+                patch.setStrategyId(mPatchInfo.getStrategyId());
+                patches.add(patch);
+            }
         }
+
 
         /*String patchPath = context.getExternalFilesDir("").getAbsolutePath() + File.separator + "robust" + File.separator + "patch";
         File dstDir = new File(patchPath);

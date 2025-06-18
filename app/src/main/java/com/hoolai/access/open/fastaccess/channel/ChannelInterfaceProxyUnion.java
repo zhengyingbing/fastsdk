@@ -594,12 +594,10 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
 
 
             @Override
-            public void LoadPatch(PatchInfo patchInfo) {
-                if (patchInfo != null) {
-                    Logger.i("patchInfo:" + JSON.toJSONString(patchInfo));
-                    if (!TextUtils.isEmpty(patchInfo.getLocalPath())) {
-                        new PatchExecutor(activity, new PatchManipulateLocalImp(patchInfo), new RobustCallBackLocal()).start();
-                    }
+            public void LoadPatch(List<PatchInfo> patchInfos) {
+                if (patchInfos != null && patchInfos.size() > 0) {
+                    Logger.i("patchInfo:" + JSON.toJSONString(patchInfos));
+                    new PatchExecutor(activity, new PatchManipulateLocalImp(patchInfos), new RobustCallBackLocal()).start();
                 }
             }
 
