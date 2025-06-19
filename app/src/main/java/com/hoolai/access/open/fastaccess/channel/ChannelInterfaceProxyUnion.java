@@ -1,12 +1,8 @@
 package com.hoolai.access.open.fastaccess.channel;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.TextUtils;
@@ -59,25 +55,21 @@ import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.data.FzDataInfo;
-import com.hoolai.access.open.fastaccess.hotfix.HotFixConstants;
 import com.hoolai.access.open.fastaccess.hotfix.PatchManipulateLocalImp;
 import com.hoolai.access.open.fastaccess.hotfix.ReportTask;
 import com.hoolai.access.open.fastaccess.hotfix.RobustCallBackLocal;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.utils.AutoRunnerLogger;
-import com.hoolai.access.open.fastaccess.utils.ClsUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.MetaUtil;
 import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
-import com.hoolai.access.open.fastaccess.utils.VersionUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
 import com.meituan.robust.PatchExecutor;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -359,60 +351,23 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                             }
                         }
                     });
-                } else if (service == DialogService.COMMON_TIP || service == DialogService.UPDATE_APP) {
-                    Logger.i("关闭登录页面");
-                    activity.runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            try {
-                                AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLAccountActivity"));
-                            } catch (ClassNotFoundException e) {
-                                Logger.i("未找到HLAccountActivity类：" + e.getMessage());
-                            }
-                        }
-                    });
-
-                    activity.runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                            String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
-                            if (TextUtils.isEmpty(title)) {
-                                title = "提示";
-                            }
-                            String sure = AccessFetchMgr.fetchInstance().LocalizationDes("sure");
-                            if (TextUtils.isEmpty(sure)) {
-                                sure = "确定";
-                            }
-                            CommonDialog commonDialog = new CommonDialog(mTopActivity);
-                            if (map != null && map.containsKey("cancel")) {
-                                commonDialog.setCancelBtnStr(map.get("cancel"));
-                            }
-
-                            commonDialog.setConfirmBtnStr(sure).setTitle(title).setContent(message).setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
-                                @Override
-                                public void confirm() {
-                                    AccessDynamicMgr.dynamicInstance().FinishDialog();
-                                }
-
-                                @Override
-                                public boolean reserveView() {
-                                    return dialog.isReserveView();
-                                }
-                            });
-
-                            if (type == DialogType.NON_MODAL) {
-                                commonDialog.setCancelClickListener(new CommonDialog.OnCancelClickListener() {
-                                    @Override
-                                    public void cancel() {
-                                        AccessDynamicMgr.dynamicInstance().CancelDialog();
-                                    }
-                                });
-                            }
-                            commonDialog.show();
-                        }
-                    });
-
+                } else if (service == DialogService.COMMON_TIP) {
+                    boolean reserveView = dialog.isReserveView();
+                    String cancelDesc = "";
+                    if (map != null && map.containsKey("cancel")) {
+                        cancelDesc = map.get("cancel");
+                    }
+                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                    mImpl.channelCustom(activity,message);//处理渠道逻辑，比如关闭登录界面
+                    mImpl.showPopDialog(mTopActivity, cancelDesc, message, type, reserveView);
+                } else if (service == DialogService.UPDATE_APP) {
+                    boolean reserveView = dialog.isReserveView();
+                    String cancelDesc = "";
+                    if (map != null && map.containsKey("cancel")) {
+                        cancelDesc = map.get("cancel");
+                    }
+                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                    mImpl.showPopDialog(mTopActivity, cancelDesc, message, type, reserveView);
                 } else if (service == DialogService.REAL_AUTH_NAME) {
                     activity.runOnUiThread(new Runnable() {
                         @Override
@@ -622,7 +577,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 Logger.i("register 登录成功:" + userInfo.toString());
                 //这里应该是去判断一下当前小号界面和登录界面是否已经关闭,如果未关闭需要执行关闭操作
                 activity.runOnUiThread(() -> {
-                    closeLoginView();
                     mImpl.loginSuccess(userInfo);
                     CrashSightUtils.setUserId(userInfo.getUid() + "");
                 });
@@ -740,19 +694,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
         });
     }
 
-
-    /**
-     * 关闭登录界面
-     */
-    private void closeLoginView() {
-        try {
-            Logger.i("关闭登录和小号界面!");
-            AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLSubAccountActivity"));
-            AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLAccountActivity"));
-        } catch (ClassNotFoundException e) {
-            Logger.i("非官网渠道:" + e.getMessage());
-        }
-    }
 
     @Override
     public void onResume(Activity activity) {
