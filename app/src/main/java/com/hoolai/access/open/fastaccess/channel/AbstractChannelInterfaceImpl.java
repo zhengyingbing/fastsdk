@@ -531,45 +531,40 @@ public abstract class AbstractChannelInterfaceImpl {
     }
 
     public void showPopDialog(Activity activity, String cancelDesc, String message, DialogType type, boolean reserveView) {
-        activity.runOnUiThread(new Runnable() {
+        String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
+        if (TextUtils.isEmpty(title)) {
+            title = "提示";
+        }
+        String sure = AccessFetchMgr.fetchInstance().LocalizationDes("sure");
+        if (TextUtils.isEmpty(sure)) {
+            sure = "确定";
+        }
+        CommonDialog commonDialog = new CommonDialog(activity);
+
+        commonDialog.setConfirmBtnStr(sure).setTitle(title).setContent(message).setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
             @Override
-            public void run() {
-                String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
-                if (TextUtils.isEmpty(title)) {
-                    title = "提示";
-                }
-                String sure = AccessFetchMgr.fetchInstance().LocalizationDes("sure");
-                if (TextUtils.isEmpty(sure)) {
-                    sure = "确定";
-                }
-                CommonDialog commonDialog = new CommonDialog(activity);
+            public void confirm() {
+                AccessDynamicMgr.dynamicInstance().FinishDialog();
+            }
 
-                commonDialog.setConfirmBtnStr(sure).setTitle(title).setContent(message).setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
-                    @Override
-                    public void confirm() {
-                        AccessDynamicMgr.dynamicInstance().FinishDialog();
-                    }
-
-                    @Override
-                    public boolean reserveView() {
-                        return reserveView;
-                    }
-                });
-
-                if (type == DialogType.NON_MODAL) {
-                    if (!TextUtils.isEmpty(cancelDesc)) {
-                        commonDialog.setCancelBtnStr(cancelDesc);
-                    }
-                    commonDialog.setCancelClickListener(new CommonDialog.OnCancelClickListener() {
-                        @Override
-                        public void cancel() {
-                            AccessDynamicMgr.dynamicInstance().CancelDialog();
-                        }
-                    });
-                }
-                commonDialog.show();
+            @Override
+            public boolean reserveView() {
+                return reserveView;
             }
         });
+
+        if (type == DialogType.NON_MODAL) {
+            if (!TextUtils.isEmpty(cancelDesc)) {
+                commonDialog.setCancelBtnStr(cancelDesc);
+            }
+            commonDialog.setCancelClickListener(new CommonDialog.OnCancelClickListener() {
+                @Override
+                public void cancel() {
+                    AccessDynamicMgr.dynamicInstance().CancelDialog();
+                }
+            });
+        }
+        commonDialog.show();
     }
 
     /**
