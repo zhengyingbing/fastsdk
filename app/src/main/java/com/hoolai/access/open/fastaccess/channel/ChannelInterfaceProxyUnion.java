@@ -448,8 +448,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             @Override
             public void LoadSystemSuccess() {
                 Logger.i("loadSystemSuccess");
-                AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
-
                 updateDeviceInfo(activity);
                 String oaid = SPUtils.getInstance().getStringValue("OAID");
                 Logger.i("缓存的oaid:" + oaid);

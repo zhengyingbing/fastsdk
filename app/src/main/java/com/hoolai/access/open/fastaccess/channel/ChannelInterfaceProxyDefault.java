@@ -740,8 +740,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             public void LoadSystemSuccess() {
                 Logger.i("LoadSystemSuccess");
                 //与隐私弹框时机相同，但只回调其中一个
-                AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
-
                 updateDeviceInfo(activity);
                 String oaid = SPUtils.getInstance().getStringValue("OAID");
                 Logger.i("缓存的oaid:" + oaid);
