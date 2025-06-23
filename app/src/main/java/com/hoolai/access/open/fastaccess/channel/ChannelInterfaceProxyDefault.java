@@ -231,6 +231,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             Logger.e("配置文件不存在!");
             FastSdk.hlSystemListener.onInitFailed("初始化失败!配置文件不存在!");
         } else {
+            AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
             register(activity);
             Logger.i("init setConfig --- " + Thread.currentThread().getName());
             AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, true);
