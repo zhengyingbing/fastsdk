@@ -51,6 +51,8 @@
         <name>com.meituan.sample.extension</name>
         <name>com.hoolai.access.open.fastaccess.hotfix.PatchManipulateLocalImp</name>
         <name>com.hoolai.access.open.fastaccess.hotfix.RobustCallBackLocal</name>
+        <name>com.hoolai.access.log</name>
+        <name>com.hoolai.access.open.fastaccess.utils.Logger</name>
     </exceptPackname>
 
     <!--补丁的包名，请保持和类PatchManipulateImp中fetchPatchList方法中设置的补丁类名保持一致（ setPatchesInfoImplClassFullName("com.meituan.robust.patch.PatchesInfoImpl")），
