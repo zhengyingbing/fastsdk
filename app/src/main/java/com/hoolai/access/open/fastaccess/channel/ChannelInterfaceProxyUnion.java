@@ -363,18 +363,23 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                         public void run() {
                             mImpl.channelCustom(activity, message);//处理渠道逻辑，比如关闭登录界面Activity
                             mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                            Logger.i("Top Activity:"+mTopActivity.getClass().getName());
+                            Logger.i("Top Activity:" + mTopActivity.getClass().getName());
                             mImpl.showPopDialog(mTopActivity, finalCancelDesc, message, type, reserveView);
                         }
                     });
                 } else if (service == DialogService.UPDATE_APP) {
-                    boolean reserveView = dialog.isReserveView();
-                    String cancelDesc = "";
-                    if (map != null && map.containsKey("cancel")) {
-                        cancelDesc = map.get("cancel");
-                    }
                     mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                    mImpl.showPopDialog(mTopActivity, cancelDesc, message, type, reserveView);
+                    mTopActivity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            boolean reserveView = dialog.isReserveView();
+                            String cancelDesc = "";
+                            if (map != null && map.containsKey("cancel")) {
+                                cancelDesc = map.get("cancel");
+                            }
+                            mImpl.showPopDialog(mTopActivity, cancelDesc, message, type, reserveView);
+                        }
+                    });
                 } else if (service == DialogService.REAL_AUTH_NAME) {
                     activity.runOnUiThread(new Runnable() {
                         @Override
