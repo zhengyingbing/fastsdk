@@ -75,6 +75,9 @@ import com.hoolai.access.open.fastaccess.hotfix.ReportTask;
 import com.hoolai.access.open.fastaccess.hotfix.RobustCallBackLocal;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.interf.OaidHandler;
+import com.hoolai.access.open.fastaccess.listen.GlobalRegister;
+import com.hoolai.access.open.fastaccess.listen.PrivacyDialogNotify;
+import com.hoolai.access.open.fastaccess.listen.NotifyListener;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.AppUtils;
 import com.hoolai.access.open.fastaccess.utils.ClsUtils;
@@ -538,7 +541,16 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                 }).setCancelClickListener(new HLAgreementDialog.OnCancelClickListener() {
                     @Override
                     public void cancel() {
-                        AccessDynamicMgr.dynamicInstance().CancelDialog();
+                        Logger.i("开始执行退出");
+                        ((Activity)context).moveTaskToBack(true);
+                        ((Activity)context).finish();
+                        //建议游戏按照下面代码逻辑，退出程序兼容性最好，否则可能会造成oppop、vivo等渠道退出不彻底，导致再次点击启动应用黑屏。
+                        Intent intent = new Intent(Intent.ACTION_MAIN);
+                        intent.addCategory(Intent.CATEGORY_HOME);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                        ((Activity)context).startActivity(intent);
+                        android.os.Process.killProcess(android.os.Process.myPid());
+                        //AccessDynamicMgr.dynamicInstance().CancelDialog();
                     }
                 }).show();
     }
@@ -626,9 +638,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                 }
                 Logger.i("popViewToast:" + message);
                 activity.runOnUiThread(() -> ToastUtils.toast(message));
-                if (message.equals("授权信息不正确")) {
-                    FastSdk.hlAccountListener.onLoginFailed(message);
-                }
             }
 
             @Override
@@ -637,6 +646,14 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                 message = dialog.getMap().get("message");
                 DialogService service = dialog.getService();
                 Logger.i("register callback dialog:" + message + ",type:" + type + ",service:" + service);
+
+                //统一关闭遮罩
+                NotifyListener register = GlobalRegister.getInstance().getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
+                GlobalRegister.getInstance().status = true;
+                if (register != null) {
+                    PrivacyDialogNotify privacyDialogNotify = (PrivacyDialogNotify) register;
+                    privacyDialogNotify.close("close activity");
+                }
 
                 if (service == DialogService.POLICY_AUTH) {
                     activity.runOnUiThread(() -> {
@@ -770,6 +787,12 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             @Override
             public void InitSuccess(InitInfo initInfo) {
                 Logger.i("JNI初始化成功，初始化结果：" + initInfo.toString());
+                NotifyListener register = GlobalRegister.getInstance().getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
+                GlobalRegister.getInstance().status = true;
+                if (register != null) {
+                    PrivacyDialogNotify privacyDialogNotify = (PrivacyDialogNotify) register;
+                    privacyDialogNotify.close("close activity");
+                }
                 GlobalConfig.uiType = initInfo.getUiType();
                 activity.runOnUiThread(new Runnable() {
                     @Override
@@ -788,6 +811,12 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             @Override
             public void InitFailed() {
                 Logger.i("JNI初始化失败");
+                NotifyListener register = GlobalRegister.getInstance().getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
+                GlobalRegister.getInstance().status = true;
+                if (register != null) {
+                    PrivacyDialogNotify privacyDialogNotify = (PrivacyDialogNotify) register;
+                    privacyDialogNotify.close("close activity");
+                }
                 activity.runOnUiThread(() -> FastSdk.hlSystemListener.onInitFailed("初始化失败!"));
 
             }

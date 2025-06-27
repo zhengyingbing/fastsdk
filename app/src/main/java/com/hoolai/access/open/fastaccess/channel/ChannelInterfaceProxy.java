@@ -33,6 +33,7 @@ import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.interf.OaidHandler;
+import com.hoolai.access.open.fastaccess.splash.LauncherActivity;
 import com.hoolai.access.open.fastaccess.utils.AppUtils;
 import com.hoolai.access.open.fastaccess.utils.ClsUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
@@ -105,6 +106,8 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         } catch (Exception ignore) {
             activity.getApplicationContext().registerReceiver(receiver, filter);
         }
+
+        activity.startActivity(new Intent(activity, LauncherActivity.class));
 
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());

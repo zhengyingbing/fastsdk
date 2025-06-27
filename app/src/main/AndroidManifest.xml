@@ -40,6 +40,11 @@
         <meta-data
             android:name="cloudEnv"
             android:value="false"/>
+
+        <activity android:name="com.hoolai.access.open.fastaccess.splash.LauncherActivity"
+            android:theme="@style/HlAccountTransparent"
+            android:configChanges="orientation|keyboardHidden|screenSize"
+            android:screenOrientation="unspecified" />
     </application>
 
 </manifest>

@@ -59,6 +59,9 @@ import com.hoolai.access.open.fastaccess.hotfix.PatchManipulateLocalImp;
 import com.hoolai.access.open.fastaccess.hotfix.ReportTask;
 import com.hoolai.access.open.fastaccess.hotfix.RobustCallBackLocal;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
+import com.hoolai.access.open.fastaccess.listen.GlobalRegister;
+import com.hoolai.access.open.fastaccess.listen.PrivacyDialogNotify;
+import com.hoolai.access.open.fastaccess.listen.NotifyListener;
 import com.hoolai.access.open.fastaccess.utils.AutoRunnerLogger;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.MetaUtil;
@@ -333,6 +336,13 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 DialogService service = dialog.getService();
                 Logger.i("register callback dialog:" + message + ",type:" + type + ",service:" + service);
 
+                GlobalRegister customRegister = GlobalRegister.getInstance();
+                NotifyListener register = customRegister.getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
+                customRegister.status = true;
+                if (register != null) {
+                    PrivacyDialogNotify privacyDialogNotify = (PrivacyDialogNotify) register;
+                    privacyDialogNotify.close("close activity");
+                }
                 if (service == DialogService.POLICY_AUTH) {
                     activity.runOnUiThread(() -> {
                         if (MetaUtil.isWeiduanCloudGames(activity)) {
@@ -481,6 +491,12 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             @Override
             public void InitSuccess(InitInfo initInfo) {
                 Logger.i("JNI初始化成功，初始化结果：" + initInfo.toString());
+                NotifyListener register = GlobalRegister.getInstance().getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
+                GlobalRegister.getInstance().status = true;
+                if (register != null) {
+                    PrivacyDialogNotify privacyDialogNotify = (PrivacyDialogNotify) register;
+                    privacyDialogNotify.close("close activity");
+                }
 
                 GlobalConfig.uiType = initInfo.getUiType();
                 activity.runOnUiThread(new Runnable() {
@@ -514,6 +530,12 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             @Override
             public void InitFailed() {
                 Logger.i("JNI初始化失败");
+                NotifyListener register = GlobalRegister.getInstance().getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
+                GlobalRegister.getInstance().status = true;
+                if (register != null) {
+                    PrivacyDialogNotify privacyDialogNotify = (PrivacyDialogNotify) register;
+                    privacyDialogNotify.close("close activity");
+                }
                 activity.runOnUiThread(() -> {
                     PlayerInfo playerInfo = new PlayerInfo();
                     playerInfo.setExtendAction("start_channel_init");
