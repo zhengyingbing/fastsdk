@@ -336,13 +336,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 DialogService service = dialog.getService();
                 Logger.i("register callback dialog:" + message + ",type:" + type + ",service:" + service);
 
-                GlobalRegister customRegister = GlobalRegister.getInstance();
-                NotifyListener register = customRegister.getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
-                customRegister.status = true;
-                if (register != null) {
-                    PrivacyDialogNotify privacyDialogNotify = (PrivacyDialogNotify) register;
-                    privacyDialogNotify.close("close activity");
-                }
                 if (service == DialogService.POLICY_AUTH) {
                     activity.runOnUiThread(() -> {
                         if (MetaUtil.isWeiduanCloudGames(activity)) {
@@ -361,60 +354,68 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                             }
                         }
                     });
-                } else if (service == DialogService.COMMON_TIP) {
-                    boolean reserveView = dialog.isReserveView();
-                    String cancelDesc = "";
-                    if (map != null && map.containsKey("cancel")) {
-                        cancelDesc = map.get("cancel");
-                    }
-                    String finalCancelDesc = cancelDesc;
-                    activity.runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            mImpl.channelCustom(activity, message);//处理渠道逻辑，比如关闭登录界面Activity
-                            mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                            Logger.i("Top Activity:" + mTopActivity.getClass().getName());
-                            mImpl.showPopDialog(mTopActivity, finalCancelDesc, message, type, reserveView);
-                        }
-                    });
-                } else if (service == DialogService.UPDATE_APP) {
-                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                    mTopActivity.runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            boolean reserveView = dialog.isReserveView();
-                            String cancelDesc = "";
-                            if (map != null && map.containsKey("cancel")) {
-                                cancelDesc = map.get("cancel");
-                            }
-                            mImpl.showPopDialog(mTopActivity, cancelDesc, message, type, reserveView);
-                        }
-                    });
-                } else if (service == DialogService.REAL_AUTH_NAME) {
-                    activity.runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                            //打开实名界面
-                            mImpl.onRealName(activity);
-                        }
-                    });
-                } else if (service == DialogService.CHILD_ACCOUNT) {
-                    Logger.i("JNI通知开启小号HLSubAccountActivity界面");
-                    //通知登录模块关闭登录界面
-                    //closeLoginView();
-                    //跳转小号选择界面
-                    List<ChildAccount> childAccounts = AccessFetchMgr.fetchInstance().AccountChildren();
-                    Logger.i("获取小号列表，数量：" + childAccounts.size());
-                    if (childAccounts != null && childAccounts.size() > 0) {
-                        //跳转到HLSubAccountActivity
-                        activity.runOnUiThread(() -> mImpl.startSubAccount(activity));
-                    }
-                    return;
-                } else if (service == DialogService.CONFIRM_INTERACTION) {
-                    mImpl.confirmInteraction(activity, message);
                 } else {
-                    Logger.e("Warning! 返回了未定义的dialog状态!");
+                    GlobalRegister customRegister = GlobalRegister.getInstance();
+                    NotifyListener register = customRegister.getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
+                    customRegister.status = true;
+                    if (register != null) {
+                        PrivacyDialogNotify privacyDialogNotify = (PrivacyDialogNotify) register;
+                        privacyDialogNotify.close("close activity");
+                    }
+                    if (service == DialogService.COMMON_TIP) {
+                        boolean reserveView = dialog.isReserveView();
+                        String cancelDesc = "";
+                        if (map != null && map.containsKey("cancel")) {
+                            cancelDesc = map.get("cancel");
+                        }
+                        String finalCancelDesc = cancelDesc;
+                        activity.runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                mImpl.channelCustom(activity, message);//处理渠道逻辑，比如关闭登录界面Activity
+                                mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                                Logger.i("Top Activity:" + mTopActivity.getClass().getName());
+                                mImpl.showPopDialog(mTopActivity, finalCancelDesc, message, type, reserveView);
+                            }
+                        });
+                    } else if (service == DialogService.UPDATE_APP) {
+                        mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                        mTopActivity.runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                boolean reserveView = dialog.isReserveView();
+                                String cancelDesc = "";
+                                if (map != null && map.containsKey("cancel")) {
+                                    cancelDesc = map.get("cancel");
+                                }
+                                mImpl.showPopDialog(mTopActivity, cancelDesc, message, type, reserveView);
+                            }
+                        });
+                    } else if (service == DialogService.REAL_AUTH_NAME) {
+                        activity.runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                                //打开实名界面
+                                mImpl.onRealName(activity);
+                            }
+                        });
+                    } else if (service == DialogService.CHILD_ACCOUNT) {
+                        Logger.i("JNI通知开启小号HLSubAccountActivity界面");
+                        //通知登录模块关闭登录界面
+                        //closeLoginView();
+                        //跳转小号选择界面
+                        List<ChildAccount> childAccounts = AccessFetchMgr.fetchInstance().AccountChildren();
+                        Logger.i("获取小号列表，数量：" + childAccounts.size());
+                        if (childAccounts != null && childAccounts.size() > 0) {
+                            //跳转到HLSubAccountActivity
+                            activity.runOnUiThread(() -> mImpl.startSubAccount(activity));
+                        }
+                        return;
+                    } else if (service == DialogService.CONFIRM_INTERACTION) {
+                        mImpl.confirmInteraction(activity, message);
+                    } else {
+                        Logger.e("Warning! 返回了未定义的dialog状态!");
                     /*String finalMessage = message;
                     activity.runOnUiThread(() -> {
                         //这里的弹窗模块和account/pay模块有联动,需要定义接口联动调用
@@ -425,6 +426,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                                     AccessDynamicMgr.dynamicInstance().FinishDialog();
                                 }).show();
                     });*/
+                    }
+
                 }
             }
 

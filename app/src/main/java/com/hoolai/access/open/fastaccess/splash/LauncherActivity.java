@@ -2,6 +2,7 @@ package com.hoolai.access.open.fastaccess.splash;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.view.View;
 
 import com.hoolai.access.open.fastaccess.listen.GlobalRegister;
 import com.hoolai.access.open.fastaccess.listen.PrivacyDialogNotify;
@@ -20,9 +21,14 @@ public class LauncherActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         Logger.i("LauncherActivity onCreate");
+        View decorView = getWindow().getDecorView();
+        int uiOptions = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
+        decorView.setSystemUiVisibility(uiOptions);
 
         if (GlobalRegister.getInstance().status){
             this.finish();
+            overridePendingTransition(0, 0);
         }
 
         GlobalRegister customRegister = GlobalRegister.getInstance();
@@ -33,6 +39,7 @@ public class LauncherActivity extends Activity {
                 Logger.i("LauncherActivity close Page!");
                 customRegister.unRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
                 LauncherActivity.this.finish();
+                overridePendingTransition(0, 0);
             }
         });
     }

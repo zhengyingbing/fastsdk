@@ -33,6 +33,9 @@ import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.interf.OaidHandler;
+import com.hoolai.access.open.fastaccess.listen.GlobalRegister;
+import com.hoolai.access.open.fastaccess.listen.NotifyListener;
+import com.hoolai.access.open.fastaccess.listen.PrivacyDialogNotify;
 import com.hoolai.access.open.fastaccess.splash.LauncherActivity;
 import com.hoolai.access.open.fastaccess.utils.AppUtils;
 import com.hoolai.access.open.fastaccess.utils.ClsUtils;
@@ -108,6 +111,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         }
 
         activity.startActivity(new Intent(activity, LauncherActivity.class));
+        activity.overridePendingTransition(0, 0);
 
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());
@@ -422,6 +426,13 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         String tip = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
         if (TextUtils.isEmpty(tip)) {
             tip = "温馨提示";
+        }
+        GlobalRegister customRegister = GlobalRegister.getInstance();
+        NotifyListener register = customRegister.getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
+        customRegister.status = true;
+        if (register != null) {
+            PrivacyDialogNotify privacyDialogNotify = (PrivacyDialogNotify) register;
+            privacyDialogNotify.close("close activity");
         }
         HLAgreementDialog dialog = new HLAgreementDialog(context);
         dialog.setTitle(tip)
