@@ -1,5 +1,5 @@
 rootProject.name = "fastsdk"
-//include ':app'
+include ':app'
 //include 'fastsdk'
 include ':logTag'
 include ':exCrash'
@@ -9,5 +9,5 @@ include ':hotfix'
 //include ':guanwang_demo'
 
 //增加别名
-include ':fastsdk'
-project(':fastsdk').projectDir = new File(rootProject.projectDir, 'app') // 指向实际的模块目录
+//include ':fastsdk'
+//project(':fastsdk').projectDir = new File(rootProject.projectDir, 'app') // 指向实际的模块目录
