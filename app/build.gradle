@@ -53,9 +53,9 @@ android {
 //}
 dependencies {
     implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs')
-    implementation(group: 'com.tencentcloudapi.cls', name: 'cls-network-diagnosis-reporter-android', version: '1.0.10')
-    implementation(group: 'com.tencentcloudapi.cls', name: 'tencentcloud-cls-sdk-android', version: '1.0.10')
-    implementation "com.squareup.okhttp3:okhttp:3.14.9"
+//    implementation(group: 'com.tencentcloudapi.cls', name: 'cls-network-diagnosis-reporter-android', version: '1.0.10')
+//    implementation(group: 'com.tencentcloudapi.cls', name: 'tencentcloud-cls-sdk-android', version: '1.0.10')
+//    implementation "com.squareup.okhttp3:okhttp:3.14.9"
 
     def dependencies = ext.dependencies
     api dependencies.fastjson
