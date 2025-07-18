@@ -50,7 +50,6 @@ import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.share.HLShareParams;
 import com.hoolai.access.open.fastaccess.share.HLShareType;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
-import com.hoolai.access.open.fastaccess.utils.ClsUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ViewUtils;
@@ -128,8 +127,7 @@ public abstract class AbstractChannelInterfaceImpl {
         Logger.i("updateResourceSuccess -> 开始初始化三方报送模块");
         FzDataInfo.getInstance().init(activity);
         initCrashSight(activity.getApplicationContext());
-        ClsUtils.init(activity.getApplicationContext());
-
+//        ClsUtils.init(activity.getApplicationContext());
     }
 
     protected void initCrashSight(Context context) {

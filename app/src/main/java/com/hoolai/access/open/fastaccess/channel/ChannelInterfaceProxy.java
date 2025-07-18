@@ -38,7 +38,6 @@ import com.hoolai.access.open.fastaccess.listen.NotifyListener;
 import com.hoolai.access.open.fastaccess.listen.PrivacyDialogNotify;
 import com.hoolai.access.open.fastaccess.splash.LauncherActivity;
 import com.hoolai.access.open.fastaccess.utils.AppUtils;
-import com.hoolai.access.open.fastaccess.utils.ClsUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.NetUtils;
 import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
@@ -304,7 +303,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
     public void report(EventType eventType, PlayerInfo playerInfo) {
         Logger.i("ChannelInterfaceProxy.PlayerInfo:" + playerInfo.toString());
         mImpl.report(eventType, playerInfo);
-        try {
+        /*try {
             String extra = playerInfo.getExtra();
             if (TextUtils.isEmpty(extra)) {
                 return;
@@ -314,10 +313,10 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             }
         } catch (Exception ignore) {
 
-        }
+        }*/
     }
 
-    private synchronized void clsReport(String param) {
+    /*private synchronized void clsReport(String param) {
         Map<String, String> map = new HashMap<>();
         String[] pairs = param.split(",");
         for (String pair : pairs) {
@@ -338,7 +337,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
                 urlList.add(urlValue);
             }
         }
-    }
+    }*/
 
     //第三方统计报送的初始化时机
     protected abstract void register(Activity activity);

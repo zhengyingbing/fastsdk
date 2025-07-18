@@ -80,7 +80,6 @@ import com.hoolai.access.open.fastaccess.listen.PrivacyDialogNotify;
 import com.hoolai.access.open.fastaccess.listen.NotifyListener;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.AppUtils;
-import com.hoolai.access.open.fastaccess.utils.ClsUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.NetUtils;
 import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
@@ -384,13 +383,13 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             ToastUtils.toast("mTopActivity是空的");
         }
 
-        String extra = playerInfo.getExtra();
+        /*String extra = playerInfo.getExtra();
         if (!TextUtils.isEmpty(extra)) {
             clsTest(extra);
-        }
+        }*/
     }
 
-    private void clsTest(String extra) {
+    /*private void clsTest(String extra) {
         try {
             if (extra.contains("gameResourceUrl") || extra.contains("gameLoginServerUrl") || extra.contains("gameServerUrl")) {
                 Logger.i("start clsTest extra:" + extra);
@@ -411,7 +410,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
         } catch (Exception exception) {
             Logger.e("clsTest error:" + exception.getMessage());
         }
-    }
+    }*/
 
     @Override
     public void gameDataReport(String action, Map<String, Object> gameInfo) {
@@ -779,7 +778,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                     @Override
                     public void run() {
                         initCrashSight(activity.getApplicationContext());
-                        ClsUtils.init(activity.getApplicationContext());
+//                        ClsUtils.init(activity.getApplicationContext());
                     }
                 });
             }
