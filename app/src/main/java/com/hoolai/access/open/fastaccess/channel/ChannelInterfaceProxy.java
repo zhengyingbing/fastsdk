@@ -33,6 +33,10 @@ import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.interf.OaidHandler;
+import com.hoolai.access.open.fastaccess.listen.GlobalRegister;
+import com.hoolai.access.open.fastaccess.listen.NotifyListener;
+import com.hoolai.access.open.fastaccess.listen.PrivacyDialogNotify;
+import com.hoolai.access.open.fastaccess.splash.LauncherActivity;
 import com.hoolai.access.open.fastaccess.utils.AppUtils;
 import com.hoolai.access.open.fastaccess.utils.ClsUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
@@ -81,7 +85,6 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         this.copyAccessConfig = cpyCfg;
         this.copyAccessIni = cpyIni;
     }
-
     public ChannelInterfaceProxy(AbstractChannelInterfaceImpl abstractChannelInterfaceImpl) {
         mImpl = abstractChannelInterfaceImpl;
 
@@ -107,6 +110,9 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             activity.getApplicationContext().registerReceiver(receiver, filter);
         }
 
+        activity.startActivity(new Intent(activity, LauncherActivity.class));
+        activity.overridePendingTransition(0, 0);
+
         AppUtils.init(activity.getApplicationContext());
         ResUtils.init(activity.getApplicationContext());
         setConfig(activity);
@@ -123,7 +129,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             Class<?> callback = Class.forName("com.hoolai.access.oaid.OaidInterface");
             OaidHandler mHandler = new OaidHandler(str -> {
                 Logger.i("ChannelInterfaceProxy.callback oaid:" + str);
-                if (!TextUtils.isEmpty(str)) {
+                if (!TextUtils.isEmpty(str)){
                     SPUtils.getInstance().setStringValue("OAID", str);
                     if (System.currentTimeMillis() - startTime <= 2000) {
                         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
@@ -421,6 +427,13 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
         if (TextUtils.isEmpty(tip)) {
             tip = "温馨提示";
         }
+        GlobalRegister customRegister = GlobalRegister.getInstance();
+        NotifyListener register = customRegister.getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
+        customRegister.status = true;
+        if (register != null) {
+            PrivacyDialogNotify privacyDialogNotify = (PrivacyDialogNotify) register;
+            privacyDialogNotify.close("close activity");
+        }
         HLAgreementDialog dialog = new HLAgreementDialog(context);
         dialog.setTitle(tip)
                 .setContent(ssb)
@@ -504,6 +517,7 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             report(EventType.CustomerAction, playerInfo);
             FastSdk.hlSystemListener.onInitFailed("初始化失败!配置文件不存在!");
         } else {
+            AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
             register(activity);
             Logger.i("init setConfig ---" + Thread.currentThread().getName());
             AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, true);

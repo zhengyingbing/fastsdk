@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -40,6 +41,7 @@ import java.util.UUID;
  * 接入文档地址 http://support.hoolai.com/docs/#/android/complete
  */
 public class GameActivity extends Activity {
+    private  final int REQUEST_CODE_SDCARD_READ = 1;
 
     private TextView contentTv;
     private LoginResult userResponse;
@@ -124,6 +126,7 @@ public class GameActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         FastSdk.onNewIntent(intent);
+        Logger.d("asdasda");
     }
 
     @Override
@@ -468,7 +471,12 @@ public class GameActivity extends Activity {
         playerInfo.setPartyName("帮派名称");
         playerInfo.setClassField("aaaa");
         playerInfo.setExtendAction("aaaatest");
-        playerInfo.setExtra("a:arm,b:bom");//扩展信息,格式:key:value,key:value
+
+        playerInfo.addExtra("a", 1);
+        playerInfo.addExtra("b", 2.0);
+        playerInfo.addExtra("c", "3");
+
+//        playerInfo.setExtra("a:arm,b:bom");//扩展信息,格式:key:value,key:value
         playerInfo.setPhylum("1");
         //对于sdk海外版自定义事件报送，需要在传ACTION的时候做如下处理，中文版可以忽略
         //userExtData.put(UserExtDataKeys.ACTION, "oversea_custom");
@@ -504,5 +512,9 @@ public class GameActivity extends Activity {
                 scrollView.scrollTo(0, end);
             }
         }, 500);//延迟500ms启动
+    }
+
+    public void customInfo(View view) {
+        sendPlayRoleInfo(EventType.CustomerAction);
     }
 }
