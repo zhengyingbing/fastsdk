@@ -70,6 +70,10 @@
                     style="@style/DemoBtn"
                     android:onClick="levelUp"
                     android:text="升级" />
+                <Button
+                    style="@style/DemoBtn"
+                    android:onClick="customInfo"
+                    android:text="其他" />
 
             </LinearLayout>
 

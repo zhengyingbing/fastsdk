@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -20,6 +22,7 @@ import com.access.platform.library.model.ActivityType;
 import com.access.platform.library.model.AppStatus;
 import com.access.platform.library.model.DataFlag;
 import com.access.platform.library.model.DataType;
+import com.access.platform.library.model.DialogType;
 import com.access.platform.library.model.MethodInvoke;
 import com.access.platform.library.model.OrderInfo;
 import com.access.platform.library.model.PayInfo;
@@ -49,6 +52,7 @@ import com.hoolai.access.open.fastaccess.utils.ClsUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ViewUtils;
+import com.hoolai.access.open.fastaccess.view.CommonDialog;
 
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
@@ -120,9 +124,9 @@ public abstract class AbstractChannelInterfaceImpl {
 
     protected void updateResourceSuccess(Activity activity) {
         Logger.i("updateResourceSuccess -> 开始初始化三方报送模块");
+        FzDataInfo.getInstance().init(activity);
         initCrashSight(activity.getApplicationContext());
         ClsUtils.init(activity.getApplicationContext());
-        FzDataInfo.getInstance().init(activity);
 
     }
 
@@ -487,5 +491,99 @@ public abstract class AbstractChannelInterfaceImpl {
             Logger.i("开始报送：类型：" + type.getDesc() + "， 内容：" + map);
             AccessPayMgr.payInstance().Participate(activityType, map);
         });
+    }
+
+    public void confirmInteraction(Activity activity, String message) {
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
+                String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
+                if (TextUtils.isEmpty(title)) {
+                    title = "提示";
+                }
+                String sure = AccessFetchMgr.fetchInstance().LocalizationDes("sure");
+                if (TextUtils.isEmpty(sure)) {
+                    sure = "确定";
+                }
+                String cancel = AccessFetchMgr.fetchInstance().LocalizationDes("cancel");
+                if (TextUtils.isEmpty(cancel)) {
+                    cancel = "取消";
+                }
+                CommonDialog commonDialog = new CommonDialog(activity);
+                commonDialog.setTitle(title).setContent(message).setConfirmBtnStr(sure).setConfirmClickListener(() -> {
+                    new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                        @Override
+                        public void run() {
+                            AccessDynamicMgr.dynamicInstance().FinishDialog();
+                        }
+                    }, 50);
+                }).setCancelBtnStr(cancel).setCancelClickListener(new CommonDialog.OnCancelClickListener() {
+                    @Override
+                    public void cancel() {
+                        ThreadPoolManager.EXECUTOR.execute(() -> {
+                            AccessDynamicMgr.dynamicInstance().CancelDialog();
+                        });
+                    }
+                }).show();
+            }
+        });
+    }
+
+    public void showPopDialog(Activity activity, String cancelDesc, String message, DialogType type, boolean reserveView) {
+        String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
+        if (TextUtils.isEmpty(title)) {
+            title = "提示";
+        }
+        String sure = AccessFetchMgr.fetchInstance().LocalizationDes("sure");
+        if (TextUtils.isEmpty(sure)) {
+            sure = "确定";
+        }
+        CommonDialog commonDialog = new CommonDialog(activity);
+
+        commonDialog.setConfirmBtnStr(sure).setTitle(title).setContent(message).setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
+            @Override
+            public void confirm() {
+                AccessDynamicMgr.dynamicInstance().FinishDialog();
+            }
+
+            @Override
+            public boolean reserveView() {
+                return reserveView;
+            }
+        });
+
+        if (type == DialogType.NON_MODAL) {
+            if (!TextUtils.isEmpty(cancelDesc)) {
+                commonDialog.setCancelBtnStr(cancelDesc);
+            }
+            commonDialog.setCancelClickListener(new CommonDialog.OnCancelClickListener() {
+                @Override
+                public void cancel() {
+                    AccessDynamicMgr.dynamicInstance().CancelDialog();
+                }
+            });
+        }
+        commonDialog.show();
+    }
+
+    /**
+     * 打开web模式
+     *
+     * @param activity
+     * @param s        url
+     */
+    public void openWebMode(Activity activity, String s) {
+
+    }
+
+    /**
+     * 处理渠道业务逻辑，比如官网防沉迷需要关闭登录页面
+     *
+     * @param activity
+     * @param message
+     */
+    public void channelCustom(Activity activity, String message) {
+
     }
 }

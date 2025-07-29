@@ -1,12 +1,8 @@
 package com.hoolai.access.open.fastaccess.channel;
 
-import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.AlertDialog;
-import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
-import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.TextUtils;
@@ -31,6 +27,7 @@ import com.access.platform.library.model.GoodsItem;
 import com.access.platform.library.model.InitInfo;
 import com.access.platform.library.model.MethodInvoke;
 import com.access.platform.library.model.OrderInfo;
+import com.access.platform.library.model.PatchInfo;
 import com.access.platform.library.model.PayInfo;
 import com.access.platform.library.model.PayType;
 import com.access.platform.library.model.SdkViewFlag;
@@ -58,18 +55,23 @@ import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.data.FzDataInfo;
+import com.hoolai.access.open.fastaccess.hotfix.PatchManipulateLocalImp;
+import com.hoolai.access.open.fastaccess.hotfix.ReportTask;
+import com.hoolai.access.open.fastaccess.hotfix.RobustCallBackLocal;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
+import com.hoolai.access.open.fastaccess.listen.GlobalRegister;
+import com.hoolai.access.open.fastaccess.listen.PrivacyDialogNotify;
+import com.hoolai.access.open.fastaccess.listen.NotifyListener;
 import com.hoolai.access.open.fastaccess.utils.AutoRunnerLogger;
-import com.hoolai.access.open.fastaccess.utils.ClsUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.MetaUtil;
 import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
-import com.hoolai.access.open.fastaccess.utils.VersionUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
+import com.meituan.robust.PatchExecutor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -301,8 +303,11 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 activity.runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                        ToastUtils.showToast(message, Toast.LENGTH_LONG);
+                        Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
+                        if (activity != null) {
+                            mTopActivity = activity;
+                            ToastUtils.showToast(message, Toast.LENGTH_LONG);
+                        }
                     }
                 });
             }
@@ -316,16 +321,13 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 Logger.i("popViewToast:" + message);
                 activity.runOnUiThread(() -> {
                     ToastUtils.toast(message);
-                    if (message.equals("授权信息不正确")) {
-                        mImpl.loginFailed(message);
-                    }
                 });
             }
 
             @Override
             public void PopDialog(Dialog dialog) {
                 DialogType type = dialog.getType();
-                  Map<String, String> map = dialog.getMap();
+                Map<String, String> map = dialog.getMap();
 
                 if (map != null && map.containsKey("message")) {
                     message = map.get("message");
@@ -352,124 +354,69 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                             }
                         }
                     });
-                } else if (service == DialogService.COMMON_TIP || service == DialogService.UPDATE_APP) {
-                    Logger.i("关闭登录页面");
-                    activity.runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            try {
-                                AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLAccountActivity"));
-                            } catch (ClassNotFoundException e) {
-                                Logger.i("未找到HLAccountActivity类：" + e.getMessage());
-                            }
-                        }
-                    });
-
-                    activity.runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                            String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
-                            if (TextUtils.isEmpty(title)) {
-                                title = "提示";
-                            }
-                            String sure = AccessFetchMgr.fetchInstance().LocalizationDes("sure");
-                            if (TextUtils.isEmpty(sure)) {
-                                sure = "确定";
-                            }
-                            CommonDialog commonDialog = new CommonDialog(mTopActivity);
-                            if (map != null && map.containsKey("cancel")) {
-                                commonDialog.setCancelBtnStr(map.get("cancel"));
-                            }
-                            commonDialog.setTitle(title).setContent(message).setConfirmClickListener(new CommonDialog.OnConfirmClickListener() {
-                                @Override
-                                public void confirm() {
-                                    AccessDynamicMgr.dynamicInstance().FinishDialog();
-                                }
-
-                                @Override
-                                public boolean reserveView() {
-                                    return dialog.isReserveView();
-                                }
-                            });
-
-                            if (type == DialogType.NON_MODAL) {
-                                commonDialog.setCancelClickListener(new CommonDialog.OnCancelClickListener() {
-                                    @Override
-                                    public void cancel() {
-                                        AccessDynamicMgr.dynamicInstance().CancelDialog();
-                                    }
-                                });
-                            }
-                            commonDialog.show();
-                        }
-                    });
-
-                } else if (service == DialogService.REAL_AUTH_NAME) {
-                    activity.runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                            //打开实名界面
-                            mImpl.onRealName(activity);
-                        }
-                    });
-                } else if (service == DialogService.CHILD_ACCOUNT) {
-                    Logger.i("JNI通知开启小号HLSubAccountActivity界面");
-                    //通知登录模块关闭登录界面
-                    //closeLoginView();
-                    //跳转小号选择界面
-                    List<ChildAccount> childAccounts = AccessFetchMgr.fetchInstance().AccountChildren();
-                    Logger.i("获取小号列表，数量：" + childAccounts.size());
-                    if (childAccounts != null && childAccounts.size() > 0) {
-                        //跳转到HLSubAccountActivity
-                        activity.runOnUiThread(() ->
-                                mImpl.startSubAccount(activity)
-                        );
-                    }
-                    return;
-                } else if (service == DialogService.CONFIRM_INTERACTION) {
-                    activity.runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                            String title = AccessFetchMgr.fetchInstance().LocalizationDes("tip");
-                            if (TextUtils.isEmpty(title)) {
-                                title = "提示";
-                            }
-                            String sure = AccessFetchMgr.fetchInstance().LocalizationDes("sure");
-                            if (TextUtils.isEmpty(sure)) {
-                                sure = "确定";
-                            }
-                            String cancel = AccessFetchMgr.fetchInstance().LocalizationDes("cancel");
-                            if (TextUtils.isEmpty(cancel)) {
-                                cancel = "取消";
-                            }
-                            CommonDialog commonDialog = new CommonDialog(mTopActivity);
-                            commonDialog.setTitle(title).setContent(message).
-                                    setConfirmBtnStr(sure).setConfirmClickListener(() -> {
-                                        try {
-                                            Class<?> bindClass = Class.forName("com.hoolai.oversea.activity.BindAccountActivity");
-                                            AbsActivityManager.getInstance().finishActivity(bindClass);
-                                            Class<?> switchClass = Class.forName("com.hoolai.oversea.activity.SwitchAccountActivity");
-                                            AbsActivityManager.getInstance().finishActivity(switchClass);
-                                        } catch (Exception e) {
-                                            e.printStackTrace();
-                                        }
-                                        AccessDynamicMgr.dynamicInstance().FinishDialog();
-                                    }).setCancelBtnStr(cancel).setCancelClickListener(new CommonDialog.OnCancelClickListener() {
-                                        @Override
-                                        public void cancel() {
-                                            AccessDynamicMgr.dynamicInstance().CancelDialog();
-                                        }
-                                    }).show();
-                        }
-                    });
                 } else {
-                    if (TextUtils.isEmpty(message)) {
-                        message = "这里展示了一个message回调为空的dialog通知";
+                    GlobalRegister customRegister = GlobalRegister.getInstance();
+                    NotifyListener register = customRegister.getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
+                    customRegister.status = true;
+                    if (register != null) {
+                        PrivacyDialogNotify privacyDialogNotify = (PrivacyDialogNotify) register;
+                        privacyDialogNotify.close("close activity");
                     }
-                    String finalMessage = message;
+                    if (service == DialogService.COMMON_TIP) {
+                        boolean reserveView = dialog.isReserveView();
+                        String cancelDesc = "";
+                        if (map != null && map.containsKey("cancel")) {
+                            cancelDesc = map.get("cancel");
+                        }
+                        String finalCancelDesc = cancelDesc;
+                        activity.runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                mImpl.channelCustom(activity, message);//处理渠道逻辑，比如关闭登录界面Activity
+                                mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                                Logger.i("Top Activity:" + mTopActivity.getClass().getName());
+                                mImpl.showPopDialog(mTopActivity, finalCancelDesc, message, type, reserveView);
+                            }
+                        });
+                    } else if (service == DialogService.UPDATE_APP) {
+                        mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                        mTopActivity.runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                boolean reserveView = dialog.isReserveView();
+                                String cancelDesc = "";
+                                if (map != null && map.containsKey("cancel")) {
+                                    cancelDesc = map.get("cancel");
+                                }
+                                mImpl.showPopDialog(mTopActivity, cancelDesc, message, type, reserveView);
+                            }
+                        });
+                    } else if (service == DialogService.REAL_AUTH_NAME) {
+                        activity.runOnUiThread(new Runnable() {
+                            @Override
+                            public void run() {
+                                mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                                //打开实名界面
+                                mImpl.onRealName(activity);
+                            }
+                        });
+                    } else if (service == DialogService.CHILD_ACCOUNT) {
+                        Logger.i("JNI通知开启小号HLSubAccountActivity界面");
+                        //通知登录模块关闭登录界面
+                        //closeLoginView();
+                        //跳转小号选择界面
+                        List<ChildAccount> childAccounts = AccessFetchMgr.fetchInstance().AccountChildren();
+                        Logger.i("获取小号列表，数量：" + childAccounts.size());
+                        if (childAccounts != null && childAccounts.size() > 0) {
+                            //跳转到HLSubAccountActivity
+                            activity.runOnUiThread(() -> mImpl.startSubAccount(activity));
+                        }
+                        return;
+                    } else if (service == DialogService.CONFIRM_INTERACTION) {
+                        mImpl.confirmInteraction(activity, message);
+                    } else {
+                        Logger.e("Warning! 返回了未定义的dialog状态!");
+                    /*String finalMessage = message;
                     activity.runOnUiThread(() -> {
                         //这里的弹窗模块和account/pay模块有联动,需要定义接口联动调用
                         new AlertDialog.Builder(activity)
@@ -478,7 +425,9 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                                     ToastUtils.toast("ok");
                                     AccessDynamicMgr.dynamicInstance().FinishDialog();
                                 }).show();
-                    });
+                    });*/
+                    }
+
                 }
             }
 
@@ -486,9 +435,14 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             public void ShowLoading(String message) {
                 Logger.i("show loading：" + message);
                 activity.runOnUiThread(() -> {
-                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
-                    Logger.i("当前栈顶Activity:" + mTopActivity.getClass());
-                    LoadingManager.show(mTopActivity, message);
+                    Activity activity = AbsActivityManager.getInstance().getCurrentActivity();
+                    if (activity != null) {
+                        mTopActivity = activity;
+                        Logger.i("当前栈顶Activity:" + mTopActivity.getClass());
+                        LoadingManager.show(mTopActivity, message);
+                    } else {
+                        Logger.e("栈顶Activity为空！:" + mTopActivity);
+                    }
                 });
             }
 
@@ -512,8 +466,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             @Override
             public void LoadSystemSuccess() {
                 Logger.i("loadSystemSuccess");
-                AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
-
                 updateDeviceInfo(activity);
                 String oaid = SPUtils.getInstance().getStringValue("OAID");
                 Logger.i("缓存的oaid:" + oaid);
@@ -536,18 +488,18 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
 
             @Override
             public void UpdateResourceSuccess() {
-                activity.runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        mImpl.updateResourceSuccess(activity);
-                    }
-                });
-
+                mImpl.updateResourceSuccess(activity);
             }
 
             @Override
             public void InitSuccess(InitInfo initInfo) {
                 Logger.i("JNI初始化成功，初始化结果：" + initInfo.toString());
+                NotifyListener register = GlobalRegister.getInstance().getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
+                GlobalRegister.getInstance().status = true;
+                if (register != null) {
+                    PrivacyDialogNotify privacyDialogNotify = (PrivacyDialogNotify) register;
+                    privacyDialogNotify.close("close activity");
+                }
 
                 GlobalConfig.uiType = initInfo.getUiType();
                 activity.runOnUiThread(new Runnable() {
@@ -574,11 +526,19 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                         mImpl.applicationInit(activity);
                     }
                 });
+
+                ReportTask.getInstance().notifyStartReport();
             }
 
             @Override
             public void InitFailed() {
                 Logger.i("JNI初始化失败");
+                NotifyListener register = GlobalRegister.getInstance().getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
+                GlobalRegister.getInstance().status = true;
+                if (register != null) {
+                    PrivacyDialogNotify privacyDialogNotify = (PrivacyDialogNotify) register;
+                    privacyDialogNotify.close("close activity");
+                }
                 activity.runOnUiThread(() -> {
                     PlayerInfo playerInfo = new PlayerInfo();
                     playerInfo.setExtendAction("start_channel_init");
@@ -591,41 +551,50 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
 
             @Override
             public void LoadHotFix(String hotfixPath) {
-                SPUtils.getInstance().setStatus(SPUtils.HOTFIX_DEX_EXCEPTION, false);
-                String sdkVersion = VersionUtils.getSdkVersion(activity).trim();
-                if (!TextUtils.isEmpty(sdkVersion)) {
-                    SPUtils.getInstance().setStringValue(sdkVersion, hotfixPath);
+//                Logger.i("loadHotFix：" + hotfixPath);
+////                //clear dexFile md5 Exception cache
+////                SPUtils.getInstance().setStatus(SPUtils.HOTFIX_DEX_EXCEPTION, false);
+//                if (TextUtils.isEmpty(hotfixPath)) {
+//                    Logger.e("receive clear dex md5 instructions！");
+//                    //clear dex md5
+//                    SPUtils.getInstance().setStringValue(HotFixConstants.HOTFIX_DEX_MD5, "");
+//                    Logger.i("clear dex md5 ok!");
+//                } else {
+//                    String hotfix_md5 = SPUtils.getInstance().getStringValue(HotFixConstants.HOTFIX_DEX_MD5);
+//                    if (!TextUtils.isEmpty(hotfix_md5)) {
+//                        Logger.i("check oldDex hotfix_md5 is " + hotfix_md5);
+//                    }
+//                    File dexFile = new File(hotfixPath);
+//                    if (dexFile.exists()) {
+//                        String fileMd5 = com.hoolai.access.open.fastaccess.utils.FileUtils.getFileMD5(dexFile);
+//                        if (!TextUtils.isEmpty(fileMd5)) {
+//                            Logger.i("check new dexFile md5 is " + fileMd5);
+//                            //mark dex md5
+//                            SPUtils.getInstance().setStringValue("hotfix_md5", fileMd5);
+//                            //cache dex path
+//                            SPUtils.getInstance().setStringValue(fileMd5, dexFile.getAbsolutePath());
+//                        } else {
+//                            Logger.e("check dexFile md5 is empty!:" + fileMd5);
+//                        }
+//                    } else {
+//                        Logger.e("check dexFile is not exist!");
+//                    }
+//                }
+            }
+
+
+            @Override
+            public void LoadPatch(List<PatchInfo> patchInfos) {
+                if (patchInfos != null && patchInfos.size() > 0) {
+                    Logger.i("patchInfo:" + JSON.toJSONString(patchInfos));
+                    new PatchExecutor(activity, new PatchManipulateLocalImp(patchInfos), new RobustCallBackLocal()).start();
                 }
             }
 
             @Override
             public void OpenConfig(String s, WebMode webMode) {
-                try {
-                    if (webMode == WebMode.BROWSER) {
-                        if (TextUtils.isEmpty(s)) {
-                            Logger.i("check browser s is null!");
-                            return;
-                        }
-                        activity.runOnUiThread(new Runnable() {
-                            @SuppressLint("QueryPermissionsNeeded")
-                            @Override
-                            public void run() {
-                                Logger.i("start browser:" + s);
-                                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(s));
-                                if (intent.resolveActivity(activity.getPackageManager()) != null) {
-                                    activity.startActivity(intent);
-                                } else {
-                                    Logger.i("start browser error!");
-                                }
-                            }
-                        });
-                    }else if (webMode == WebMode.IN_APP) {
-                        mImpl.openAccountCenter(activity, s);
-                    }
-
-                } catch (Exception e) {
-                    Logger.e("start browser error! e:" + e.getMessage());
-                }
+                Logger.i("open config:" + s);
+                SystemNotifyBridge.getInstance().openConfig(activity, mImpl, s, webMode);
             }
         });
 
@@ -643,7 +612,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 Logger.i("register 登录成功:" + userInfo.toString());
                 //这里应该是去判断一下当前小号界面和登录界面是否已经关闭,如果未关闭需要执行关闭操作
                 activity.runOnUiThread(() -> {
-                    closeLoginView();
                     mImpl.loginSuccess(userInfo);
                     CrashSightUtils.setUserId(userInfo.getUid() + "");
                 });
@@ -761,19 +729,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
         });
     }
 
-
-    /**
-     * 关闭登录界面
-     */
-    private void closeLoginView() {
-        try {
-            Logger.i("关闭登录和小号界面!");
-            AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLSubAccountActivity"));
-            AbsActivityManager.getInstance().finishActivity(Class.forName("com.hoolai.access.account.ui.HLAccountActivity"));
-        } catch (ClassNotFoundException e) {
-            Logger.i("非官网渠道:" + e.getMessage());
-        }
-    }
 
     @Override
     public void onResume(Activity activity) {
