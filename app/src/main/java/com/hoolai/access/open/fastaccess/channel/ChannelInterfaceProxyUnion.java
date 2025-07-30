@@ -213,7 +213,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             Logger.i("ChannelInterfaceProxyUnion登出");
             AccessDynamicMgr.dynamicInstance().GameInvoke(MethodInvoke.M_LOGOUT);
             FastSdk.hlAccountListener.onLogout(var1);
-            FastSdk.hlAccountListener.onLogout();
         }
     };
 

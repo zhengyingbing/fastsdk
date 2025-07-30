@@ -12,6 +12,7 @@ public interface HLAccountListener {
 
     @Deprecated
     default void onLogout(Object... var1) {
+        onLogout();
     }
 
     default void onLogout() {
