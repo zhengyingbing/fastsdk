@@ -912,7 +912,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                     @Override
                     public void run() {
                         FastSdk.hlAccountListener.onLogout("");
-                        FastSdk.hlAccountListener.onLogout();
                     }
                 });
             }
