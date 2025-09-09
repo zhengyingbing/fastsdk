@@ -10,6 +10,12 @@ public interface HLAccountListener {
 
     void onLoginFailed(String reason);
 
-    void onLogout(Object... var1);
+    @Deprecated
+    default void onLogout(Object... var1) {
+        onLogout();
+    }
+
+    default void onLogout() {
+    }
 
 }
