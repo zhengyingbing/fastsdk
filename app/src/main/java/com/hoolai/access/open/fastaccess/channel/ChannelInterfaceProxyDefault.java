@@ -886,6 +886,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                 loginResult.setChannel(userInfo.getChannel());
                 loginResult.setNickName(uid + "");
                 loginResult.setServerArea(userInfo.getServerArea());
+                loginResult.setOpenOptInfo(userInfo.getOpenOptInfo());
                 CrashSightUtils.setUserId(loginResult.getUid() + "");
                 activity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginSuccess(loginResult));
             }

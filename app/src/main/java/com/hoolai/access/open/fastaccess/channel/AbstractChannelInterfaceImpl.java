@@ -229,6 +229,7 @@ public abstract class AbstractChannelInterfaceImpl {
         loginResult.setChannel(userInfo.getChannel());
         loginResult.setNickName(uid + "");
         loginResult.setServerArea(userInfo.getServerArea());
+        loginResult.setOpenOptInfo(userInfo.getOpenOptInfo());
         mActivity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginSuccess(loginResult));
         return loginResult;
     }
