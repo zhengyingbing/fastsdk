@@ -1,4 +1,5 @@
 package com.hoolai.access.open.fastaccess.channel.result;
+import java.util.Map;
 
 /**
  * @author: zhengyingbing
@@ -12,6 +13,7 @@ public class LoginResult {
     private String channelUid;
     private String channel;
     private String serverArea;
+    private Map<String, String> openOptInfo;
 
     public long getUid() {
         return uid;
@@ -61,6 +63,14 @@ public class LoginResult {
         this.serverArea = serverArea;
     }
 
+    public Map<String, String> getOpenOptInfo() {
+        return openOptInfo;
+    }
+
+    public void setOpenOptInfo(Map<String, String> openOptInfo) {
+        this.openOptInfo = openOptInfo;
+    }
+
     @Override
     public String toString() {
         return "LoginResult{" +
@@ -72,4 +82,5 @@ public class LoginResult {
                 ", serverArea='" + serverArea + '\'' +
                 '}';
     }
+
 }
