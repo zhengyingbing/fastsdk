@@ -38,6 +38,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -608,5 +609,16 @@ public class SysUtil {
             e.printStackTrace();
         }
         return  androidId;
+    }
+
+    public static String getCountryCode(Activity activity) {
+        String cuntryCode = "US";//海外默认 US
+        try{
+            Locale locale = activity.getResources().getConfiguration().locale;
+            cuntryCode = locale.getCountry();
+        }catch (Exception e){
+            Log.e("", e.getMessage());
+        }
+        return cuntryCode;
     }
 }
