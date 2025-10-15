@@ -886,6 +886,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                 loginResult.setChannel(userInfo.getChannel());
                 loginResult.setNickName(uid + "");
                 loginResult.setServerArea(userInfo.getServerArea());
+                loginResult.setOpenOptInfo(userInfo.getOpenOptInfo());
                 CrashSightUtils.setUserId(loginResult.getUid() + "");
                 activity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginSuccess(loginResult));
             }
@@ -1040,6 +1041,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.AppVersion, SysUtil.getAppVersionName(activity.getApplicationContext()));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.SdkVersion, VersionUtils.getSdkVersion(activity));
         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Network, NetUtils.getNetWorkState(activity));
+        AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.CountryCode, SysUtil.getCountryCode(activity));
         String androidId = SysUtil.getAndroidId(activity);
         if (!TextUtils.isEmpty(androidId)) {
             try {

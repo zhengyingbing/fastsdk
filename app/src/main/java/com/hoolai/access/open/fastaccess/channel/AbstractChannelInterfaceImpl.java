@@ -124,32 +124,53 @@ public abstract class AbstractChannelInterfaceImpl {
     protected void updateResourceSuccess(Activity activity) {
         Logger.i("updateResourceSuccess -> 开始初始化三方报送模块");
         FzDataInfo.getInstance().init(activity);
-        initCrashSight(activity.getApplicationContext());
-//        ClsUtils.init(activity.getApplicationContext());
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                //crashsight 需在主线程初始化
+                initCrashSight(activity.getApplicationContext());
+                //ClsUtils.init(activity.getApplicationContext());
+            }
+        });
     }
 
     protected void initCrashSight(Context context) {
-        String areaUrl = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashServerUrl");
-        String crashAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashSightId");
-        if (TextUtils.isEmpty(areaUrl) || TextUtils.isEmpty(crashAppId)) {
-            Logger.i("crash参数为空");
-        } else {
-            Logger.i("crash初始化url：" + areaUrl);
-            Logger.i("crash初始化appId：" + crashAppId);
-            if (context == null) {
-                context = AbsActivityManager.getInstance().getCurrentActivity().getApplicationContext();
+        try {
+            String areaUrl = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashServerUrl");
+            String crashAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashSightId");
+            if (TextUtils.isEmpty(areaUrl) || TextUtils.isEmpty(crashAppId)) {
+                Logger.i("crash参数为空");
+            } else {
+                Logger.i("crash初始化url：" + areaUrl);
+                Logger.i("crash初始化appId：" + crashAppId);
+                if (context == null) {
+                    Activity currentActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                    if (currentActivity != null) {
+                        context = currentActivity.getApplicationContext();
+                    } else {
+                        Logger.e("crash初始化失败：无法获取有效的Context");
+                        return;
+                    }
+                }
+                if (context == null) {
+                    Logger.e("crash初始化失败：Context为null");
+                    return;
+                }
+                CrashSightUtils.init(context, areaUrl, crashAppId, false);
+
             }
-            CrashSightUtils.init(context, areaUrl, crashAppId, false);
-        }
-        if (!TextUtils.isEmpty(mOaid)) {
-            CrashSightUtils.setUserId(mOaid);
+            if (!TextUtils.isEmpty(mOaid)) {
+                CrashSightUtils.setUserId(mOaid);
+            }
+        } catch (Exception e) {
+            Logger.e("crashsight init exception:" + e.getMessage());
+            e.printStackTrace();
         }
     }
 
     protected abstract void applicationInit(Activity activity);
 
     protected void initFinish() {
-
         hlSystemListener.onInitSuccess();
     }
 
@@ -208,6 +229,7 @@ public abstract class AbstractChannelInterfaceImpl {
         loginResult.setChannel(userInfo.getChannel());
         loginResult.setNickName(uid + "");
         loginResult.setServerArea(userInfo.getServerArea());
+        loginResult.setOpenOptInfo(userInfo.getOpenOptInfo());
         mActivity.runOnUiThread(() -> FastSdk.hlAccountListener.onLoginSuccess(loginResult));
         return loginResult;
     }

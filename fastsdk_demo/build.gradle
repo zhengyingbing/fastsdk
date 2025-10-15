@@ -60,7 +60,7 @@ dependencies {
 //    implementation 'androidx.recyclerview:recyclerview:1.1.0'
     def ext = rootProject.ext
     if (ext.isLibrary) {
-        implementation project(":fastsdk")
+        implementation project(":app")
         implementation project(":logTag")
         //implementation project(':exCrash')
         implementation project(':uTools')
