@@ -16,6 +16,9 @@ import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
+import com.hoolai.access.open.fastaccess.share.HLShareParams;
+import com.hoolai.access.open.fastaccess.share.HLShareType;
+
 import java.util.Map;
 
 /**
@@ -92,8 +95,7 @@ public interface ChannelInterface {
     default void share(Activity activity, ShareType shareType, ShareParams shareParams,
                HLShareListener shareListener){};
 
-    default void share(ShareType shareType, ShareType.ChildType childType, ShareParams shareParams,
-                       HLShareListener shareListener){};
+    default void share(HLShareType shareType, HLShareParams shareParams, HLShareListener shareListener){};
 
     void openAccountCenter(Activity activity);
 
