@@ -730,6 +730,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 });
             }
         });
+
+        AccessConfigMgr.cfgInstance().Register(new GameNotifyBrige(activity, mImpl));
     }
 
 
