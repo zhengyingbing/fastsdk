@@ -9,6 +9,7 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Bundle;
 
+import com.access.platform.library.model.GameCapabilityType;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityDataInfo;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityType;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
@@ -18,7 +19,7 @@ import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.interf.HLAccountListener;
 import com.hoolai.access.open.fastaccess.interf.HLDeepLinkListener;
-import com.hoolai.access.open.fastaccess.interf.HLGameNoticeListener;
+import com.hoolai.access.open.fastaccess.interf.HLGameListener;
 import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
@@ -43,7 +44,7 @@ public class FastSdk {
     public static HLPaymentListener hlPaymentListener;
     public static HLShareListener hlShareListener;
     public static HLDeepLinkListener hlDeepLinkListener;
-    public static HLGameNoticeListener hlGameNoticeListener;
+    public static HLGameListener hlGameListener;
 
     private static ChannelInterface channelInterface;
 
@@ -155,6 +156,22 @@ public class FastSdk {
     public static void report(EventType eventType, PlayerInfo playerInfo) {
         Logger.data(TAG, "FastSdk.report - eventType:" + eventType + " " + playerInfo.toString());
         getChannelInterface().report(eventType, playerInfo);
+    }
+
+    /**
+     *  是否支持公告
+     * @return true支持 false 不支持，预埋接口判断
+     */
+    public static Boolean SupportAnnouncement(){
+        return  true;
+    };
+
+    /**
+     * 调用之前必须先调用SupportAnnouncement判断是否支持
+     * @param capabilityType G_ANNOUNCEMENT游戏公告
+     */
+    public static void GameCapability(GameCapabilityType capabilityType){
+        getChannelInterface().GameCapability(capabilityType);
     }
 
     public static void onStart(Activity activity) {
