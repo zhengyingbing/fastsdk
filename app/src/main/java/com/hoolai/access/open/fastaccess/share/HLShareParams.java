@@ -1,14 +1,22 @@
 package com.hoolai.access.open.fastaccess.share;
-
-import android.graphics.Bitmap;
-
+/**
+ * @author: zyb
+ * @desc: 分享实体类
+ *      注意：分享图片/文字时，勿传链接；分享文字时，勿传链接和图片
+ * @date:
+ */
 public class HLShareParams {
 
     private String title;
     private String content;
-    private String picPath;//图片url
+    /**
+     * 图片url(注意微信分享只能是本地图片链接)
+     */
+    private String picPath;
+    /**
+     * 分享链接，仅分享链接时传入
+     */
     private String shareUrl;
-    private Bitmap bmp;//微信图片
 
     public String getTitle() {
         return title;
@@ -42,14 +50,6 @@ public class HLShareParams {
         this.shareUrl = shareUrl;
     }
 
-    public Bitmap getBmp() {
-        return bmp;
-    }
-
-    public void setBmp(Bitmap bmp) {
-        this.bmp = bmp;
-    }
-
     @Override
     public String toString() {
         return "HLShareParams{" +
@@ -57,7 +57,6 @@ public class HLShareParams {
                 ", content='" + content + '\'' +
                 ", picPath='" + picPath + '\'' +
                 ", shareUrl='" + shareUrl + '\'' +
-                ", bmp=" + bmp +
                 '}';
     }
 }
