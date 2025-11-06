@@ -31,6 +31,7 @@ import com.access.platform.library.model.PayInfo;
 import com.access.platform.library.model.PayType;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
+import com.access.platform.library.model.ZoneServerData;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
@@ -624,6 +625,17 @@ public abstract class AbstractChannelInterfaceImpl {
             //SDK 公告弹窗实现
 
         }else{
+
+        }
+    }
+
+    public void ZoneServers(Activity activity, ExecuteType executeType, ZoneServerData zoneServerData) {
+        Logger.i("Announcements action type:"+executeType.name());
+        if (executeType==ExecuteType.GE_GAME){
+            FastSdk.hlGameListener.ZoneServer(zoneServerData.getZoneInfos());
+        } else if (executeType == ExecuteType.GE_SDK) {
+
+        } else{
 
         }
     }
