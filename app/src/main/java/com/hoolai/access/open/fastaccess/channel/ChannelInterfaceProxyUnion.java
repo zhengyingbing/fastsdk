@@ -13,6 +13,7 @@ import com.access.platform.library.AccessConfigMgr;
 import com.access.platform.library.AccessDataMgr;
 import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessFetchMgr;
+import com.access.platform.library.AccessOptionMgr;
 import com.access.platform.library.AccessPayMgr;
 import com.access.platform.library.AccessUserMgr;
 import com.access.platform.library.model.AccountType;
@@ -23,6 +24,7 @@ import com.access.platform.library.model.Dialog;
 import com.access.platform.library.model.DialogService;
 import com.access.platform.library.model.DialogType;
 import com.access.platform.library.model.DynamicType;
+import com.access.platform.library.model.GameCapabilityType;
 import com.access.platform.library.model.GoodsItem;
 import com.access.platform.library.model.InitInfo;
 import com.access.platform.library.model.MethodInvoke;
@@ -731,6 +733,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             }
         });
 
+        //游戏公告相关注册
         AccessConfigMgr.cfgInstance().Register(new GameNotifyBrige(activity, mImpl));
     }
 
@@ -871,5 +874,10 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
     @Override
     public void accessParticipate(AccessActivityType activityType, AccessActivityDataInfo activityDataType) {
         mImpl.accessParticipate(activityType, activityDataType);
+    }
+
+    @Override
+    public void GameCapability(GameCapabilityType capabilityType) {
+        AccessOptionMgr.optionInstance().GameCapability(capabilityType);
     }
 }

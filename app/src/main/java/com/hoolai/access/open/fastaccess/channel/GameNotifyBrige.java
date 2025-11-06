@@ -2,11 +2,9 @@ package com.hoolai.access.open.fastaccess.channel;
 
 import android.app.Activity;
 
-import com.access.platform.library.model.Announcement;
+import com.access.platform.library.model.AnnouncementData;
 import com.access.platform.library.model.ExecuteType;
 import com.access.platform.library.model.notify.CoreGameNotify;
-
-import java.util.List;
 
 /**
  * @author gaor
@@ -24,7 +22,7 @@ public class GameNotifyBrige implements CoreGameNotify {
     }
 
     @Override
-    public void Announcements(ExecuteType executeType, List<Announcement> list) {
-        mImpl.Announcements(mActivity,executeType,list);
+    public void Announcements(ExecuteType executeType, AnnouncementData announcementData) {
+        mImpl.Announcements(mActivity, executeType, announcementData);
     }
 }
