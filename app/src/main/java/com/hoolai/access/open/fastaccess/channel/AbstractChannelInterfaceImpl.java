@@ -19,7 +19,7 @@ import com.access.platform.library.AccessUserMgr;
 import com.access.platform.library.model.AccountType;
 import com.access.platform.library.model.ActivityDataType;
 import com.access.platform.library.model.ActivityType;
-import com.access.platform.library.model.Announcement;
+import com.access.platform.library.model.AnnouncementData;
 import com.access.platform.library.model.AppStatus;
 import com.access.platform.library.model.DataFlag;
 import com.access.platform.library.model.DataType;
@@ -613,12 +613,13 @@ public abstract class AbstractChannelInterfaceImpl {
      * 回调接口新增 ExecuteType参数：
      *
      * @param activity
-     * @param executeType GE_SDK SDK执行 GE_GAME游戏执行
-     * @param list
+     * @param executeType GE_SDK SDK显示公告弹窗 GE_GAME游戏显示公告弹窗
+     * @param announcementData
      */
-    public void Announcements(Activity activity, ExecuteType executeType, List<Announcement> list) {
+    public void Announcements(Activity activity, ExecuteType executeType, AnnouncementData announcementData) {
+        Logger.i("Announcements action type:"+executeType.name());
         if (executeType == ExecuteType.GE_GAME) {
-            FastSdk.hlGameNoticeListener.onNotifyAnnounce(list);
+            FastSdk.hlGameListener.Announcements(announcementData.getAnnouncementInfo());
         } else if(executeType==ExecuteType.GE_SDK) {
             //SDK 公告弹窗实现
 
