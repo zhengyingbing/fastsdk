@@ -29,6 +29,7 @@ import com.access.platform.library.model.MethodInvoke;
 import com.access.platform.library.model.OrderInfo;
 import com.access.platform.library.model.PayInfo;
 import com.access.platform.library.model.PayType;
+import com.access.platform.library.model.SDKPolicyInfo;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
 import com.access.platform.library.model.ZoneServerData;
@@ -620,7 +621,12 @@ public abstract class AbstractChannelInterfaceImpl {
     public void Announcements(Activity activity, ExecuteType executeType, AnnouncementData announcementData) {
         Logger.i("Announcements action type:"+executeType.name());
         if (executeType == ExecuteType.GE_GAME) {
-            FastSdk.hlGameListener.Announcements(announcementData.getAnnouncementInfo());
+            mActivity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    FastSdk.hlGameListener.Announcements(announcementData.getAnnouncementInfo());
+                }
+            });
         } else if(executeType==ExecuteType.GE_SDK) {
             //SDK 公告弹窗实现
 
@@ -630,13 +636,27 @@ public abstract class AbstractChannelInterfaceImpl {
     }
 
     public void ZoneServers(Activity activity, ExecuteType executeType, ZoneServerData zoneServerData) {
-        Logger.i("Announcements action type:"+executeType.name());
+        Logger.i("ZoneServers action type:"+executeType.name());
         if (executeType==ExecuteType.GE_GAME){
-            FastSdk.hlGameListener.ZoneServer(zoneServerData.getZoneInfos());
+            mActivity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    FastSdk.hlGameListener.ZoneServer(zoneServerData.getZoneInfos());
+                }
+            });
         } else if (executeType == ExecuteType.GE_SDK) {
 
         } else{
 
         }
+    }
+
+    public void Policy(Activity activity, SDKPolicyInfo sdkPolicyInfo) {
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                FastSdk.hlGameListener.Policy(sdkPolicyInfo);
+            }
+        });
     }
 }

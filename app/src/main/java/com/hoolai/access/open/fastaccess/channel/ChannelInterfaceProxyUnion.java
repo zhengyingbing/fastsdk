@@ -32,6 +32,8 @@ import com.access.platform.library.model.OrderInfo;
 import com.access.platform.library.model.PatchInfo;
 import com.access.platform.library.model.PayInfo;
 import com.access.platform.library.model.PayType;
+import com.access.platform.library.model.SDKCapabilityType;
+import com.access.platform.library.model.SDKPolicyType;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
 import com.access.platform.library.model.WebMode;
@@ -596,7 +598,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
 
             @Override
             public void OpenConfig(String s, WebMode webMode) {
-                Logger.i("open config:" + s);
+                Logger.i("open config:" + s+" WebMode:"+JSON.toJSONString(webMode));
                 SystemNotifyBridge.getInstance().openConfig(activity, mImpl, s, webMode);
             }
         });
@@ -877,5 +879,10 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
     @Override
     public void GameCapability(GameCapabilityType capabilityType) {
         AccessOptionMgr.optionInstance().GameCapability(capabilityType);
+    }
+
+    @Override
+    public void SDKPolicyCapability(SDKPolicyType policyType) {
+        AccessOptionMgr.optionInstance().SDKCapability(SDKCapabilityType.SC_POLICY, policyType);
     }
 }

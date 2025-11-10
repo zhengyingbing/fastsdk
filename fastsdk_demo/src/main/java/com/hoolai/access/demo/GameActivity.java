@@ -20,6 +20,12 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.access.platform.library.model.Announcement;
+import com.access.platform.library.model.GameCapabilityType;
+import com.access.platform.library.model.SDKCapabilityType;
+import com.access.platform.library.model.SDKPolicyInfo;
+import com.access.platform.library.model.SDKPolicyType;
+import com.access.platform.library.model.ZoneInfo;
 import com.hoolai.access.open.fastaccess.channel.FastSdk;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
@@ -28,6 +34,7 @@ import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.interf.HLAccountListener;
+import com.hoolai.access.open.fastaccess.interf.HLGameListener;
 import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
@@ -310,10 +317,32 @@ public class GameActivity extends Activity {
                 });
             }
         };
+        FastSdk.hlGameListener = new HLGameListener() {
+            @Override
+            public void Announcements(List<Announcement> announcementInfo) {
+                ToastUtils.showToast("游戏收到打开公告通知",Toast.LENGTH_LONG);
+            }
+
+            @Override
+            public void ZoneServer(List<ZoneInfo> zoneServerInfo) {
+                ToastUtils.showToast("游戏收到打开区服列表通知",Toast.LENGTH_LONG);
+            }
+
+            @Override
+            public void Policy(SDKPolicyInfo policyInfo) {
+                ToastUtils.showToast("游戏收到打开合规通知",Toast.LENGTH_LONG);
+            }
+
+            @Override
+            public void Close(SDKCapabilityType sdkCapabilityType) {
+                ToastUtils.showToast("游戏收到合规关闭通知",Toast.LENGTH_LONG);
+            }
+        };
         FastSdk.onCreate(GameActivity.this);
     }
 
     //=========================以下是模拟游戏调用,都是必接接口========================================
+
 
     /**
      * 登录调用，必接
@@ -516,5 +545,23 @@ public class GameActivity extends Activity {
 
     public void customInfo(View view) {
         sendPlayRoleInfo(EventType.CustomerAction);
+    }
+
+    public void policy(View view) {
+        if (FastSdk.SupportPolicy()) {
+            FastSdk.SDKPolicyCapability(SDKPolicyType.SP_PRIVACY);
+        }
+    }
+
+    public void capability(View view) {
+        if (FastSdk.SupportAnnouncement()) {
+            FastSdk.GameCapability(GameCapabilityType.G_ANNOUNCEMENT);
+        }
+    }
+
+    public void zoneserver(View view) {
+        if (FastSdk.SupportGameCapability()) {
+            FastSdk.GameCapability(GameCapabilityType.G_ZONESERVERLIST);
+        }
     }
 }

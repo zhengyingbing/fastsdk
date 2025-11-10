@@ -10,6 +10,7 @@ import android.content.res.Resources;
 import android.os.Bundle;
 
 import com.access.platform.library.model.GameCapabilityType;
+import com.access.platform.library.model.SDKPolicyType;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityDataInfo;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityType;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
@@ -157,19 +158,43 @@ public class FastSdk {
     }
 
     /**
-     *  是否支持公告
+     * 是否支持公告
+     *
      * @return true支持 false 不支持，预埋接口判断
      */
-    public static Boolean SupportAnnouncement(){
-        return  true;
-    };
+    public static Boolean SupportAnnouncement() {
+        return true;
+    }
+
+    /**
+     * 是否支持公告
+     *
+     * @return true支持 false 不支持，预埋接口判断
+     */
+    public static Boolean SupportGameCapability() {
+        return true;
+    }
 
     /**
      * 调用之前必须先调用SupportAnnouncement判断是否支持
+     *
      * @param capabilityType G_ANNOUNCEMENT游戏公告
      */
-    public static void GameCapability(GameCapabilityType capabilityType){
+    public static void GameCapability(GameCapabilityType capabilityType) {
         getChannelInterface().GameCapability(capabilityType);
+    }
+
+    /**
+     * 是否支持协议
+     *
+     * @return
+     */
+    public static Boolean SupportPolicy() {
+        return true;
+    }
+
+    public static void SDKPolicyCapability(SDKPolicyType policyType){
+        getChannelInterface().SDKPolicyCapability(policyType);
     }
 
     public static void onStart(Activity activity) {
