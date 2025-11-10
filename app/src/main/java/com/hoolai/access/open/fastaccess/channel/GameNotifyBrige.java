@@ -4,6 +4,7 @@ import android.app.Activity;
 
 import com.access.platform.library.model.AnnouncementData;
 import com.access.platform.library.model.ExecuteType;
+import com.access.platform.library.model.SDKPolicyInfo;
 import com.access.platform.library.model.ZoneServerData;
 import com.access.platform.library.model.notify.CoreGameNotify;
 
@@ -30,5 +31,10 @@ public class GameNotifyBrige implements CoreGameNotify {
     @Override
     public void ZoneServers(ExecuteType executeType, ZoneServerData zoneServerData) {
         mImpl.ZoneServers(mActivity, executeType, zoneServerData);
+    }
+
+    @Override
+    public void Policy(SDKPolicyInfo sdkPolicyInfo) {
+        mImpl.Policy(mActivity, sdkPolicyInfo);
     }
 }

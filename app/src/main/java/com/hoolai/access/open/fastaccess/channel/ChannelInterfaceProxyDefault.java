@@ -22,17 +22,20 @@ import android.text.style.ClickableSpan;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
+import android.widget.Toast;
 
 import com.access.platform.library.AccessConfigMgr;
 import com.access.platform.library.AccessDataMgr;
 import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessFetchMgr;
+import com.access.platform.library.AccessOptionMgr;
 import com.access.platform.library.AccessPayMgr;
 import com.access.platform.library.AccessUserMgr;
 import com.access.platform.library.model.AccountType;
 import com.access.platform.library.model.ActivityDataType;
 import com.access.platform.library.model.ActivityType;
 import com.access.platform.library.model.AdType;
+import com.access.platform.library.model.AnnouncementData;
 import com.access.platform.library.model.AppInfoType;
 import com.access.platform.library.model.ChildAccount;
 import com.access.platform.library.model.DataFlag;
@@ -41,6 +44,8 @@ import com.access.platform.library.model.Dialog;
 import com.access.platform.library.model.DialogService;
 import com.access.platform.library.model.DialogType;
 import com.access.platform.library.model.DynamicType;
+import com.access.platform.library.model.ExecuteType;
+import com.access.platform.library.model.GameCapabilityType;
 import com.access.platform.library.model.GoodsItem;
 import com.access.platform.library.model.InitInfo;
 import com.access.platform.library.model.NotifyDataAdv;
@@ -48,10 +53,15 @@ import com.access.platform.library.model.OrderInfo;
 import com.access.platform.library.model.PatchInfo;
 import com.access.platform.library.model.PayInfo;
 import com.access.platform.library.model.PayType;
+import com.access.platform.library.model.SDKCapabilityType;
+import com.access.platform.library.model.SDKPolicyInfo;
+import com.access.platform.library.model.SDKPolicyType;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
 import com.access.platform.library.model.WebMode;
+import com.access.platform.library.model.ZoneServerData;
 import com.access.platform.library.model.notify.CoreDataNotify;
+import com.access.platform.library.model.notify.CoreGameNotify;
 import com.access.platform.library.model.notify.CorePayNotify;
 import com.access.platform.library.model.notify.CoreSystemNotify;
 import com.access.platform.library.model.notify.CoreUINotify;
@@ -840,19 +850,27 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                         Logger.i("check browser s is null!");
                         return;
                     }
-                    activity.runOnUiThread(new Runnable() {
-                        @SuppressLint("QueryPermissionsNeeded")
-                        @Override
-                        public void run() {
-                            Logger.i("start browser:" + s);
-                            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(s));
-                            if (intent.resolveActivity(activity.getPackageManager()) != null) {
-                                activity.startActivity(intent);
-                            } else {
-                                Logger.i("start browser error!");
+
+                    if (webMode == WebMode.BROWSER) {
+                        activity.runOnUiThread(new Runnable() {
+                            @SuppressLint("QueryPermissionsNeeded")
+                            @Override
+                            public void run() {
+                                Logger.i("start browser:" + s);
+                                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(s));
+                                if (intent.resolveActivity(activity.getPackageManager()) != null) {
+                                    activity.startActivity(intent);
+                                } else {
+                                    Logger.i("start browser error!");
+                                }
                             }
-                        }
-                    });
+                        });
+                    } else if (webMode == WebMode.IN_APP) {
+                        HLBrowserActivity.start(activity, s);
+                    } else if (webMode == WebMode.APP_OPEN) {
+                        HLBrowserActivity.start(activity, s);
+                        Logger.i("start APP_OPEN!");
+                    }
                 } catch (Exception e) {
                     Logger.e("start browser error! e:" + e.getMessage());
                 }
@@ -992,6 +1010,69 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             }
 
         });
+
+        //游戏公告相关注册
+        AccessConfigMgr.cfgInstance().Register(new CoreGameNotify() {
+            @Override
+            public void Announcements(ExecuteType executeType, AnnouncementData announcementData) {
+                Logger.i("Announcements action type:"+executeType.name());
+                if (mTopActivity ==null){
+                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                }
+                if (executeType == ExecuteType.GE_GAME) {
+                    mTopActivity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            FastSdk.hlGameListener.Announcements(announcementData.getAnnouncementInfo());
+                        }
+                    });
+                } else if(executeType==ExecuteType.GE_SDK) {
+                    //SDK 公告弹窗实现
+                    mTopActivity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            ToastUtils.showToast("SDK 自定义公告弹窗显示", Toast.LENGTH_LONG);
+                        }
+                    });
+                }
+            }
+
+            @Override
+            public void ZoneServers(ExecuteType executeType, ZoneServerData zoneServerData) {
+                Logger.i("ZoneServers action type:"+executeType.name());
+                if (mTopActivity ==null){
+                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                }
+                if (executeType==ExecuteType.GE_GAME){
+                    mTopActivity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            FastSdk.hlGameListener.ZoneServer(zoneServerData.getZoneInfos());
+                        }
+                    });
+                } else if (executeType == ExecuteType.GE_SDK) {
+                    mTopActivity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            ToastUtils.showToast("SDK 自定义区服弹窗显示", Toast.LENGTH_LONG);
+                        }
+                    });
+                }
+            }
+
+            @Override
+            public void Policy(SDKPolicyInfo sdkPolicyInfo) {
+                if (mTopActivity ==null){
+                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                }
+                mTopActivity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        FastSdk.hlGameListener.Policy(sdkPolicyInfo);
+                    }
+                });
+            }
+        });
     }
 
     public synchronized void setOaid(Activity activity) {
@@ -1086,6 +1167,16 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             Logger.i("accessActivityType：" + type.getDesc() + "， accessActivityDataInfo：" + map);
             AccessPayMgr.payInstance().Participate(activityType, map);
         });
+    }
+
+    @Override
+    public void GameCapability(GameCapabilityType capabilityType) {
+        AccessOptionMgr.optionInstance().GameCapability(capabilityType);
+    }
+
+    @Override
+    public void SDKPolicyCapability(SDKPolicyType policyType) {
+        AccessOptionMgr.optionInstance().SDKCapability(SDKCapabilityType.SC_POLICY, policyType);
     }
 
     protected void initCrashSight(Context context) {

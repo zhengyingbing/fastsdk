@@ -8,6 +8,7 @@ import android.text.TextUtils;
 
 import com.access.platform.library.model.WebMode;
 import com.hoolai.access.open.fastaccess.utils.Logger;
+import com.hoolai.access.open.fastaccess.webview.HLBrowserActivity;
 
 /**
  * @author gaor
@@ -34,11 +35,16 @@ public class SystemNotifyBridge {
 
     public void openConfig(Activity activity, AbstractChannelInterfaceImpl mImpl, String s, WebMode webMode) {
         try {
+            if (activity == null) {
+                Logger.i("check activity is null!");
+                return;
+            }
+            if (TextUtils.isEmpty(s)) {
+                Logger.i("check browser s is null!");
+                return;
+            }
+
             if (webMode == WebMode.BROWSER) {
-                if (TextUtils.isEmpty(s)) {
-                    Logger.i("check browser s is null!");
-                    return;
-                }
                 activity.runOnUiThread(new Runnable() {
                     @SuppressLint("QueryPermissionsNeeded")
                     @Override
@@ -54,6 +60,9 @@ public class SystemNotifyBridge {
                 });
             } else if (webMode == WebMode.IN_APP) {
                 mImpl.openWebMode(activity, s);
+            } else if (webMode == WebMode.APP_OPEN) {
+                HLBrowserActivity.start(activity, s);
+                Logger.i("start APP_OPEN!");
             }
 
         } catch (Exception e) {
