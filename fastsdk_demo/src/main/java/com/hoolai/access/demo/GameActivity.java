@@ -7,6 +7,7 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Process;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -40,6 +41,7 @@ import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -48,7 +50,7 @@ import java.util.UUID;
  * 接入文档地址 http://support.hoolai.com/docs/#/android/complete
  */
 public class GameActivity extends Activity {
-    private  final int REQUEST_CODE_SDCARD_READ = 1;
+    private final int REQUEST_CODE_SDCARD_READ = 1;
 
     private TextView contentTv;
     private LoginResult userResponse;
@@ -60,6 +62,7 @@ public class GameActivity extends Activity {
     private ScrollView scrollView;
     private LinearLayout linearLayout;
     private int gameId = 0;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -77,12 +80,14 @@ public class GameActivity extends Activity {
         this.width = displayMetrics.widthPixels;
         this.height = displayMetrics.heightPixels;
     }
+
     @Override
     public Resources.Theme getTheme() {
         Resources.Theme theme = super.getTheme();
         theme.applyStyle(android.R.style.Theme_NoTitleBar_Fullscreen, true);
         return theme;
     }
+
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
@@ -154,10 +159,10 @@ public class GameActivity extends Activity {
         super.onConfigurationChanged(newConfig);
         FastSdk.onConfigurationChanged(this, newConfig, getResources());
         ViewGroup.LayoutParams layoutParams = getWindow().getDecorView().getLayoutParams();
-        if (layoutParams.width >= layoutParams.height){
+        if (layoutParams.width >= layoutParams.height) {
             layoutParams.width = width;
             layoutParams.height = height;
-        }else{
+        } else {
             layoutParams.width = height;
             layoutParams.height = width;
         }
@@ -192,7 +197,7 @@ public class GameActivity extends Activity {
             @Override
             public void onInitFailed(String reason) {
                 LogUtil.i("Hoolai sdk初始化失败:" + reason);
-                Toast.makeText(GameActivity.this,"初始化失败:"+reason,Toast.LENGTH_SHORT).show();
+                Toast.makeText(GameActivity.this, "初始化失败:" + reason, Toast.LENGTH_SHORT).show();
                 //sdk初始化失败
                 //注意初始化未成功不得调用sdk任何接口,游戏可在这里做提示或者重新初始化操作
 
@@ -228,7 +233,7 @@ public class GameActivity extends Activity {
                 intent.addCategory(Intent.CATEGORY_HOME);
                 intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 startActivity(intent);
-                android.os.Process.killProcess(android.os.Process.myPid());
+                Process.killProcess(Process.myPid());
             }
 
             @Override
@@ -240,7 +245,7 @@ public class GameActivity extends Activity {
             @Override
             public void onRefreshUser(LoginResult result) {
                 LogUtil.i("Hoolai refreshUser:" + result.toString());
-                Toast.makeText(GameActivity.this,"小号切换成功"+result.getNickName(),Toast.LENGTH_SHORT).show();
+                Toast.makeText(GameActivity.this, "小号切换成功" + result.getNickName(), Toast.LENGTH_SHORT).show();
             }
 
             @Override
@@ -305,7 +310,7 @@ public class GameActivity extends Activity {
                             payParams.setAmount(Integer.parseInt(payInfo.getItemPrice()));
                             payParams.setCount(Integer.valueOf(payInfo.getItemCount()));
                             //扩展信息，回调时原样返回,因为各渠道回调参数限制不一致。回调参数暂时只支持长度50。callBackInfo中不要使用这些符号：“|”、“=”、“+”、“/”。
-                            payParams.setCallbackInfo("支付扩展信息,游戏透传参数"+ UUID.randomUUID().toString().replace("-",""));
+                            payParams.setCallbackInfo("支付扩展信息,游戏透传参数" + UUID.randomUUID().toString().replace("-", ""));
 //                    payParams.addExtendParam("isSupportThirdPayment", "true");//是否支持google之外的三方支付
 //                    payParams.addExtendParam("payType", "1");// 1 钱包(默认此类型) 2 点卡,短代类支付,需要通过FastSdk.supportShortterm查询
 //                    payParams.addExtendParam("currency", payInfo.getShowTag());//币种
@@ -320,22 +325,22 @@ public class GameActivity extends Activity {
         FastSdk.hlGameListener = new HLGameListener() {
             @Override
             public void Announcements(List<Announcement> announcementInfo) {
-                ToastUtils.showToast("游戏收到打开公告通知",Toast.LENGTH_LONG);
+                ToastUtils.showToast("游戏收到打开公告通知", Toast.LENGTH_LONG);
             }
 
             @Override
             public void ZoneServer(List<ZoneInfo> zoneServerInfo) {
-                ToastUtils.showToast("游戏收到打开区服列表通知",Toast.LENGTH_LONG);
+                ToastUtils.showToast("游戏收到打开区服列表通知", Toast.LENGTH_LONG);
             }
 
             @Override
             public void Policy(SDKPolicyInfo policyInfo) {
-                ToastUtils.showToast("游戏收到打开合规通知",Toast.LENGTH_LONG);
+                ToastUtils.showToast("游戏收到打开合规通知", Toast.LENGTH_LONG);
             }
 
             @Override
-            public void Close(SDKCapabilityType sdkCapabilityType) {
-                ToastUtils.showToast("游戏收到合规关闭通知",Toast.LENGTH_LONG);
+            public void Close() {
+                ToastUtils.showToast("游戏收到合规关闭通知", Toast.LENGTH_LONG);
             }
         };
         FastSdk.onCreate(GameActivity.this);
@@ -350,15 +355,15 @@ public class GameActivity extends Activity {
      * @param view
      */
     public void login(View view) {
-        if (isInit){
+        if (isInit) {
             FastSdk.login();
-        }else {
+        } else {
             ToastUtils.toast("请初始化完成后操作");
         }
     }
 
     public void logout(View view) {
-        if (isInit){
+        if (isInit) {
             FastSdk.logout();
             if (userResponse != null) {
             } else {
@@ -400,10 +405,11 @@ public class GameActivity extends Activity {
 
     }
 
-    public void pay1(View v){
+    public void pay1(View v) {
         pay(100);
     }
-    public void pay6(View v){
+
+    public void pay6(View v) {
         pay(600);
     }
 
@@ -412,12 +418,12 @@ public class GameActivity extends Activity {
             Toast.makeText(this, "请先登录!", Toast.LENGTH_SHORT).show();
             return;
         }
-        if (!isEnterGame){
+        if (!isEnterGame) {
             Toast.makeText(this, "请先进服!", Toast.LENGTH_SHORT).show();
             return;
         }
-        String itemId = "goodId_demo_"+amount;
-        if (gameId == 3007){
+        String itemId = "goodId_demo_" + amount;
+        if (gameId == 3007) {
             itemId = "qin_gift_" + amount / 100 + "_gn";
         }
         PayParams payParams = new PayParams();
@@ -427,7 +433,7 @@ public class GameActivity extends Activity {
         payParams.setAmount(amount);//金额(分)
         payParams.setCount(1);//购买商品数量，例如50元宝，传值50
 //        payParams.setCallbackInfo("{\"sid\":\"18583\", \"oid\":\"2615334114762293248\", \"rid\":\"658189921338011648\", \"pid\":\"qin_gift_6_gn\"}");//扩展信息，回调时原样返回,因为各渠道回调参数限制不一致。回调参数暂时只支持长度50。callBackInfo中不要使用这些符号：“|”、“=”、“+”、“/”。
-        payParams.setCallbackInfo(System.currentTimeMillis()+"");//扩展信息，回调时原样返回,因为各渠道回调参数限制不一致。回调参数暂时只支持长度50。callBackInfo中不要使用这些符号：“|”、“=”、“+”、“/”。
+        payParams.setCallbackInfo(System.currentTimeMillis() + "");//扩展信息，回调时原样返回,因为各渠道回调参数限制不一致。回调参数暂时只支持长度50。callBackInfo中不要使用这些符号：“|”、“=”、“+”、“/”。
         payParams.setCurrency("CNY");//国内可不传或CNY
 //        payParams.setNotifyUrl("https://sdkhub-test.webapp.163.com/api/v1/test/notify/aebfw63ihmaaaaab");
 //        payParams.setNotifyUrl("");
@@ -439,9 +445,9 @@ public class GameActivity extends Activity {
     }
 
     public void exit(View view) {
-        if (isInit){
+        if (isInit) {
             FastSdk.exit();
-        }else {
+        } else {
             ToastUtils.toast("请初始化完成后操作");
         }
     }
@@ -460,6 +466,7 @@ public class GameActivity extends Activity {
         Logger.i("上报创角");
         sendPlayRoleInfo(EventType.CreateRole);
     }
+
     public void enterSever(View view) {
         if (userResponse == null) {
             Toast.makeText(this, "请先登录!", Toast.LENGTH_SHORT).show();
@@ -469,6 +476,7 @@ public class GameActivity extends Activity {
         isEnterGame = true;
         sendPlayRoleInfo(EventType.EnterServer);
     }
+
     public void levelUp(View view) {
         if (userResponse == null) {
             Toast.makeText(this, "请先登录!", Toast.LENGTH_SHORT).show();
@@ -478,11 +486,11 @@ public class GameActivity extends Activity {
         sendPlayRoleInfo(EventType.LevelUp);
     }
 
-    public void openUserCenter(View view){
+    public void openUserCenter(View view) {
         FastSdk.openAccountCenter(this);
     }
 
-    public void openService(View view){
+    public void openService(View view) {
         FastSdk.openService(this);
     }
 
@@ -517,20 +525,20 @@ public class GameActivity extends Activity {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK){
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
 
         }
         return super.onKeyDown(keyCode, event);
     }
 
-    private void refreshView(){
+    private void refreshView() {
         sb.append("\n");
         contentTv.setText(sb);
         Handler mHandler = new Handler();
         mHandler.postDelayed(new Runnable() {
             @Override
             public void run() {
-                if (scrollView== null || linearLayout == null) {
+                if (scrollView == null || linearLayout == null) {
                     return;
                 }
                 //end要显示的位置，可以根据自己的需要来计算
@@ -548,9 +556,40 @@ public class GameActivity extends Activity {
     }
 
     public void policy(View view) {
-        if (FastSdk.SupportPolicy()) {
-            FastSdk.SDKPolicyCapability(SDKPolicyType.SP_PRIVACY);
-        }
+
+        List<String> list = new ArrayList<>();
+        list.add("隐私合规");
+        list.add("用户协议");
+        list.add("儿童保护");
+        list.add("三方协议");
+        AlertDialog.Builder builder = new AlertDialog.Builder(GameActivity.this);
+        ListView listView = new ListView(GameActivity.this);
+        listView.setAdapter(new ArrayAdapter(GameActivity.this, R.layout.item_pay, R.id.item_pay_tv, list));
+        // 先创建对话框
+        AlertDialog alertDialog = builder.setView(listView).create();
+        listView.setOnItemClickListener((parent, view1, position, id) -> {
+            if (FastSdk.SupportPolicy()) {
+                switch (position) {
+                    case 0:
+                        FastSdk.SDKPolicyCapability(SDKPolicyType.SP_PRIVACY);
+                        break;
+                    case 1:
+                        FastSdk.SDKPolicyCapability(SDKPolicyType.SP_USER);
+                        break;
+                    case 2:
+                        FastSdk.SDKPolicyCapability(SDKPolicyType.SP_CHILD);
+                        break;
+                    case 3:
+                        FastSdk.SDKPolicyCapability(SDKPolicyType.SP_THIRD);
+                        break;
+                }
+            }
+            // 点击后关闭对话框
+            if (alertDialog != null && alertDialog.isShowing()) {
+                alertDialog.dismiss();
+            }
+        });
+        alertDialog.show();
     }
 
     public void capability(View view) {

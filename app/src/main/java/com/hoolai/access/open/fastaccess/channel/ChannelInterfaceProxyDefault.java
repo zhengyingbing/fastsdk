@@ -868,7 +868,12 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                     } else if (webMode == WebMode.IN_APP) {
                         HLBrowserActivity.start(activity, s);
                     } else if (webMode == WebMode.APP_OPEN) {
-                        HLBrowserActivity.start(activity, s);
+                        Intent intent = new Intent(activity, HLBrowserActivity.class);
+                        Bundle extras = new Bundle();
+                        extras.putString("webUrl", s);
+                        extras.putString("gameNotify", "true");
+                        intent.putExtras(extras);
+                        HLBrowserActivity.start(activity, intent);
                         Logger.i("start APP_OPEN!");
                     }
                 } catch (Exception e) {
