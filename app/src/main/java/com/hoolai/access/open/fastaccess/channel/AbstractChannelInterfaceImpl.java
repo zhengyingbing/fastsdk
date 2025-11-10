@@ -617,29 +617,37 @@ public abstract class AbstractChannelInterfaceImpl {
      * 回调接口新增 ExecuteType参数：
      *
      * @param activity
-     * @param executeType GE_SDK SDK显示公告弹窗 GE_GAME游戏显示公告弹窗
+     * @param executeType      GE_SDK SDK显示公告弹窗 GE_GAME游戏显示公告弹窗
      * @param announcementData
      */
     public void Announcements(Activity activity, ExecuteType executeType, AnnouncementData announcementData) {
-        Logger.i("Announcements action type:"+executeType.name());
+        Logger.i("Announcements action type:" + executeType.name());
         if (executeType == ExecuteType.GE_GAME) {
+            if (FastSdk.hlGameListener == null) {
+                Logger.e("Announcements action Exception. hlGameListener is null.");
+                return;
+            }
             mActivity.runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
                     FastSdk.hlGameListener.Announcements(announcementData.getAnnouncementInfo());
                 }
             });
-        } else if(executeType==ExecuteType.GE_SDK) {
+        } else if (executeType == ExecuteType.GE_SDK) {
             //SDK 公告弹窗实现
 
-        }else{
+        } else {
 
         }
     }
 
     public void ZoneServers(Activity activity, ExecuteType executeType, ZoneServerData zoneServerData) {
-        Logger.i("ZoneServers action type:"+executeType.name());
-        if (executeType==ExecuteType.GE_GAME){
+        Logger.i("ZoneServers action type:" + executeType.name());
+        if (executeType == ExecuteType.GE_GAME) {
+            if (FastSdk.hlGameListener == null) {
+                Logger.e("ZoneServers action Exception. hlGameListener is null.");
+                return;
+            }
             mActivity.runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
@@ -648,12 +656,16 @@ public abstract class AbstractChannelInterfaceImpl {
             });
         } else if (executeType == ExecuteType.GE_SDK) {
 
-        } else{
+        } else {
 
         }
     }
 
     public void Policy(Activity activity, SDKPolicyInfo sdkPolicyInfo) {
+        if (FastSdk.hlGameListener == null) {
+            Logger.e("Policy action Exception. hlGameListener is null.");
+            return;
+        }
         activity.runOnUiThread(new Runnable() {
             @Override
             public void run() {

@@ -169,7 +169,7 @@ public class FastSdk {
     }
 
     /**
-     * 是否支持公告
+     * 是否支持区服
      *
      * @return true支持 false 不支持，预埋接口判断
      */

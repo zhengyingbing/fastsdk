@@ -18,5 +18,5 @@ public interface HLGameListener {
     void Policy(SDKPolicyInfo policyInfo);
 
     // 关闭回调
-    void Close(SDKCapabilityType sdkCapabilityType);
+    void Close();
 }
