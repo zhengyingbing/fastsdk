@@ -35,6 +35,7 @@ import com.access.platform.library.model.AccountType;
 import com.access.platform.library.model.ActivityDataType;
 import com.access.platform.library.model.ActivityType;
 import com.access.platform.library.model.AdType;
+import com.access.platform.library.model.Announcement;
 import com.access.platform.library.model.AnnouncementData;
 import com.access.platform.library.model.AppInfoType;
 import com.access.platform.library.model.ChildAccount;
@@ -69,6 +70,8 @@ import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
 import com.hoolai.access.open.crash.CrashSightUtils;
+import com.hoolai.access.open.fastaccess.announcement.AnnouncementThemeManager;
+import com.hoolai.access.open.fastaccess.announcement.AnnouncementDialog;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityDataInfo;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityType;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
@@ -77,6 +80,7 @@ import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
+import com.hoolai.access.open.fastaccess.channel.result.AnnouncementResult;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.channel.test.TestLoginActivity;
@@ -86,8 +90,8 @@ import com.hoolai.access.open.fastaccess.hotfix.RobustCallBackLocal;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.interf.OaidHandler;
 import com.hoolai.access.open.fastaccess.listen.GlobalRegister;
-import com.hoolai.access.open.fastaccess.listen.PrivacyDialogNotify;
 import com.hoolai.access.open.fastaccess.listen.NotifyListener;
+import com.hoolai.access.open.fastaccess.listen.PrivacyDialogNotify;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.AppUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
@@ -796,6 +800,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             @Override
             public void InitSuccess(InitInfo initInfo) {
                 Logger.i("JNI初始化成功，初始化结果：" + initInfo.toString());
+                AnnouncementThemeManager.getInstance().initializeThemes(activity);
                 NotifyListener register = GlobalRegister.getInstance().getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
                 GlobalRegister.getInstance().status = true;
                 if (register != null) {
@@ -1031,10 +1036,22 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                     });
                 } else if(executeType==ExecuteType.GE_SDK) {
                     //SDK 公告弹窗实现
-                    mTopActivity.runOnUiThread(new Runnable() {
+                    List<AnnouncementResult> data = new ArrayList<>();
+                    List<Announcement> list = announcementData.getAnnouncementInfo();
+                    if (list != null) {
+                        Logger.i("获取通知公告数量：" + list.size());
+                        for (Announcement a : announcementData.getAnnouncementInfo()) {
+                            AnnouncementResult c = new AnnouncementResult(a.getUniqueId(), a.getTitle(), a.getContent());
+                            data.add(c);
+                        }
+                    }
+                    //SDK 公告弹窗实现
+                    activity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            ToastUtils.showToast("SDK 自定义公告弹窗显示", Toast.LENGTH_LONG);
+                            AnnouncementThemeManager.getInstance().switchTheme(announcementData.getTemplateId());
+                            AnnouncementDialog dialog = new AnnouncementDialog(activity, data);
+                            dialog.show();
                         }
                     });
                 }

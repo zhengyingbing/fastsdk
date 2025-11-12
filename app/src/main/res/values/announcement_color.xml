@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hl_white">#efefef</color>
+
+    <color name="hl_announcement_bg_start_1">#5C5B58</color>
+    <color name="hl_announcement_bg_end_1">#7E7D7A</color>
+    <color name="hl_announcement_line_1">#93928D</color>
+    <color name="hl_announcement_menu_selected_1">#3A3A39</color>
+    <color name="hl_announcement_text_1">#DCDCDC</color>
+    <color name="hl_announcement_text_selected_1">#4CAF50</color>
+
+
+    <color name="hl_announcement_bg_start_2">#697BBA</color>
+    <color name="hl_announcement_bg_end_2">#7F8EC3</color>
+    <color name="hl_announcement_line_2">#7686BC</color>
+    <color name="hl_announcement_menu_selected_2">#6578BA</color>
+    <color name="hl_announcement_text_2">#E8F4FB</color>
+    <color name="hl_announcement_text_selected_2">#4CAF50</color>
+
+    <color name="hl_announcement_bg_start_3">#FFF1BE</color>
+    <color name="hl_announcement_bg_end_3">#FBF1C9</color>
+    <color name="hl_announcement_line_3">#C8BA89</color>
+    <color name="hl_announcement_menu_selected_3">#F3E3AC</color>
+    <color name="hl_announcement_text_3">#845E4E</color>
+    <color name="hl_announcement_text_selected_3">#4CAF50</color>
+
+    <color name="hl_server_bg_start">#54588A</color>
+    <color name="hl_server_bg_end">#CEC39B</color>
+    <color name="hl_server_line">#F5E7B7</color>
+    <color name="hl_server_btn_start">#FBD888</color>
+    <color name="hl_server_btn_end">#F8DBB0</color>
+    <color name="hl_server_btn_text">#875200</color>
+</resources>
