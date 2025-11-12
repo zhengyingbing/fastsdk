@@ -45,6 +45,7 @@ import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
 import com.hoolai.access.open.crash.CrashSightUtils;
+import com.hoolai.access.open.fastaccess.announcement.AnnouncementThemeManager;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelDeepLinkListener;
@@ -501,6 +502,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             @Override
             public void InitSuccess(InitInfo initInfo) {
                 Logger.i("JNI初始化成功，初始化结果：" + initInfo.toString());
+                AnnouncementThemeManager.getInstance().initializeThemes(activity);
                 NotifyListener register = GlobalRegister.getInstance().getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
                 GlobalRegister.getInstance().status = true;
                 if (register != null) {

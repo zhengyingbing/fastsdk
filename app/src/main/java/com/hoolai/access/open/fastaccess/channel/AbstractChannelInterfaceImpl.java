@@ -19,6 +19,7 @@ import com.access.platform.library.AccessUserMgr;
 import com.access.platform.library.model.AccountType;
 import com.access.platform.library.model.ActivityDataType;
 import com.access.platform.library.model.ActivityType;
+import com.access.platform.library.model.Announcement;
 import com.access.platform.library.model.AnnouncementData;
 import com.access.platform.library.model.AppStatus;
 import com.access.platform.library.model.DataFlag;
@@ -34,10 +35,12 @@ import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
 import com.access.platform.library.model.ZoneServerData;
 import com.hoolai.access.open.crash.CrashSightUtils;
+import com.hoolai.access.open.fastaccess.announcement.AnnouncementThemeManager;
+import com.hoolai.access.open.fastaccess.announcement.AnnouncementDialog;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
-import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelDeepLinkListener;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityDataInfo;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityType;
@@ -47,6 +50,7 @@ import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
+import com.hoolai.access.open.fastaccess.channel.result.AnnouncementResult;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.data.FzDataInfo;
@@ -634,8 +638,24 @@ public abstract class AbstractChannelInterfaceImpl {
                 }
             });
         } else if (executeType == ExecuteType.GE_SDK) {
+            List<AnnouncementResult> data = new ArrayList<>();
+            List<Announcement> list = announcementData.getAnnouncementInfo();
+            if (list != null) {
+                Logger.i("获取通知公告数量：" + list.size());
+                for (Announcement a : announcementData.getAnnouncementInfo()) {
+                    AnnouncementResult c = new AnnouncementResult(a.getUniqueId(), a.getTitle(), a.getContent());
+                    data.add(c);
+                }
+            }
             //SDK 公告弹窗实现
-
+            activity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    AnnouncementThemeManager.getInstance().switchTheme(announcementData.getTemplateId());
+                    AnnouncementDialog dialog = new AnnouncementDialog(activity, data);
+                    dialog.show();
+                }
+            });
         } else {
 
         }
