@@ -55,6 +55,4 @@ public class AnnouncementThemeManager {
                 .textSelectedColor(ResUtils.getColorId("hl_announcement_text_selected_" + themeId))
                 .menuSelectedColor(ResUtils.getColorId("hl_announcement_menu_selected_" + themeId)).build(context);
     }
-
-
 }

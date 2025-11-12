@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.content.res.Resources;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Process;
@@ -325,7 +326,8 @@ public class GameActivity extends Activity {
         FastSdk.hlGameListener = new HLGameListener() {
             @Override
             public void Announcements(List<Announcement> announcementInfo) {
-                ToastUtils.showToast("游戏收到打开公告通知", Toast.LENGTH_LONG);
+                int size = announcementInfo.size();
+                ToastUtils.showToast("游戏收到打开公告通知 size:"+size, Toast.LENGTH_LONG);
             }
 
             @Override
@@ -335,7 +337,15 @@ public class GameActivity extends Activity {
 
             @Override
             public void Policy(SDKPolicyInfo policyInfo) {
-                ToastUtils.showToast("游戏收到打开合规通知", Toast.LENGTH_LONG);
+                ToastUtils.showToast("游戏收到打开合规通知跳转浏览器", Toast.LENGTH_LONG);
+                String url = policyInfo.getUrl();
+                Logger.i("Game start browser:" + url);
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                if (intent.resolveActivity(GameActivity.this.getPackageManager()) != null) {
+                    GameActivity.this.startActivity(intent);
+                } else {
+                    Logger.i("Game start browser error!");
+                }
             }
 
             @Override
@@ -556,7 +566,6 @@ public class GameActivity extends Activity {
     }
 
     public void policy(View view) {
-
         List<String> list = new ArrayList<>();
         list.add("隐私合规");
         list.add("用户协议");
