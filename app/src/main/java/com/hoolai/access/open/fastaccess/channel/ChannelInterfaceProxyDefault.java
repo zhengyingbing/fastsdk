@@ -80,6 +80,7 @@ import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
+import com.hoolai.access.open.fastaccess.channel.request.ZoneServerInfo;
 import com.hoolai.access.open.fastaccess.channel.result.AnnouncementResult;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
@@ -555,13 +556,13 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                     @Override
                     public void cancel() {
                         Logger.i("开始执行退出");
-                        ((Activity)context).moveTaskToBack(true);
-                        ((Activity)context).finish();
+                        ((Activity) context).moveTaskToBack(true);
+                        ((Activity) context).finish();
                         //建议游戏按照下面代码逻辑，退出程序兼容性最好，否则可能会造成oppop、vivo等渠道退出不彻底，导致再次点击启动应用黑屏。
                         Intent intent = new Intent(Intent.ACTION_MAIN);
                         intent.addCategory(Intent.CATEGORY_HOME);
                         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                        ((Activity)context).startActivity(intent);
+                        ((Activity) context).startActivity(intent);
                         android.os.Process.killProcess(android.os.Process.myPid());
                         //AccessDynamicMgr.dynamicInstance().CancelDialog();
                     }
@@ -1025,8 +1026,8 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
         AccessConfigMgr.cfgInstance().Register(new CoreGameNotify() {
             @Override
             public void Announcements(ExecuteType executeType, AnnouncementData announcementData) {
-                Logger.i("Announcements action type:"+executeType.name());
-                if (mTopActivity ==null){
+                Logger.i("Announcements action type:" + executeType.name());
+                if (mTopActivity == null) {
                     mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
                 }
                 if (executeType == ExecuteType.GE_GAME) {
@@ -1036,7 +1037,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                             FastSdk.hlGameListener.Announcements(announcementData.getAnnouncementInfo());
                         }
                     });
-                } else if(executeType==ExecuteType.GE_SDK) {
+                } else if (executeType == ExecuteType.GE_SDK) {
                     //SDK 公告弹窗实现
                     List<AnnouncementResult> data = new ArrayList<>();
                     List<Announcement> list = announcementData.getAnnouncementInfo();
@@ -1061,15 +1062,18 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
 
             @Override
             public void ZoneServers(ExecuteType executeType, ZoneServerData zoneServerData) {
-                Logger.i("ZoneServers action type:"+executeType.name());
-                if (mTopActivity ==null){
+                Logger.i("ZoneServers action type:" + executeType.name());
+                if (mTopActivity == null) {
                     mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
                 }
-                if (executeType==ExecuteType.GE_GAME){
+                if (executeType == ExecuteType.GE_GAME) {
                     mTopActivity.runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
-                            FastSdk.hlGameListener.ZoneServer(zoneServerData.getZoneInfos());
+                            ZoneServerInfo zoneServerInfo = new ZoneServerInfo();
+                            zoneServerInfo.setZoneInfos(zoneServerData.getZoneInfos());
+                            zoneServerInfo.setUserZoneServers(zoneServerData.getUserZoneServers());
+                            FastSdk.hlGameListener.ZoneServer(zoneServerInfo);
                         }
                     });
                 } else if (executeType == ExecuteType.GE_SDK) {
@@ -1084,7 +1088,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
 
             @Override
             public void Policy(SDKPolicyInfo sdkPolicyInfo) {
-                if (mTopActivity ==null){
+                if (mTopActivity == null) {
                     mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
                 }
                 mTopActivity.runOnUiThread(new Runnable() {

@@ -50,6 +50,7 @@ import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
+import com.hoolai.access.open.fastaccess.channel.request.ZoneServerInfo;
 import com.hoolai.access.open.fastaccess.channel.result.AnnouncementResult;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
@@ -671,7 +672,10 @@ public abstract class AbstractChannelInterfaceImpl {
             mActivity.runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    FastSdk.hlGameListener.ZoneServer(zoneServerData.getZoneInfos());
+                    ZoneServerInfo zoneServerInfo = new ZoneServerInfo();
+                    zoneServerInfo.setZoneInfos(zoneServerData.getZoneInfos());
+                    zoneServerInfo.setUserZoneServers(zoneServerData.getUserZoneServers());
+                    FastSdk.hlGameListener.ZoneServer(zoneServerInfo);
                 }
             });
         } else if (executeType == ExecuteType.GE_SDK) {

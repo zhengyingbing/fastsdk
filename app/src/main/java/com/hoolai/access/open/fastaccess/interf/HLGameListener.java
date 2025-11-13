@@ -1,9 +1,9 @@
 package com.hoolai.access.open.fastaccess.interf;
 
 import com.access.platform.library.model.Announcement;
-import com.access.platform.library.model.SDKCapabilityType;
 import com.access.platform.library.model.SDKPolicyInfo;
-import com.access.platform.library.model.ZoneInfo;
+import com.hoolai.access.open.fastaccess.channel.request.ZoneServerInfo;
+
 import java.util.List;
 
 public interface HLGameListener {
@@ -12,7 +12,7 @@ public interface HLGameListener {
     void Announcements(List<Announcement> announcementInfo);
 
     //区服
-    void ZoneServer(List<ZoneInfo> zoneServerInfo);
+    void ZoneServer(ZoneServerInfo zoneServerInfo);
 
     // 回调游戏打开隐私协议
     void Policy(SDKPolicyInfo policyInfo);
