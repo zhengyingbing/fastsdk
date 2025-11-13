@@ -11,7 +11,6 @@ import android.os.Handler;
 import android.os.Process;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -24,15 +23,14 @@ import android.widget.Toast;
 
 import com.access.platform.library.model.Announcement;
 import com.access.platform.library.model.GameCapabilityType;
-import com.access.platform.library.model.SDKCapabilityType;
 import com.access.platform.library.model.SDKPolicyInfo;
 import com.access.platform.library.model.SDKPolicyType;
-import com.access.platform.library.model.ZoneInfo;
 import com.hoolai.access.open.fastaccess.channel.FastSdk;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
+import com.hoolai.access.open.fastaccess.channel.request.ZoneServerInfo;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.interf.HLAccountListener;
@@ -331,7 +329,8 @@ public class GameActivity extends Activity {
             }
 
             @Override
-            public void ZoneServer(List<ZoneInfo> zoneServerInfo) {
+            public void ZoneServer(ZoneServerInfo zoneServerInfo) {
+
                 ToastUtils.showToast("游戏收到打开区服列表通知", Toast.LENGTH_LONG);
             }
 
