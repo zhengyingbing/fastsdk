@@ -28,9 +28,9 @@ public class AnnouncementThemeManager {
     }
 
     public void initializeThemes(Context context) {
-        themes.put("1", createTheme(context, "1"));
-        themes.put("2", createTheme(context, "2"));
-        themes.put("3", createTheme(context, "3"));
+        themes.put("1", createTheme("1"));
+//        themes.put("2", createTheme(context, "2"));
+//        themes.put("3", createTheme(context, "3"));
         // 添加更多主题...
         currentTheme = themes.get("1");
     }
@@ -47,12 +47,18 @@ public class AnnouncementThemeManager {
         }
     }
 
-    private AnnouncementTheme createTheme(Context context, String themeId) {
-        return new AnnouncementTheme.Builder().bgStartColor(ResUtils.getColorId("hl_announcement_bg_start_" + themeId))
+    public void addTheme(AnnouncementTheme theme) {
+        themes.put("2", theme);
+        currentTheme = themes.get("2");
+    }
+
+    private AnnouncementTheme createTheme(String themeId) {
+        return new AnnouncementTheme.Builder()
+                .bgStartColor(ResUtils.getColorId("hl_announcement_bg_start_" + themeId))
                 .bgEndColor(ResUtils.getColorId("hl_announcement_bg_end_" + themeId))
+                .titleColor(ResUtils.getColorId("hl_announcement_text_" + themeId))
+                .itemColor(ResUtils.getColorId("hl_announcement_text_" + themeId))
                 .lineColor(ResUtils.getColorId("hl_announcement_line_" + themeId))
-                .textColor(ResUtils.getColorId("hl_announcement_text_" + themeId))
-                .textSelectedColor(ResUtils.getColorId("hl_announcement_text_selected_" + themeId))
-                .menuSelectedColor(ResUtils.getColorId("hl_announcement_menu_selected_" + themeId)).build(context);
+                .itemBgColor(ResUtils.getColorId("hl_announcement_menu_selected_" + themeId)).build();
     }
 }

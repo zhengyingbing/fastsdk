@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
+import android.text.TextUtils;
 import android.util.TypedValue;
 
 import com.access.platform.library.AccessFetchMgr;
@@ -124,5 +125,12 @@ public class ColorUtils {
         hsv[2] *= factor;
 
         return Color.HSVToColor(Color.alpha(color), hsv);
+    }
+
+    public static int parseColor(String color) {
+        if (TextUtils.isEmpty(color)) {
+            return Color.parseColor("#ff0000");
+        }
+        return  Color.parseColor(color);
     }
 }

@@ -29,10 +29,16 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.access.platform.library.model.Announcement;
+import com.access.platform.library.model.AnnouncementData;
+import com.access.platform.library.model.CSSProperty;
 import com.hoolai.access.open.R;
 import com.hoolai.access.open.fastaccess.channel.result.AnnouncementResult;
+import com.hoolai.access.open.fastaccess.utils.ColorUtils;
+import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 /**
  * @author: zyb
@@ -47,11 +53,42 @@ public class AnnouncementDialog extends Dialog {
     private int dialogWidth;
     private int dialogHeight;
 
-    public AnnouncementDialog(@NonNull Context context, List<AnnouncementResult> announcements) {
+    public AnnouncementDialog(@NonNull Context context, AnnouncementData announcementData) {
         super(context, ResUtils.getStyleId("GameDialogStyle"));
         this.context = context;
-        this.announcements = announcements;
-        this.theme = AnnouncementThemeManager.getInstance().getCurrentTheme();
+        //SDK 公告弹窗实现
+        List<AnnouncementResult> data = new ArrayList<>();
+        List<Announcement> list = announcementData.getAnnouncementInfo();
+        if (list != null) {
+            Logger.i("获取通知公告数量：" + list.size());
+            for (Announcement a : announcementData.getAnnouncementInfo()) {
+                String s = "<meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'>" +
+                        "<style>" +
+                        "img {max-width:95vw; height:auto;object-fit: contain; border-radius:6px;}" +
+                        "</style>";
+                AnnouncementResult c = new AnnouncementResult(a.getUniqueId(), a.getTitle(), s + a.getContent());
+                data.add(c);
+            }
+        }
+        this.announcements = data;
+        CSSProperty titleCSS = announcementData.getAnnouncementCss().getTitle();
+        CSSProperty itemTitleCSS = announcementData.getAnnouncementCss().getItemTitle();
+        CSSProperty itemDetailCSS = announcementData.getAnnouncementCss().getItemDetail();
+        CSSProperty backgroundCSS = announcementData.getAnnouncementCss().getBackground();
+        theme = new AnnouncementTheme.Builder()
+                .bgStartColor(ColorUtils.parseColor(backgroundCSS.getBackgroundColor()))
+                .bgEndColor(ColorUtils.parseColor(backgroundCSS.getBackgroundColor()))
+                .bgTransparent((int) (255 * backgroundCSS.getTransparent()))
+                .titleColor(ColorUtils.parseColor(titleCSS.getColor()))
+                .titleSize(titleCSS.getSize())
+                .titleWeight(titleCSS.getWeight())
+                .itemColor(ColorUtils.parseColor(itemTitleCSS.getColor()))
+                .itemSize(itemTitleCSS.getSize())
+                .itemWeight(itemTitleCSS.getWeight())
+                .itemBgTransparent((int) (255 * itemTitleCSS.getTransparent()))
+                .itemBgColor(ColorUtils.parseColor(itemTitleCSS.getBackgroundColor()))
+                .lineColor(ColorUtils.parseColor("#333333")).build();
+        AnnouncementThemeManager.getInstance().addTheme(theme);
         setCancelable(false);
         setCanceledOnTouchOutside(false);
     }
@@ -88,20 +125,27 @@ public class AnnouncementDialog extends Dialog {
 
     private void setupView() {
         LinearLayout parentLayout = findViewById(ResUtils.getViewId("dialog_announcement_layout"));
-        if (TextUtils.isEmpty(theme.getBgUrl())) {
-            GradientDrawable drawable = new GradientDrawable();
-            drawable.setCornerRadius(20);
-            drawable.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-            drawable.setGradientRadius(800);
-            drawable.setColors(new int[]{ theme.getBgStartColor(), theme.getBgEndColor()});
-//            drawable.setGradientCenter(0.5f, 0.5f);
-            parentLayout.setBackground(drawable);
-        } else {
-            Bitmap bitmap = BitmapFactory.decodeResource(context.getResources(), ResUtils.getMipmapId("dialog_bg"));
-//            ImageLoader loader = new ImageLoader();
-//            Bitmap bitmap2 = loader.loadLocalImg("/storage/emulated/0/DCIM/Screenshots/Screenshot_20251111_104813_73GR.jpg", dialogWidth, dialogHeight);
-            parentLayout.setBackground(new RoundBitmap(bitmap, 20));
-        }
+//        if (TextUtils.isEmpty(theme.getBgUrl())) {
+//            GradientDrawable drawable = new GradientDrawable();
+//            drawable.setCornerRadius(20);
+//            drawable.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+//            drawable.setGradientRadius(800);
+//            drawable.setColors(new int[]{ theme.getBgStartColor(), theme.getBgEndColor()});
+////            drawable.setGradientCenter(0.5f, 0.5f);
+//            parentLayout.setBackground(drawable);
+//        } else {
+//            Bitmap bitmap = BitmapFactory.decodeResource(context.getResources(), ResUtils.getMipmapId("dialog_bg"));
+////            ImageLoader loader = new ImageLoader();
+////            Bitmap bitmap2 = loader.loadLocalImg("/storage/emulated/0/DCIM/Screenshots/Screenshot_20251111_104813_73GR.jpg", dialogWidth, dialogHeight);
+//            parentLayout.setBackground(new RoundBitmap(bitmap, 20));
+//        }
+        GradientDrawable drawable = new GradientDrawable();
+        drawable.setCornerRadius(20);
+        drawable.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        drawable.setGradientRadius(800);
+        drawable.setColors(new int[]{ theme.getBgStartColor(), theme.getBgEndColor()});
+        drawable.setAlpha(theme.getBgTransparent());
+        parentLayout.setBackground(drawable);
 
         RecyclerView leftRecyclerView = findViewById(ResUtils.getViewId("dialog_announcement_recyclerview"));
         leftRecyclerView.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
@@ -136,13 +180,13 @@ public class AnnouncementDialog extends Dialog {
 
 //        Typeface titleTypeface = Typeface.createFromAsset(context.getAssets(), "fonts/title.ttf");
 //        titleView.setTypeface(titleTypeface);
-        titleView.setTextColor(theme.getTextColor());
+        titleView.setTextColor(theme.getTitleColor());
 
         View lineView = findViewById(ResUtils.getViewId("dialog_announcement"));
         lineView.setBackgroundColor(theme.getLineColor());
 
         ImageView btnClose = findViewById(ResUtils.getViewId("dialog_announcement_close"));
-        btnClose.setColorFilter(theme.getLineColor(), PorterDuff.Mode.SRC_IN);
+        btnClose.setColorFilter(theme.getBgStartColor(), PorterDuff.Mode.SRC_IN);
         btnClose.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -155,7 +199,7 @@ public class AnnouncementDialog extends Dialog {
         adapter.addContent(announcements);
         // 设置分割线
         AnnouncementDividerDecoration divider = new AnnouncementDividerDecoration.Builder(getContext())
-                .setLineColor(theme.getTextSelectedColor()).build();
+                .setLineColor(theme.getLineColor()).build();
         divider.setOnDividerClickListener(new AnnouncementDividerDecoration.OnDividerClickListener() {
             @Override
             public void onDividerClick(int position) {
