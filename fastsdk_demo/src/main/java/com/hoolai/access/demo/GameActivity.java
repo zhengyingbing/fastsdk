@@ -608,7 +608,7 @@ public class GameActivity extends Activity {
 
     public void zoneserver(View view) {
         if (FastSdk.SupportGameCapability()) {
-            FastSdk.GameCapability(GameCapabilityType.G_ZONESERVERLIST);
         }
+        FastSdk.GameCapability(GameCapabilityType.G_ZONESERVERLIST);
     }
 }

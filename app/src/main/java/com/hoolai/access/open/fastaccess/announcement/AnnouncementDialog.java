@@ -17,7 +17,10 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -39,7 +42,7 @@ import java.util.List;
 public class AnnouncementDialog extends Dialog {
     private final Context context;
     private final List<AnnouncementResult> announcements;
-    private WebView webview;
+    private WebView webView;
     private final AnnouncementTheme theme;
     private int dialogWidth;
     private int dialogHeight;
@@ -68,14 +71,13 @@ public class AnnouncementDialog extends Dialog {
         DisplayMetrics displayMetrics = context.getResources().getDisplayMetrics();
         int screenWidth = displayMetrics.widthPixels;
         int screenHeight = displayMetrics.heightPixels;
-        boolean isLandscape = context.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
 
         Window window = getWindow();
         if (window != null) {
             WindowManager.LayoutParams params = window.getAttributes();
             // 计算固定尺寸
-            dialogWidth = (int) (isLandscape ? screenWidth * 0.8 : screenWidth * 0.9);
-            dialogHeight = (int) (isLandscape ? screenHeight * 0.8 : screenHeight * 0.5);
+            dialogWidth = (int) (screenWidth * 0.8);
+            dialogHeight = (int) (screenHeight * 0.9);
 
             params.width = dialogWidth;
             params.height = dialogHeight;
@@ -89,7 +91,7 @@ public class AnnouncementDialog extends Dialog {
         if (TextUtils.isEmpty(theme.getBgUrl())) {
             GradientDrawable drawable = new GradientDrawable();
             drawable.setCornerRadius(20);
-            drawable.setGradientType(GradientDrawable.LINEAR_GRADIENT);
+            drawable.setGradientType(GradientDrawable.RADIAL_GRADIENT);
             drawable.setGradientRadius(800);
             drawable.setColors(new int[]{ theme.getBgStartColor(), theme.getBgEndColor()});
 //            drawable.setGradientCenter(0.5f, 0.5f);
@@ -104,21 +106,43 @@ public class AnnouncementDialog extends Dialog {
         RecyclerView leftRecyclerView = findViewById(ResUtils.getViewId("dialog_announcement_recyclerview"));
         leftRecyclerView.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
 
-        webview = findViewById(ResUtils.getViewId("dialog_announcement_webview"));
-        webview.setBackgroundColor(Color.TRANSPARENT);
-        webview.setBackgroundResource(android.R.color.transparent);
+        webView = findViewById(ResUtils.getViewId("dialog_announcement_webview"));
+        WebSettings settings = webView.getSettings();
+        settings.setSupportZoom(false);
+        settings.setBuiltInZoomControls(false);
+        settings.setDisplayZoomControls(false);
+        // 禁用横向滚动
+        settings.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.NORMAL);
+        // 设置WebView不占用额外空间
+        webView.setVerticalScrollBarEnabled(false);
+        webView.setHorizontalScrollBarEnabled(false);
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return true;
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return true;
+            }
+        });
+        webView.setBackgroundColor(Color.TRANSPARENT);
+        webView.setBackgroundResource(android.R.color.transparent);
+        webView.setBackgroundColor(Color.TRANSPARENT);
+        webView.setBackgroundResource(android.R.color.transparent);
 
         TextView titleView = findViewById(ResUtils.getViewId("dialog_announcement_title"));
 
-        Typeface titleTypeface = Typeface.createFromAsset(context.getAssets(), "fonts/title.ttf");
-        titleView.setTypeface(titleTypeface);
+//        Typeface titleTypeface = Typeface.createFromAsset(context.getAssets(), "fonts/title.ttf");
+//        titleView.setTypeface(titleTypeface);
         titleView.setTextColor(theme.getTextColor());
 
         View lineView = findViewById(ResUtils.getViewId("dialog_announcement"));
         lineView.setBackgroundColor(theme.getLineColor());
 
         ImageView btnClose = findViewById(ResUtils.getViewId("dialog_announcement_close"));
-        btnClose.setColorFilter(theme.getTextColor(), PorterDuff.Mode.SRC_IN);
+        btnClose.setColorFilter(theme.getLineColor(), PorterDuff.Mode.SRC_IN);
         btnClose.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -152,8 +176,8 @@ public class AnnouncementDialog extends Dialog {
 
     private void setupRightContent(int position, AnnouncementResult result) {
         // 最重要的：启用透明背景开关
-        webview.setLayerType(WebView.LAYER_TYPE_HARDWARE, null); // 硬件加速下的透明支持
-        webview.loadDataWithBaseURL(null, result.getContent(), "text/html", "UTF-8", null);
+        webView.setLayerType(WebView.LAYER_TYPE_HARDWARE, null); // 硬件加速下的透明支持
+        webView.loadDataWithBaseURL(null, result.getContent(), "text/html", "UTF-8", null);
     }
 
 
