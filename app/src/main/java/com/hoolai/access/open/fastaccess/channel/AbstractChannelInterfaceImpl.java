@@ -47,6 +47,7 @@ import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.data.FzDataInfo;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
+import com.hoolai.access.open.fastaccess.share.HLShareContentType;
 import com.hoolai.access.open.fastaccess.share.HLShareParams;
 import com.hoolai.access.open.fastaccess.share.HLShareType;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
@@ -454,7 +455,7 @@ public abstract class AbstractChannelInterfaceImpl {
 
     }
 
-    protected void share(HLShareType shareType, HLShareParams shareParams, HLShareListener shareListener) {
+    protected void share(HLShareType shareType, HLShareContentType contentType, HLShareParams shareParams, HLShareListener shareListener) {
 
     }
 

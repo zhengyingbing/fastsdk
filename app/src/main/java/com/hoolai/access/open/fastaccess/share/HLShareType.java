@@ -4,18 +4,12 @@ public enum HLShareType {
     /**
      * 微信分享
      */
-    WX_CHAT(11, "微信聊天"),
-    WX_CIRCLE(12, "微信朋友圈"),
-    WX_FAVORITES(13, "微信收藏"),
-    QQ_LINK(21, "分享链接"),
-    QQ_IMG(22, "分享图片"),
-    FACEBOOK_LINK(41, "facebook链接"),
-    FACEBOOK_IMG(42, "facebook图片"),
-    FACEBOOK_VIDEO(43, "facebook视频"),
-    SYSTEM_TEXT(51, "系统分享文字链接"),
-    SYSTEM_IMG(52, "系统分享图片"),
-    SYSTEM_FILE(53, "系统分享文件"),
-    ;
+    WX_CHAT(0, "微信聊天"),
+    WX_CIRCLE(1, "微信朋友圈"),
+    WX_FAVORITES(4, "微信收藏"),
+    QQ(3, "QQ"),
+    FACEBOOK(5, "Facebook"),
+    SYSTEM(6, "系统分享");
     private int type;
     private String desc;
 
