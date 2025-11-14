@@ -12,6 +12,7 @@ public class AnnouncementResult {
     private String title;
     private String content;
     private Map<String, String> optInfo;
+    private boolean isExpanded;
 
     public AnnouncementResult(String uniqueId, String title, String content) {
         this.uniqueId = uniqueId;
@@ -49,5 +50,13 @@ public class AnnouncementResult {
 
     public void setOptInfo(Map<String, String> optInfo) {
         this.optInfo = optInfo;
+    }
+
+    public boolean isExpanded() {
+        return isExpanded;
+    }
+
+    public void setExpanded(boolean expanded) {
+        isExpanded = expanded;
     }
 }

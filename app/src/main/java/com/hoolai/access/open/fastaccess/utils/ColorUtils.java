@@ -115,4 +115,14 @@ public class ColorUtils {
     public static StateListDrawable getBtnDrawable() {
         return getBtnDrawable(true);
     }
+
+    public static int makeColorDarker(int color, float factor) {
+        float[] hsv = new float[3];
+        Color.colorToHSV(color, hsv);
+
+        // 降低明度值 (Value)
+        hsv[2] *= factor;
+
+        return Color.HSVToColor(Color.alpha(color), hsv);
+    }
 }

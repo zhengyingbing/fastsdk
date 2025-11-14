@@ -46,8 +46,8 @@ public class AnnouncementAdapter extends RecyclerView.Adapter<AnnouncementAdapte
     @SuppressLint("NotifyDataSetChanged")
     @Override
     public void onBindViewHolder(@NonNull AnnouncementAdapter.MyViewHolder holder, @SuppressLint("RecyclerView") int position) {
-        Typeface titleTypeface = Typeface.createFromAsset(context.getAssets(), "fonts/title.ttf");
-        holder.tv.setTypeface(titleTypeface);
+//        Typeface titleTypeface = Typeface.createFromAsset(context.getAssets(), "fonts/title.ttf");
+//        holder.tv.setTypeface(titleTypeface);
         holder.tv.setText(data.get(position).getTitle());
         if (position == selectedPosition) {
             holder.tv.setTextColor(theme.getTextSelectedColor());
