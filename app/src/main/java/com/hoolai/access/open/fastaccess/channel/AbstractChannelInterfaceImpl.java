@@ -37,6 +37,7 @@ import com.access.platform.library.model.ZoneServerData;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.announcement.AnnouncementThemeManager;
 import com.hoolai.access.open.fastaccess.announcement.AnnouncementDialog;
+import com.hoolai.access.open.fastaccess.announcement.PortraitAnnouncementDialog;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelDeepLinkListener;
@@ -637,22 +638,19 @@ public abstract class AbstractChannelInterfaceImpl {
                 }
             });
         } else if (executeType == ExecuteType.GE_SDK) {
-            List<AnnouncementResult> data = new ArrayList<>();
-            List<Announcement> list = announcementData.getAnnouncementInfo();
-            if (list != null) {
-                Logger.i("获取通知公告数量：" + list.size());
-                for (Announcement a : announcementData.getAnnouncementInfo()) {
-                    AnnouncementResult c = new AnnouncementResult(a.getUniqueId(), a.getTitle(), a.getContent());
-                    data.add(c);
-                }
-            }
             //SDK 公告弹窗实现
             activity.runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    AnnouncementThemeManager.getInstance().switchTheme(announcementData.getTemplateId());
-                    AnnouncementDialog dialog = new AnnouncementDialog(activity, data);
-                    dialog.show();
+//                    AnnouncementThemeManager.getInstance().switchTheme(announcementData.getTemplateId());
+                    boolean isLandscape = activity.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+                    if (isLandscape) {
+                        AnnouncementDialog dialog = new AnnouncementDialog(activity, announcementData);
+                        dialog.show();
+                    } else {
+                        PortraitAnnouncementDialog dialog = new PortraitAnnouncementDialog(activity, announcementData);
+                        dialog.show();
+                    }
                 }
             });
         } else {
