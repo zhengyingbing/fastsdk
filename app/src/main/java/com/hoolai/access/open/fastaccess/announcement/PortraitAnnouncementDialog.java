@@ -80,11 +80,16 @@ public class PortraitAnnouncementDialog extends Dialog {
                 .titleSize(titleCSS.getSize())
                 .titleWeight(titleCSS.getWeight())
                 .itemColor(ColorUtils.parseColor(itemTitleCSS.getColor()))
+                .itemSelectColor(ColorUtils.parseColor(itemTitleCSS.getSelectColor()))
                 .itemSize(itemTitleCSS.getSize())
                 .itemWeight(itemTitleCSS.getWeight())
                 .itemBgTransparent((int) (255 * itemTitleCSS.getTransparent()))
                 .itemBgColor(ColorUtils.parseColor(itemTitleCSS.getBackgroundColor()))
-                .lineColor(ColorUtils.parseColor("#333333")).build();
+                .itemSelectBgColor(ColorUtils.parseColor(itemTitleCSS.getSelectBackgroundColor()))
+                .itemSelectBgImage(itemTitleCSS.getSelectBackgroundImg())
+                .lineColor(ColorUtils.parseColor("#333333"))
+                .bgImgUrl(backgroundCSS.getBackgroundImg())
+                .build();
         AnnouncementThemeManager.getInstance().addTheme(theme);
         setCancelable(false);
         setCanceledOnTouchOutside(false);
@@ -130,20 +135,33 @@ public class PortraitAnnouncementDialog extends Dialog {
         drawable.setAlpha(theme.getBgTransparent());
         parentLayout.setBackground(drawable);
 
-//        if (TextUtils.isEmpty(theme.getBgUrl())) {
-//            GradientDrawable drawable = new GradientDrawable();
-//            drawable.setCornerRadius(20);
-//            drawable.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-//            drawable.setGradientRadius(800);
-//            drawable.setColors(new int[]{ theme.getBgStartColor(), theme.getBgEndColor()});
-////            drawable.setGradientCenter(0.5f, 0.5f);
-//            parentLayout.setBackground(drawable);
-//        } else {
+        String bgImgUrl = theme.getBgImgUrl();
+        if (TextUtils.isEmpty(bgImgUrl)) {
+            GradientDrawable drawable1 = new GradientDrawable();
+            drawable1.setCornerRadius(20);
+            drawable1.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+            drawable1.setGradientRadius(800);
+            drawable1.setColors(new int[]{ theme.getBgStartColor(), theme.getBgEndColor()});
+//            drawable.setGradientCenter(0.5f, 0.5f);
+            parentLayout.setBackground(drawable1);
+        } else {
 //            Bitmap bitmap = BitmapFactory.decodeResource(context.getResources(), ResUtils.getMipmapId("dialog_bg"));
 ////            ImageLoader loader = new ImageLoader();
 ////            Bitmap bitmap2 = loader.loadLocalImg("/storage/emulated/0/DCIM/Screenshots/Screenshot_20251111_104813_73GR.jpg", dialogWidth, dialogHeight);
 //            parentLayout.setBackground(new RoundBitmap(bitmap, 20));
-//        }
+            ImageLoader loader = new ImageLoader();
+            loader.loadOnlineImg(bgImgUrl, new ImageLoader.OnBitmapLoadedListener() {
+                @Override
+                public void onBitmapLoaded(Bitmap bitmap) {
+                    parentLayout.setBackground(new RoundBitmap(bitmap, 20));
+                }
+
+                @Override
+                public void onFailure(Exception e) {
+                    Logger.i("setting bgImage error!");
+                }
+            });
+        }
 
         RecyclerView recyclerView = findViewById(ResUtils.getViewId("dialog_announcement0_recyclerview"));
         recyclerView.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));

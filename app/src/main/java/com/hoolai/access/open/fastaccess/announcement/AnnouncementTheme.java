@@ -34,6 +34,11 @@ public class AnnouncementTheme {
     private String itemBgImgUrl;
     private int itemBgTransparent;
 
+    // item选中设置
+    private @ColorInt int itemSelectColor;
+    private @ColorInt int itemSelectBgColor;
+    private String itemSelectBgImg;//暂时未定是网络地址还是本地路径
+
     // 分割线颜色
     private @ColorInt int lineColor;
 
@@ -52,6 +57,9 @@ public class AnnouncementTheme {
         this.itemBgColor = builder.itemBgColor;
         this.itemBgImgUrl = builder.itemBgImgUrl;
         this.itemBgTransparent = builder.itemBgTransparent;
+        this.itemSelectColor = builder.itemSelectColor;
+        this.itemSelectBgColor = builder.itemSelectBgColor;
+        this.itemSelectBgImg = builder.itemSelectBgImage;
         this.lineColor = builder.lineColor;
     }
 
@@ -107,6 +115,18 @@ public class AnnouncementTheme {
         return itemBgTransparent;
     }
 
+    public int getItemSelectColor() {
+        return itemSelectColor;
+    }
+
+    public int getItemSelectBgColor() {
+        return itemSelectBgColor;
+    }
+
+    public String getItemSelectBgImg() {
+        return itemSelectBgImg;
+    }
+
     public int getLineColor() {
         return lineColor;
     }
@@ -134,6 +154,11 @@ public class AnnouncementTheme {
         private String itemBgImgUrl;
         private int itemBgTransparent = 255;
 
+        // item选中颜色
+        private @ColorInt int itemSelectColor;
+        private @ColorInt int itemSelectBgColor;
+        private String itemSelectBgImage;
+
         // 分割线颜色
         private @ColorInt int lineColor = ResUtils.getColorId("hl_announcement_line_1");
 
@@ -146,6 +171,7 @@ public class AnnouncementTheme {
             this.bgStartColor = bgStartColor;
             return this;
         }
+
         public Builder bgEndColor(@ColorInt int bgEndColor) {
             if (bgEndColor == 0) {
                 bgEndColor = Color.parseColor("000000");
@@ -163,46 +189,70 @@ public class AnnouncementTheme {
             this.bgTransparent = trans;
             return this;
         }
+
         public Builder titleColor(@ColorInt int color) {
             this.titleColor = color;
             return this;
         }
+
         public Builder titleSize(int size) {
             this.titleSize = size;
             return this;
         }
+
         public Builder titleWeight(int weight) {
             this.titleWeight = weight;
             return this;
         }
+
         public Builder itemColor(@ColorInt int color) {
             this.itemColor = color;
             return this;
         }
+
         public Builder itemSize(int size) {
             this.itemSize = size;
             return this;
         }
+
         public Builder itemWeight(int weight) {
             this.itemWeight = weight;
             return this;
         }
+
         public Builder itemBgColor(@ColorInt int color) {
             this.itemBgColor = color;
             return this;
         }
+
         public Builder itemBgImgUrl(String url) {
             this.itemBgImgUrl = url;
             return this;
         }
+
         public Builder itemBgTransparent(int trans) {
             this.itemBgTransparent = trans;
             return this;
         }
 
+        public Builder itemSelectColor(@ColorInt int color) {
+            this.itemSelectColor = color;
+            return this;
+        }
+
+        public Builder itemSelectBgColor(@ColorInt int color) {
+            this.itemSelectBgColor = color;
+            return this;
+        }
+
+        public Builder itemSelectBgImage(String bgImgUrl) {
+            this.itemSelectBgImage = bgImgUrl;
+            return this;
+        }
+
         public Builder lineColor(@ColorInt int lineColor) {
             if (lineColor == 0) {
-                lineColor = Color.parseColor("333333");
+                lineColor = Color.parseColor("8F8888");
             }
             this.lineColor = lineColor;
             return this;

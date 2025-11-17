@@ -115,10 +115,6 @@ import com.hoolai.access.open.fastaccess.view.HLAgreementDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
 import com.hoolai.access.open.fastaccess.view.ReportDialog;
 import com.hoolai.access.open.fastaccess.webview.HLBrowserActivity;
-import com.hoolai.access.open.fastaccess.zoneserver.HLServerInfo;
-import com.hoolai.access.open.fastaccess.zoneserver.HLZoneInfo;
-import com.hoolai.access.open.fastaccess.zoneserver.ServerListDialog;
-import com.access.platform.library.model.ZoneInfo;
 import com.meituan.robust.PatchExecutor;
 
 import java.io.File;
@@ -1257,7 +1253,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
         }
     }
 
-    private HLZoneInfo getHLZoneInfo(String zoneId, String zoneName, List<ServerInfo> list1) {
+    /*private HLZoneInfo getHLZoneInfo(String zoneId, String zoneName, List<ServerInfo> list1) {
         if (list1 != null && list1.size() > 0) {
             List<HLServerInfo> userServerList = new ArrayList<>();
             for (ServerInfo serverInfo : list1) {
@@ -1272,6 +1268,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             return new HLZoneInfo(zoneId, zoneName, userServerList);
         }
         return null;
-    }
+    }*/
 
 }
