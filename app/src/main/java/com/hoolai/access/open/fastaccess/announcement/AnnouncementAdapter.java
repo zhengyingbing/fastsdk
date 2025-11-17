@@ -50,8 +50,18 @@ public class AnnouncementAdapter extends RecyclerView.Adapter<AnnouncementAdapte
 //        holder.tv.setTypeface(titleTypeface);
         holder.tv.setText(data.get(position).getTitle());
         if (position == selectedPosition) {
-            holder.tv.setTextColor(theme.getItemColor());
-            holder.layoutItem.setBackgroundColor(theme.getItemBgColor());
+            int itemColor = theme.getItemSelectColor();
+            if (itemColor !=0){
+                holder.tv.setTextColor(itemColor);
+            }else{
+                holder.tv.setTextColor(theme.getItemColor());
+            }
+            int itemSelectBgColor = theme.getItemSelectBgColor();
+            if (itemSelectBgColor!=0){
+                holder.layoutItem.setBackgroundColor(itemSelectBgColor);
+            }else{
+                holder.layoutItem.setBackgroundColor(theme.getItemBgColor());
+            }
         } else {
             holder.tv.setTextColor(theme.getItemColor());
             holder.layoutItem.setBackgroundColor(Color.parseColor("#00000000"));
