@@ -24,6 +24,7 @@ public class AnnouncementDividerDecoration extends RecyclerView.ItemDecoration {
     private final int marginStart, marginEnd;
     private final int shadowHeight, lineHeight;
     private final int lineColor;
+    private final int lineStartColor;
 
     private int selectedPosition = 0;
     private float animationProgress = 0f;
@@ -36,11 +37,11 @@ public class AnnouncementDividerDecoration extends RecyclerView.ItemDecoration {
         shadowHeight = builder.shadowHeight;
         lineHeight = builder.lineHeight;
         lineColor = builder.lineColor;
-
+        lineStartColor = builder.shadowStartColor;
         linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
 //        linePaint.setColor(builder.lineColor);
-        linePaint.setStrokeWidth(builder.lineHeight);
+//        linePaint.setStrokeWidth(builder.lineHeight);
         setupAnimator();
 
         shadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -96,29 +97,24 @@ public class AnnouncementDividerDecoration extends RecyclerView.ItemDecoration {
 
     @Override
     public void onDraw(@NonNull Canvas c, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
-        super.onDraw(c, parent, state);
-        Logger.i("开始刷新onDraw(),位置：" + selectedPosition);
         int childCount = parent.getChildCount();
         for (int i = 0; i < childCount; i++) {
             View child = parent.getChildAt(i);
             int position = parent.getChildAdapterPosition(child);
-//            if (position == parent.getAdapter().getItemCount() - 1) {
-//                continue;
-//            }
-            if (position == selectedPosition) {
-                RecyclerView.LayoutParams params = (RecyclerView.LayoutParams) child.getLayoutParams();
-                int itemBottom = child.getBottom() + params.bottomMargin;
-                int lineY = itemBottom;
-                int shadowBottom = itemBottom;
-                int shadowTop = itemBottom - shadowHeight;
-                float endX = parent.getWidth() - marginEnd;
-                Shader shader = new LinearGradient(marginStart, lineY, endX, lineY,
-                        new int[]{Color.TRANSPARENT, lineColor, Color.TRANSPARENT},
-                        new float[]{0.0f, 0.5f, 1.0f}, Shader.TileMode.CLAMP);
-                linePaint.setShader(shader);
-                c.drawLine(marginStart, lineY, endX, lineY, linePaint);
+            if (parent.getAdapter() == null) {
+                return;
             }
-
+            if (position == parent.getAdapter().getItemCount() - 1) {
+                continue;
+            }
+            int lineY = child.getBottom();
+            float endX = parent.getWidth() - marginEnd;
+            Shader shader = new LinearGradient(marginStart, lineY, endX, lineY,
+                    new int[]{lineStartColor, lineColor, lineStartColor},
+                    new float[]{0.0f, 0.5f, 1.0f}, Shader.TileMode.CLAMP);
+            linePaint.setStrokeWidth(lineY);
+            linePaint.setShader(shader);
+            c.drawRect(marginStart, lineY, endX, lineY + lineHeight, linePaint);
         }
     }
 
@@ -126,8 +122,11 @@ public class AnnouncementDividerDecoration extends RecyclerView.ItemDecoration {
     public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
         super.getItemOffsets(outRect, view, parent, state);
         int position = parent.getChildAdapterPosition(view);
+        if (parent.getAdapter() == null) {
+            return;
+        }
         if (position != parent.getAdapter().getItemCount() - 1) {
-            outRect.bottom = shadowHeight + lineHeight;
+            outRect.bottom = lineHeight;
         }
     }
 

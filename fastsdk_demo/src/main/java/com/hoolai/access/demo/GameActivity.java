@@ -25,6 +25,10 @@ import com.access.platform.library.model.Announcement;
 import com.access.platform.library.model.GameCapabilityType;
 import com.access.platform.library.model.SDKPolicyInfo;
 import com.access.platform.library.model.SDKPolicyType;
+import com.access.platform.library.model.ServerInfo;
+import com.access.platform.library.model.TagInfo;
+import com.access.platform.library.model.UserZoneServer;
+import com.access.platform.library.model.ZoneInfo;
 import com.hoolai.access.open.fastaccess.channel.FastSdk;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
@@ -39,6 +43,9 @@ import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
+import com.hoolai.access.open.fastaccess.zoneserver.HLServerInfo;
+import com.hoolai.access.open.fastaccess.zoneserver.HLZoneInfo;
+import com.hoolai.access.open.fastaccess.zoneserver.ServerListDialog;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,6 +69,7 @@ public class GameActivity extends Activity {
     private LinearLayout linearLayout;
     private int gameId = 0;
 
+    private HLServerInfo hlServerInfo;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -332,6 +340,70 @@ public class GameActivity extends Activity {
             public void ZoneServer(ZoneServerInfo zoneServerInfo) {
 
                 ToastUtils.showToast("游戏收到打开区服列表通知", Toast.LENGTH_LONG);
+                GameActivity.this.runOnUiThread(() -> {
+                    Logger.i("=======================我的服务器===========================");
+                    List<HLZoneInfo> list = new ArrayList<>();
+                    //解析我的服务器
+                    List<UserZoneServer> list0 = zoneServerInfo.getUserZoneServers();
+                    if (list0 != null && list0.size() > 0) {
+                        List<HLServerInfo> userServerList = new ArrayList<>();
+                        for (UserZoneServer zoneServer : list0) {
+                            Logger.i(toUserZoneServerString(zoneServer));
+                            HLServerInfo serverInfo = new HLServerInfo(zoneServer.getServerId(), zoneServer.getServerName());
+                            serverInfo.setLevel(zoneServer.getLevel());
+                            serverInfo.setRoleId(zoneServer.getRoleId());
+                            serverInfo.setRoleName(zoneServer.getRoleName());
+                            serverInfo.setZoneId(zoneServer.getZoneId());
+                            serverInfo.setZoneName(zoneServer.getZoneName());
+                            userServerList.add(serverInfo);
+                        }
+                        HLZoneInfo userZoneInfo = new HLZoneInfo("-1", "我的服务器", userServerList);
+                        list.add(userZoneInfo);
+                    }
+                    Logger.i("=======================推荐服务器===========================");
+                    //解析推荐服务器
+                    List<ServerInfo> list1 = zoneServerInfo.getTagServerList();
+                    HLZoneInfo userZoneInfo = getHLZoneInfo("-2", "推荐服务器", list1);
+                    if (userZoneInfo != null) {
+                        list.add(userZoneInfo);
+                    }
+                    Logger.i("=====================服务器列表=============================");
+                    //解析服务器列表
+                    List<ZoneInfo> zoneInfos = zoneServerInfo.getZoneInfos();
+                    if (zoneInfos != null && zoneInfos.size() > 0) {
+                        for (ZoneInfo zoneInfo : zoneInfos) {
+                            Logger.i("  --  (zoneId: " + zoneInfo.getZoneId() + ", zoneName: " + zoneInfo.getZoneName()
+                                    + ", zoneType: " + zoneInfo.getZoneType().getName() + ")  --");
+                            HLZoneInfo info = getHLZoneInfo(zoneInfo.getZoneId(), zoneInfo.getZoneName(), zoneInfo.getServerInfos());
+                            if (info != null) {
+                                list.add(info);
+                            }
+                        }
+                    }
+                    ServerListDialog dialog = new ServerListDialog(GameActivity.this, list);
+                    dialog.setClickListener(new ServerListDialog.ClickListener() {
+                        @Override
+                        public void enterGame(HLServerInfo serverInfo) {
+//                            if (TextUtils.isEmpty(serverInfo.getRoleName())) {
+//
+//                            }
+                            CreateRoleDialog dialog = new CreateRoleDialog(GameActivity.this, new CreateRoleDialog.ItemClickListener() {
+
+                                @Override
+                                public void onItemClick(String id, String name, String level) {
+                                    serverInfo.setRoleId(id);
+                                    serverInfo.setRoleName(name);
+                                    serverInfo.setLevel(Integer.parseInt(level));
+                                }
+                            });
+                            dialog.show();
+                            sb.append("选中了区服：\n" + serverInfo);
+                            refreshView();
+                            hlServerInfo = serverInfo;
+                        }
+                    });
+                    dialog.show();
+                });
             }
 
             @Override
@@ -504,20 +576,24 @@ public class GameActivity extends Activity {
     }
 
     private void sendPlayRoleInfo(EventType eventType) {
+        if (hlServerInfo == null) {
+            ToastUtils.toast("请先设置区服及角色信息");
+            return;
+        }
         PlayerInfo playerInfo = new PlayerInfo();
-        playerInfo.setRoleId("1235761");//角色唯一标识id
-        playerInfo.setRoleName("昵称2");
-        playerInfo.setRoleLevel("11");
-        playerInfo.setZoneId("100");
-        playerInfo.setZoneName("华东大区");
-        playerInfo.setServerId("100");
-        playerInfo.setServerName("大唐战机");
+        playerInfo.setRoleId(hlServerInfo.getRoleId());//角色唯一标识id
+        playerInfo.setRoleName(hlServerInfo.getRoleName());
+        playerInfo.setRoleLevel(hlServerInfo.getLevel() + "");
+        playerInfo.setZoneId(hlServerInfo.getZoneId());
+        playerInfo.setZoneName(hlServerInfo.getZoneName());
+        playerInfo.setServerId(hlServerInfo.getServerId());
+        playerInfo.setServerName(hlServerInfo.getServerName());
         playerInfo.setBalance("66");
         playerInfo.setVip("1");
         playerInfo.setPartyName("帮派名称");
         playerInfo.setClassField("aaaa");
         playerInfo.setExtendAction("aaaatest");
-
+        playerInfo.setRoleCreateTime(System.currentTimeMillis() + "");
         playerInfo.addExtra("a", 1);
         playerInfo.addExtra("b", 2.0);
         playerInfo.addExtra("c", "3");
@@ -610,5 +686,56 @@ public class GameActivity extends Activity {
         if (FastSdk.SupportGameCapability()) {
         }
         FastSdk.GameCapability(GameCapabilityType.G_ZONESERVERLIST);
+    }
+
+    private HLZoneInfo getHLZoneInfo(String zoneId, String zoneName, List<ServerInfo> list1) {
+        if (list1 != null && list1.size() > 0) {
+            List<HLServerInfo> userServerList = new ArrayList<>();
+            for (ServerInfo serverInfo : list1) {
+                Logger.i(toServerInfoString(serverInfo));
+                HLServerInfo info = new HLServerInfo(serverInfo.getServerId(), serverInfo.getServerName());
+                info.setLevel(-1);
+                info.setRoleId("");
+                info.setRoleName("");
+                info.setServerId(serverInfo.getServerId());
+                info.setServerName(serverInfo.getServerName());
+                info.setServerStatus(serverInfo.getStatus().name());
+                info.setZoneId(zoneId);
+                info.setZoneName(zoneName);
+                userServerList.add(info);
+            }
+            return new HLZoneInfo(zoneId, zoneName, userServerList);
+        }
+        return null;
+    }
+
+    public String toServerInfoString(ServerInfo serverInfo) {
+        List<TagInfo> tagInfoList = serverInfo.getTags();
+        StringBuilder sb = new StringBuilder();
+        for (TagInfo info : tagInfoList) {
+            sb.append(info.getTagName()).append("，");
+        }
+        return "ServerInfo{" +
+                "zoneId='" + serverInfo.getZoneId() + '\'' +
+                ", zoneName='" + serverInfo.getZoneName() + '\'' +
+                ", serverId='" + serverInfo.getServerId() + '\'' +
+                ", serverName='" + serverInfo.getServerName() + '\'' +
+                ", serverType=" + serverInfo.getServerType().getName() +
+                ", status=" + serverInfo.getStatus() +
+                ", url='" + serverInfo.getUrl() + '\'' +
+                ", tags=" + sb.toString() +
+                ", optInfo=" + serverInfo.getOptInfo() +
+                '}';
+    }
+    public String toUserZoneServerString(UserZoneServer serverInfo) {
+        return "ZoneServer{" +
+                "zoneId='" + serverInfo.getZoneId() + '\'' +
+                ", zoneName='" + serverInfo.getZoneName() + '\'' +
+                ", serverId='" + serverInfo.getServerId() + '\'' +
+                ", serverName='" + serverInfo.getServerName() + '\'' +
+                ", roleId=" + serverInfo.getRoleId() +
+                ", roleName=" + serverInfo.getRoleName() +
+                ", level='" + serverInfo.getLevel() + '\'' +
+                '}';
     }
 }

@@ -1,83 +1,85 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/dialog_announcement_layout"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:layout_below="@+id/dialog_announcement_close"
+    android:orientation="vertical">
 
-    <LinearLayout
-        android:id="@+id/dialog_announcement_layout"
-        android:layout_below="@+id/dialog_announcement_close"
+    <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_margin="@dimen/hl_dp_20"
-        android:orientation="vertical">
+        android:layout_height="wrap_content">
         <!-- 头部标题栏 -->
         <TextView
             android:id="@+id/dialog_announcement_title"
             android:layout_width="wrap_content"
-            android:layout_height="@dimen/hl_dp_36"
+            android:layout_height="wrap_content"
             android:layout_centerInParent="true"
-            android:layout_marginTop="@dimen/hl_dp_5"
-            android:layout_marginBottom="@dimen/hl_dp_5"
+            android:layout_margin="@dimen/hl_dp_4"
             android:gravity="center"
-            android:layout_gravity="center"
             android:text="游戏公告"
             android:textSize="@dimen/hl_sp_26"
-            android:textStyle="bold"  />
-        <!-- 主要内容区域 -->
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/dialog_announcement_close"
+            android:layout_width="@dimen/hl_dp_30"
+            android:layout_height="@dimen/hl_dp_30"
+            android:layout_alignParentEnd="true"
+            android:src="@mipmap/icon_announcement_close" />
+    </RelativeLayout>
+    <!-- 主要内容区域 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
+
+        <!-- 左侧列表 -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:orientation="horizontal">
+            android:layout_marginLeft="@dimen/hl_dp_8"
+            android:layout_marginRight="@dimen/hl_dp_4"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/hl_dp_10">
 
-            <!-- 左侧列表 -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:paddingBottom="@dimen/hl_dp_10">
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/dialog_announcement_recyclerview"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
-
-            </LinearLayout>
-
-            <!-- 右侧分隔线 -->
-            <View
-                android:id="@+id/dialog_announcement"
-                android:layout_width="1dp"
-                android:layout_height="match_parent"
-                android:layout_marginTop="20dp"
-                android:layout_marginBottom="20dp" />
-
-            <!-- 右侧内容区 -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="2"
-                android:padding="@dimen/hl_dp_8"
-                android:layout_marginLeft="@dimen/hl_dp_8"
-                android:layout_marginRight="@dimen/hl_dp_8"
-                android:layout_marginBottom="@dimen/hl_dp_8"
-                android:background="#0f000000">
-                <WebView
-                    android:id="@+id/dialog_announcement_webview"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@color/hl_account_trans"/>
-            </LinearLayout>
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/dialog_announcement_recyclerview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
 
         </LinearLayout>
+
+        <!-- 右侧分隔线 -->
+        <View
+            android:id="@+id/dialog_announcement"
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="20dp" />
+
+        <!-- 右侧内容区 -->
+        <LinearLayout
+            android:id="@+id/dialog_announcement_webview_layout"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginLeft="@dimen/hl_dp_4"
+            android:layout_marginRight="@dimen/hl_dp_8"
+            android:layout_marginBottom="@dimen/hl_dp_8"
+            android:layout_weight="2"
+            android:background="#0f000000"
+            android:padding="@dimen/hl_dp_4">
+
+            <WebView
+                android:id="@+id/dialog_announcement_webview"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@color/hl_account_trans" />
+        </LinearLayout>
+
     </LinearLayout>
-    <ImageView
-        android:id="@+id/dialog_announcement_close"
-        android:layout_width="@dimen/hl_dp_26"
-        android:layout_height="@dimen/hl_dp_26"
-        android:layout_alignParentEnd="true"
-        android:layout_marginRight="@dimen/hl_dp_7"
-        android:layout_marginBottom="@dimen/hl_dp_033"
-        android:src="@mipmap/icon_announcement_close"  />
-</RelativeLayout>
+</LinearLayout>
+
+

@@ -19,11 +19,9 @@ import android.text.SpannableStringBuilder;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.text.style.ClickableSpan;
-import android.util.DisplayMetrics;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
-import android.widget.Toast;
 
 import com.access.platform.library.AccessConfigMgr;
 import com.access.platform.library.AccessDataMgr;
@@ -59,9 +57,7 @@ import com.access.platform.library.model.SDKCapabilityType;
 import com.access.platform.library.model.SDKPolicyInfo;
 import com.access.platform.library.model.SDKPolicyType;
 import com.access.platform.library.model.SdkViewFlag;
-import com.access.platform.library.model.ServerInfo;
 import com.access.platform.library.model.UserInfo;
-import com.access.platform.library.model.UserZoneServer;
 import com.access.platform.library.model.WebMode;
 import com.access.platform.library.model.ZoneServerData;
 import com.access.platform.library.model.notify.CoreDataNotify;
@@ -73,8 +69,8 @@ import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
 import com.hoolai.access.open.crash.CrashSightUtils;
-import com.hoolai.access.open.fastaccess.announcement.AnnouncementThemeManager;
 import com.hoolai.access.open.fastaccess.announcement.AnnouncementDialog;
+import com.hoolai.access.open.fastaccess.announcement.AnnouncementThemeManager;
 import com.hoolai.access.open.fastaccess.announcement.PortraitAnnouncementDialog;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityDataInfo;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityType;
@@ -85,7 +81,6 @@ import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.channel.request.ZoneServerInfo;
-import com.hoolai.access.open.fastaccess.channel.result.AnnouncementResult;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.channel.test.TestLoginActivity;
@@ -104,7 +99,6 @@ import com.hoolai.access.open.fastaccess.utils.NetUtils;
 import com.hoolai.access.open.fastaccess.utils.PermissionUtils;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
-import com.hoolai.access.open.fastaccess.utils.ScreenUtils;
 import com.hoolai.access.open.fastaccess.utils.SysUtil;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
@@ -1043,11 +1037,28 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                         }
                     });
                 } else if (executeType == ExecuteType.GE_SDK) {
+                    AnnouncementData data = new AnnouncementData();
+                    data.setAnnouncementCss(announcementData.getAnnouncementCss());
+                    data.setTemplateId(announcementData.getTemplateId());
+                    List<Announcement> infoList = new ArrayList<>();
 
+                    List<Announcement> list = announcementData.getAnnouncementInfo();
+                    if (list != null) {
+                        Logger.i("获取通知公告数量：" + list.size());
+                        for (Announcement a : announcementData.getAnnouncementInfo()) {
+                            String s = "<meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'>" +
+                                    "<style>" +
+                                    "img {max-width:95vw; height:auto;object-fit: contain; border-radius:6px;}" +
+                                    "</style>";
+                            a.setContent(s + a.getContent());
+                            infoList.add(a);
+                        }
+                    }
+                    data.setAnnouncementInfo(infoList);
                     //SDK 公告弹窗实现
                     activity.runOnUiThread(() -> {
                         AnnouncementThemeManager.getInstance().switchTheme("1");
-//                        AnnouncementThemeManager.getInstance().switchTheme(announcementData.getTemplateId());
+//
                         boolean isLandscape = activity.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
                         if (isLandscape) {
                             AnnouncementDialog dialog = new AnnouncementDialog(activity, announcementData);
@@ -1066,55 +1077,56 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                 if (mTopActivity == null) {
                     mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
                 }
-                    if (executeType == ExecuteType.GE_GAME) {
-                        mTopActivity.runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                ZoneServerInfo zoneServerInfo = new ZoneServerInfo();
-                                zoneServerInfo.setZoneInfos(zoneServerData.getZoneInfos());
-                                zoneServerInfo.setUserZoneServers(zoneServerData.getUserZoneServers());
-                                FastSdk.hlGameListener.ZoneServer(zoneServerInfo);
-                            }
-                        });
-                    } else if (executeType == ExecuteType.GE_SDK) {
-//                        mTopActivity.runOnUiThread(() -> {
-//                            List<HLZoneInfo> list = new ArrayList<>();
-//                            //解析我的服务器
-//                            List<UserZoneServer> list0 = zoneServerData.getUserZoneServers();
-//                            if (list0 != null && list0.size() > 0) {
-//                                List<HLServerInfo> userServerList = new ArrayList<>();
-//                                for (UserZoneServer zoneServer : list0) {
-//                                    HLServerInfo serverInfo = new HLServerInfo(zoneServer.getServerId(), zoneServer.getServerName());
-//                                    serverInfo.setLevel(zoneServer.getLevel());
-//                                    serverInfo.setRoleId(zoneServer.getRoleId());
-//                                    serverInfo.setRoleName(zoneServer.getRoleName());
-//                                    serverInfo.setZoneId(zoneServer.getZoneId());
-//                                    serverInfo.setZoneName(zoneServer.getZoneName());
-//                                    userServerList.add(serverInfo);
+                if (executeType == ExecuteType.GE_GAME) {
+                    mTopActivity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            ZoneServerInfo zoneServerInfo = new ZoneServerInfo();
+                            zoneServerInfo.setZoneInfos(zoneServerData.getZoneInfos());
+                            zoneServerInfo.setUserZoneServers(zoneServerData.getUserZoneServers());
+                            zoneServerInfo.setTagServerList(zoneServerData.getTagServerInfo());
+                            FastSdk.hlGameListener.ZoneServer(zoneServerInfo);
+                        }
+                    });
+                } else if (executeType == ExecuteType.GE_SDK) {
+//                    mTopActivity.runOnUiThread(() -> {
+//                        List<HLZoneInfo> list = new ArrayList<>();
+//                        //解析我的服务器
+//                        List<UserZoneServer> list0 = zoneServerData.getUserZoneServers();
+//                        if (list0 != null && list0.size() > 0) {
+//                            List<HLServerInfo> userServerList = new ArrayList<>();
+//                            for (UserZoneServer zoneServer : list0) {
+//                                HLServerInfo serverInfo = new HLServerInfo(zoneServer.getServerId(), zoneServer.getServerName());
+//                                serverInfo.setLevel(zoneServer.getLevel());
+//                                serverInfo.setRoleId(zoneServer.getRoleId());
+//                                serverInfo.setRoleName(zoneServer.getRoleName());
+//                                serverInfo.setZoneId(zoneServer.getZoneId());
+//                                serverInfo.setZoneName(zoneServer.getZoneName());
+//                                userServerList.add(serverInfo);
+//                            }
+//                            HLZoneInfo userZoneInfo = new HLZoneInfo("-1", "我的服务器", userServerList);
+//                            list.add(userZoneInfo);
+//                        }
+//                        //解析推荐服务器
+//                        List<ServerInfo> list1 = zoneServerData.getTagServerInfo();
+//                        HLZoneInfo userZoneInfo = getHLZoneInfo("-2", "推荐服务器", list1);
+//                        if (userZoneInfo != null) {
+//                            list.add(userZoneInfo);
+//                        }
+//                        //解析服务器列表
+//                        List<ZoneInfo> zoneInfos = zoneServerData.getZoneInfos();
+//                        if (zoneInfos != null && zoneInfos.size() > 0) {
+//                            for (ZoneInfo zoneInfo : zoneInfos) {
+//                                HLZoneInfo info = getHLZoneInfo(zoneInfo.getZoneId(), zoneInfo.getZoneName(), zoneInfo.getServerInfos());
+//                                if (info != null) {
+//                                    list.add(info);
 //                                }
-//                                HLZoneInfo userZoneInfo = new HLZoneInfo("-1", "我的服务器", userServerList);
-//                                list.add(userZoneInfo);
 //                            }
-//                            //解析推荐服务器
-//                            List<ServerInfo> list1 = zoneServerData.getTagServerInfo();
-//                            HLZoneInfo userZoneInfo = getHLZoneInfo("-2", "推荐服务器", list1);
-//                            if (userZoneInfo != null) {
-//                                list.add(userZoneInfo);
-//                            }
-//                            //解析服务器列表
-//                            List<ZoneInfo> zoneInfos = zoneServerData.getZoneInfos();
-//                            if (zoneInfos != null && zoneInfos.size() > 0) {
-//                                for (ZoneInfo zoneInfo : zoneInfos) {
-//                                    HLZoneInfo info = getHLZoneInfo(zoneInfo.getZoneId(), zoneInfo.getZoneName(), zoneInfo.getServerInfos());
-//                                    if (info != null) {
-//                                        list.add(info);
-//                                    }
-//                                }
-//                            }
-//                            ServerListDialog dialog = new ServerListDialog(activity, list);
-//                            dialog.show();
-//                        });
-                    }
+//                        }
+//                        ServerListDialog dialog = new ServerListDialog(activity, list);
+//                        dialog.show();
+//                    });
+                }
 
             }
 
@@ -1253,21 +1265,21 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
         }
     }
 
-    /*private HLZoneInfo getHLZoneInfo(String zoneId, String zoneName, List<ServerInfo> list1) {
-        if (list1 != null && list1.size() > 0) {
-            List<HLServerInfo> userServerList = new ArrayList<>();
-            for (ServerInfo serverInfo : list1) {
-                HLServerInfo info = new HLServerInfo(serverInfo.getServerId(), serverInfo.getServerName());
-                info.setLevel(-1);
-                info.setRoleId("");
-                info.setRoleName("");
-                info.setZoneId(serverInfo.getZoneId());
-                info.setZoneName(serverInfo.getZoneName());
-                userServerList.add(info);
-            }
-            return new HLZoneInfo(zoneId, zoneName, userServerList);
-        }
-        return null;
-    }*/
+//    private HLZoneInfo getHLZoneInfo(String zoneId, String zoneName, List<ServerInfo> list1) {
+//        if (list1 != null && list1.size() > 0) {
+//            List<HLServerInfo> userServerList = new ArrayList<>();
+//            for (ServerInfo serverInfo : list1) {
+//                HLServerInfo info = new HLServerInfo(serverInfo.getServerId(), serverInfo.getServerName());
+//                info.setLevel(-1);
+//                info.setRoleId("");
+//                info.setRoleName("");
+//                info.setZoneId(serverInfo.getZoneId());
+//                info.setZoneName(serverInfo.getZoneName());
+//                userServerList.add(info);
+//            }
+//            return new HLZoneInfo(zoneId, zoneName, userServerList);
+//        }
+//        return null;
+//    }
 
 }

@@ -1,9 +1,9 @@
 package com.hoolai.access.open.fastaccess.announcement;
 
 import android.annotation.SuppressLint;
-import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,22 +17,22 @@ import com.hoolai.access.open.fastaccess.channel.result.AnnouncementResult;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+
 /**
  * @author: zyb
- * @desc: 左侧公告列表适配器
+ * @desc: 横屏公告左侧列表适配器
  * @date:
  */
 public class AnnouncementAdapter extends RecyclerView.Adapter<AnnouncementAdapter.MyViewHolder> {
     private final List<AnnouncementResult> data = new ArrayList<>();
     private int selectedPosition = 0;
-    private final Context context;
     private final AnnouncementTheme theme;
 
     private OnItemClickListener onItemClickListener;
 
-    public AnnouncementAdapter(Context context, AnnouncementTheme theme) {
-        this.context = context;
+    public AnnouncementAdapter(AnnouncementTheme theme) {
         this.theme = theme;
     }
 
@@ -46,26 +46,41 @@ public class AnnouncementAdapter extends RecyclerView.Adapter<AnnouncementAdapte
     @SuppressLint("NotifyDataSetChanged")
     @Override
     public void onBindViewHolder(@NonNull AnnouncementAdapter.MyViewHolder holder, @SuppressLint("RecyclerView") int position) {
-//        Typeface titleTypeface = Typeface.createFromAsset(context.getAssets(), "fonts/title.ttf");
-//        holder.tv.setTypeface(titleTypeface);
-        holder.tv.setText(data.get(position).getTitle());
-        if (position == selectedPosition) {
-            int itemColor = theme.getItemSelectColor();
-            if (itemColor !=0){
-                holder.tv.setTextColor(itemColor);
-            }else{
-                holder.tv.setTextColor(theme.getItemColor());
-            }
-            int itemSelectBgColor = theme.getItemSelectBgColor();
-            if (itemSelectBgColor!=0){
-                holder.layoutItem.setBackgroundColor(itemSelectBgColor);
-            }else{
-                holder.layoutItem.setBackgroundColor(theme.getItemBgColor());
-            }
-        } else {
-            holder.tv.setTextColor(theme.getItemColor());
-            holder.layoutItem.setBackgroundColor(Color.parseColor("#00000000"));
+        GradientDrawable drawable = new GradientDrawable();
+        int cornerRadius = 20;
+        int count = getItemCount();
+        float[] radii = new float[8];
+        if (count == 1) {
+            Arrays.fill(radii, cornerRadius);
+        } else if (position == 0) {
+            // 第一个 item：左上+右上圆角
+            radii[0] = cornerRadius;
+            // top-left
+            radii[1] = cornerRadius;
+            radii[2] = cornerRadius;
+            // top-right
+            radii[3] = cornerRadius;
+        } else if (position == count - 1) {
+            // 最后一个 item：左下+右下圆角
+            radii[4] = cornerRadius;
+            // bottom-right
+            radii[5] = cornerRadius;
+            radii[6] = cornerRadius;
+            // bottom-left
+            radii[7] = cornerRadius;
         }
+        drawable.setCornerRadii(radii);
+
+        holder.tv.setText(data.get(position).getTitle());
+        holder.tv.setTextColor(theme.getItemColor());
+        holder.tv.setTypeface(null, Typeface.BOLD);
+
+        if (position == selectedPosition) {
+            drawable.setColor(theme.getItemSelectBgColor());
+        } else {
+            drawable.setColor(Color.parseColor("#00000000"));
+        }
+        holder.layoutItem.setBackground(drawable);
         holder.itemView.setOnClickListener(v -> {
             if (onItemClickListener != null) {
                 selectedPosition = position;
@@ -80,7 +95,7 @@ public class AnnouncementAdapter extends RecyclerView.Adapter<AnnouncementAdapte
         return data.size();
     }
 
-    public class MyViewHolder extends RecyclerView.ViewHolder{
+    public static class MyViewHolder extends RecyclerView.ViewHolder {
 
         TextView tv;
         LinearLayout layoutItem;
@@ -91,14 +106,13 @@ public class AnnouncementAdapter extends RecyclerView.Adapter<AnnouncementAdapte
             layoutItem = itemView.findViewById(ResUtils.getViewId("left_item_layout"));
         }
     }
-    public void addContent(List<AnnouncementResult> list){
+
+    public void addContent(List<AnnouncementResult> list) {
         data.addAll(list);
-        notifyDataSetChanged();
     }
 
     public void setSelectedPosition(int position) {
         this.selectedPosition = position;
-        notifyDataSetChanged();
     }
 
     // Item点击监听接口

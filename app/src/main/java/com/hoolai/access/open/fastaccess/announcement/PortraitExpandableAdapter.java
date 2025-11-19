@@ -2,7 +2,6 @@ package com.hoolai.access.open.fastaccess.announcement;
 
 import android.annotation.SuppressLint;
 import android.graphics.Color;
-import android.os.Build;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
@@ -12,6 +11,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -55,6 +55,14 @@ public class PortraitExpandableAdapter extends RecyclerView.Adapter<PortraitExpa
     @SuppressLint("ClickableViewAccessibility")
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+        ViewGroup.LayoutParams tvParams = holder.titleView.getLayoutParams();
+        ViewGroup.LayoutParams wvParams = holder.webView.getLayoutParams();
+        ViewGroup.MarginLayoutParams wvMarginParams = (ViewGroup.MarginLayoutParams) holder.webView.getLayoutParams();
+        ViewGroup.MarginLayoutParams layoutMarginParams = (ViewGroup.MarginLayoutParams) holder.webViewParentLayout.getLayoutParams();
+        //重新计算webview的高度，列表高度 - 两个按钮高度 - webview的上下margin值 - webview父布局两个向下的margin值
+        wvParams.height = recyclerView.getHeight() - tvParams.height * 2 - wvMarginParams.topMargin
+                - wvMarginParams.bottomMargin - layoutMarginParams.bottomMargin * 2;
+        holder.webView.setLayoutParams(wvParams);
         AnnouncementResult item = list.get(position);
         holder.titleView.setText(item.getTitle());
         // 硬件加速下的透明支持
@@ -74,12 +82,12 @@ public class PortraitExpandableAdapter extends RecyclerView.Adapter<PortraitExpa
             }
             return false;
         });
+        holder.titleView.setTextColor(theme.getItemColor());
         if (item.isExpanded()) {
-            holder.titleView.setTextColor(theme.getItemColor());
-            holder.titleView.setBackgroundColor(theme.getItemBgColor());
+            holder.titleView.setBackgroundColor(theme.getItemSelectBgColor());
             holder.webView.setVisibility(View.VISIBLE);
         } else {
-            holder.titleView.setTextColor(theme.getItemColor());
+
             holder.titleView.setBackgroundColor(theme.getItemBgColor());
             holder.webView.setVisibility(View.GONE);
         }
@@ -126,15 +134,6 @@ public class PortraitExpandableAdapter extends RecyclerView.Adapter<PortraitExpa
         return totalHeight - itemBottomOnScreen;
     }
 
-//    private void smoothToPosition(int position) {
-//        LinearLayoutManager layoutManager = (LinearLayoutManager) recyclerView.getLayoutManager();
-//        int firstVisible = layoutManager.findFirstCompletelyVisibleItemPosition();
-//        int lastVisible = layoutManager.findLastCompletelyVisibleItemPosition();
-//        if (position < firstVisible || position > lastVisible) {
-//            recyclerView.smoothScrollToPosition(position);
-//        }
-//    }
-
     @Override
     public int getItemCount() {
         return list.size();
@@ -143,11 +142,15 @@ public class PortraitExpandableAdapter extends RecyclerView.Adapter<PortraitExpa
     public static class ViewHolder extends RecyclerView.ViewHolder {
         WebView webView;
         HLButton titleView;
+        LinearLayout webViewParentLayout;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             webView = itemView.findViewById(ResUtils.getViewId("item_announcement0_webview"));
             titleView = itemView.findViewById(ResUtils.getViewId("item_announcement0_tv"));
+            webViewParentLayout = itemView.findViewById(ResUtils.getViewId("item_announcement0_webview_layout"));
+
+
             WebSettings settings = webView.getSettings();
             settings.setJavaScriptEnabled(false);
             settings.setLoadWithOverviewMode(true);
