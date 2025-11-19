@@ -2,17 +2,14 @@ package com.hoolai.access.open.fastaccess.announcement;
 
 import android.app.Dialog;
 import android.content.Context;
-import android.content.res.Configuration;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
-import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
@@ -32,7 +29,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.access.platform.library.model.Announcement;
 import com.access.platform.library.model.AnnouncementData;
 import com.access.platform.library.model.CSSProperty;
-import com.hoolai.access.open.R;
 import com.hoolai.access.open.fastaccess.channel.result.AnnouncementResult;
 import com.hoolai.access.open.fastaccess.utils.ColorUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
@@ -40,9 +36,10 @@ import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+
 /**
  * @author: zyb
- * @desc: 联动弹框
+ * @desc: 横屏公告弹框
  * @date:
  */
 public class AnnouncementDialog extends Dialog {
@@ -51,7 +48,6 @@ public class AnnouncementDialog extends Dialog {
     private WebView webView;
     private final AnnouncementTheme theme;
     private int dialogWidth;
-    private int dialogHeight;
 
     public AnnouncementDialog(@NonNull Context context, AnnouncementData announcementData) {
         super(context, ResUtils.getStyleId("GameDialogStyle"));
@@ -60,7 +56,6 @@ public class AnnouncementDialog extends Dialog {
         List<AnnouncementResult> data = new ArrayList<>();
         List<Announcement> list = announcementData.getAnnouncementInfo();
         if (list != null) {
-            Logger.i("获取通知公告数量：" + list.size());
             for (Announcement a : announcementData.getAnnouncementInfo()) {
                 String s = "<meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'>" +
                         "<style>" +
@@ -75,10 +70,11 @@ public class AnnouncementDialog extends Dialog {
         CSSProperty itemTitleCSS = announcementData.getAnnouncementCss().getItemTitle();
         CSSProperty itemDetailCSS = announcementData.getAnnouncementCss().getItemDetail();
         CSSProperty backgroundCSS = announcementData.getAnnouncementCss().getBackground();
+        itemTitleCSS.getWeight();
         theme = new AnnouncementTheme.Builder()
                 .bgStartColor(ColorUtils.parseColor(backgroundCSS.getBackgroundColor()))
                 .bgEndColor(ColorUtils.parseColor(backgroundCSS.getBackgroundColor()))
-                .bgTransparent((int) (255 * backgroundCSS.getTransparent()))
+                .bgTransparent(backgroundCSS.getTransparent())
                 .titleColor(ColorUtils.parseColor(titleCSS.getColor()))
                 .titleSize(titleCSS.getSize())
                 .titleWeight(titleCSS.getWeight())
@@ -86,12 +82,14 @@ public class AnnouncementDialog extends Dialog {
                 .itemSelectColor(ColorUtils.parseColor(itemTitleCSS.getSelectColor()))
                 .itemSize(itemTitleCSS.getSize())
                 .itemWeight(itemTitleCSS.getWeight())
-                .itemBgTransparent((int) (255 * itemTitleCSS.getTransparent()))
+                .itemBgTransparent(itemTitleCSS.getTransparent())
                 .itemBgColor(ColorUtils.parseColor(itemTitleCSS.getBackgroundColor()))
                 .itemSelectBgColor(ColorUtils.parseColor(itemTitleCSS.getSelectBackgroundColor()))
                 .bgImgUrl(backgroundCSS.getBackgroundImg())
                 .itemSelectBgImage(backgroundCSS.getSelectBackgroundImg())
-                .lineColor(ColorUtils.parseColor("#333333"))
+                .lineColor(ColorUtils.parseColor(itemTitleCSS.getColor()))
+                .detailBgColor(ColorUtils.parseColor(itemDetailCSS.getBackgroundColor()))
+                .detailBgTransparent(itemDetailCSS.getTransparent())
                 .build();
         AnnouncementThemeManager.getInstance().addTheme(theme);
         setCancelable(false);
@@ -106,6 +104,7 @@ public class AnnouncementDialog extends Dialog {
         setupView();
         setupRightContent(0, announcements.get(0));
     }
+
     /**
      * 设置固定的宽高尺寸
      */
@@ -119,7 +118,7 @@ public class AnnouncementDialog extends Dialog {
             WindowManager.LayoutParams params = window.getAttributes();
             // 计算固定尺寸
             dialogWidth = (int) (screenWidth * 0.8);
-            dialogHeight = (int) (screenHeight * 1.0);
+            int dialogHeight = (int) (screenHeight * 0.8);
 
             params.width = dialogWidth;
             params.height = dialogHeight;
@@ -131,21 +130,20 @@ public class AnnouncementDialog extends Dialog {
     private void setupView() {
         LinearLayout parentLayout = findViewById(ResUtils.getViewId("dialog_announcement_layout"));
         String bgImgUrl = theme.getBgImgUrl();
+//        String bgImgUrl1 = "https://pic1.zhimg.com/v2-6910e3f88a5484360fe2fdf877d716d1_r.jpg";
+//        String bgImgUrl2 = "/storage/emulated/0/0.jpg";
         if (TextUtils.isEmpty(bgImgUrl)) {
             GradientDrawable drawable = new GradientDrawable();
             drawable.setCornerRadius(20);
             drawable.setGradientType(GradientDrawable.RADIAL_GRADIENT);
             drawable.setGradientRadius(800);
-            drawable.setColors(new int[]{ theme.getBgStartColor(), theme.getBgEndColor()});
-//            drawable.setGradientCenter(0.5f, 0.5f);
+            drawable.setColors(new int[]{theme.getBgStartColor(), theme.getBgEndColor()});
+            drawable.setAlpha((int) (255 * theme.getBgTransparent()));
             parentLayout.setBackground(drawable);
         } else {
-//            Bitmap bitmap = BitmapFactory.decodeResource(context.getResources(), ResUtils.getMipmapId("dialog_bg"));
-////            ImageLoader loader = new ImageLoader();
-////            Bitmap bitmap2 = loader.loadLocalImg("/storage/emulated/0/DCIM/Screenshots/Screenshot_20251111_104813_73GR.jpg", dialogWidth, dialogHeight);
-//            parentLayout.setBackground(new RoundBitmap(bitmap, 20));
-            ImageLoader loader = new ImageLoader();
-            loader.loadOnlineImg(bgImgUrl, new ImageLoader.OnBitmapLoadedListener() {
+            Logger.i("弹框的宽度：" + dialogWidth);
+            AnnouncementImageLoader loader = new AnnouncementImageLoader();
+            loader.loadImg(bgImgUrl, dialogWidth, new AnnouncementImageLoader.OnBitmapLoadedListener() {
                 @Override
                 public void onBitmapLoaded(Bitmap bitmap) {
                     parentLayout.setBackground(new RoundBitmap(bitmap, 20));
@@ -153,23 +151,24 @@ public class AnnouncementDialog extends Dialog {
 
                 @Override
                 public void onFailure(Exception e) {
-                    Logger.i("setting bgImage error!");
+                    Logger.i("setting bgImage error! \n" + e.getMessage());
                 }
             });
         }
 
-        GradientDrawable drawable = new GradientDrawable();
-        drawable.setCornerRadius(20);
-        drawable.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        drawable.setGradientRadius(800);
-        drawable.setColors(new int[]{ theme.getBgStartColor(), theme.getBgEndColor()});
-        drawable.setAlpha(theme.getBgTransparent());
-        parentLayout.setBackground(drawable);
-
         RecyclerView leftRecyclerView = findViewById(ResUtils.getViewId("dialog_announcement_recyclerview"));
         leftRecyclerView.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
 
+        LinearLayout webViewLayout = findViewById(ResUtils.getViewId("dialog_announcement_webview_layout"));
+//        webViewLayout.setBackgroundColor(theme.getDetailBgColor());
+        GradientDrawable drawable2 = new GradientDrawable();
+        drawable2.setColors(new int[]{theme.getDetailBgColor(), theme.getDetailBgColor()});
+        drawable2.setAlpha((int) (255 * theme.getDetailBgTransparent()));
+        drawable2.setCornerRadius(20);
+        webViewLayout.setBackground(drawable2);
+
         webView = findViewById(ResUtils.getViewId("dialog_announcement_webview"));
+
         WebSettings settings = webView.getSettings();
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
@@ -192,20 +191,16 @@ public class AnnouncementDialog extends Dialog {
         });
         webView.setBackgroundColor(Color.TRANSPARENT);
         webView.setBackgroundResource(android.R.color.transparent);
-        webView.setBackgroundColor(Color.TRANSPARENT);
-        webView.setBackgroundResource(android.R.color.transparent);
 
         TextView titleView = findViewById(ResUtils.getViewId("dialog_announcement_title"));
-
-//        Typeface titleTypeface = Typeface.createFromAsset(context.getAssets(), "fonts/title.ttf");
-//        titleView.setTypeface(titleTypeface);
         titleView.setTextColor(theme.getTitleColor());
+        titleView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, theme.getTitleSize());
 
         View lineView = findViewById(ResUtils.getViewId("dialog_announcement"));
-        lineView.setBackgroundColor(theme.getLineColor());
+        lineView.setBackgroundColor(theme.getItemBgColor());
 
         ImageView btnClose = findViewById(ResUtils.getViewId("dialog_announcement_close"));
-        btnClose.setColorFilter(theme.getBgStartColor(), PorterDuff.Mode.SRC_IN);
+        btnClose.setColorFilter(theme.getItemColor(), PorterDuff.Mode.SRC_IN);
         btnClose.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -214,19 +209,22 @@ public class AnnouncementDialog extends Dialog {
         });
 
         // 设置列表适配器
-        AnnouncementAdapter adapter = new AnnouncementAdapter(context, theme);
+        AnnouncementAdapter adapter = new AnnouncementAdapter(theme);
         adapter.addContent(announcements);
         // 设置分割线
         AnnouncementDividerDecoration divider = new AnnouncementDividerDecoration.Builder(getContext())
-                .setLineColor(theme.getLineColor()).build();
-        divider.setOnDividerClickListener(new AnnouncementDividerDecoration.OnDividerClickListener() {
-            @Override
-            public void onDividerClick(int position) {
-//                Logger.i("点击了位置：" + position);
-            }
-        });
+                .setLineColor(theme.getItemColor())
+                .setShadowColor(theme.getItemBgColor(), theme.getItemBgColor())
+                .setLineHeight(1).build();
+
         leftRecyclerView.addItemDecoration(divider);
         leftRecyclerView.setAdapter(adapter);
+        GradientDrawable leftRecyclerViewDrawable = new GradientDrawable();
+        leftRecyclerViewDrawable.setCornerRadius(20);
+        leftRecyclerViewDrawable.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        leftRecyclerViewDrawable.setGradientRadius(800);
+        leftRecyclerViewDrawable.setColors(new int[]{theme.getItemBgColor(), theme.getItemBgColor()});
+        leftRecyclerView.setBackground(leftRecyclerViewDrawable);
         adapter.setSelectedPosition(0);
         adapter.setOnItemClickListener(new AnnouncementAdapter.OnItemClickListener() {
             @Override

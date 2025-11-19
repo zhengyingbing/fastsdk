@@ -15,11 +15,11 @@
         android:gravity="center_vertical"
         android:text="1"/>
     <LinearLayout
+        android:id="@+id/item_announcement0_webview_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/hl_dp_8"
-        android:orientation="vertical"
-        android:background="#0f000000">
+        android:layout_marginBottom="@dimen/hl_dp_12"
+        android:orientation="vertical">
         <WebView
             android:id="@+id/item_announcement0_webview"
             android:layout_width="match_parent"

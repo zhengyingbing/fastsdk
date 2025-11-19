@@ -172,7 +172,7 @@ public class FastSdk {
      * @return true支持 false 不支持，预埋接口判断
      */
     public static Boolean SupportGameCapability() {
-        return false;
+        return true;
     }
 
     /**

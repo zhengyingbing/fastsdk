@@ -6,6 +6,7 @@ import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
 import java.util.HashMap;
 import java.util.Map;
+
 /**
  * @author: zyb
  * @desc: 公告主题管理器
@@ -17,7 +18,8 @@ public class AnnouncementThemeManager {
     private Map<String, AnnouncementTheme> themes = new HashMap<>();
 
     // 私有构造器
-    private AnnouncementThemeManager() {}
+    private AnnouncementThemeManager() {
+    }
 
     // 获取单例实例
     public static synchronized AnnouncementThemeManager getInstance() {
@@ -29,8 +31,6 @@ public class AnnouncementThemeManager {
 
     public void initializeThemes(Context context) {
         themes.put("1", createTheme("1"));
-//        themes.put("2", createTheme(context, "2"));
-//        themes.put("3", createTheme(context, "3"));
         // 添加更多主题...
         currentTheme = themes.get("1");
     }

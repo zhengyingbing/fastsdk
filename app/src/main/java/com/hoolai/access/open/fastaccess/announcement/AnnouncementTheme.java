@@ -17,7 +17,7 @@ public class AnnouncementTheme {
     private @ColorInt int bgStartColor;
     private @ColorInt int bgEndColor;
     private String bgImgUrl;
-    private int bgTransparent;
+    private float bgTransparent;
 
     // 顶部标题
     private @ColorInt int titleColor;
@@ -32,7 +32,7 @@ public class AnnouncementTheme {
     // item按钮
     private @ColorInt int itemBgColor;
     private String itemBgImgUrl;
-    private int itemBgTransparent;
+    private float itemBgTransparent;
 
     // item选中设置
     private @ColorInt int itemSelectColor;
@@ -41,7 +41,9 @@ public class AnnouncementTheme {
 
     // 分割线颜色
     private @ColorInt int lineColor;
-
+    // webview父布局背景色
+    private @ColorInt int detailBgColor;
+    private float detailBgTransparent;
 
     private AnnouncementTheme(Builder builder) {
         this.bgStartColor = builder.bgStartColor;
@@ -61,6 +63,8 @@ public class AnnouncementTheme {
         this.itemSelectBgColor = builder.itemSelectBgColor;
         this.itemSelectBgImg = builder.itemSelectBgImage;
         this.lineColor = builder.lineColor;
+        this.detailBgColor = builder.detailBgColor;
+        this.detailBgTransparent = builder.detailBgTransparent;
     }
 
     public int getBgStartColor() {
@@ -75,7 +79,7 @@ public class AnnouncementTheme {
         return bgImgUrl;
     }
 
-    public int getBgTransparent() {
+    public float getBgTransparent() {
         return bgTransparent;
     }
 
@@ -111,7 +115,7 @@ public class AnnouncementTheme {
         return itemBgImgUrl;
     }
 
-    public int getItemBgTransparent() {
+    public float getItemBgTransparent() {
         return itemBgTransparent;
     }
 
@@ -131,13 +135,21 @@ public class AnnouncementTheme {
         return lineColor;
     }
 
+    public int getDetailBgColor() {
+        return detailBgColor;
+    }
+
+    public float getDetailBgTransparent() {
+        return detailBgTransparent;
+    }
+
     public static class Builder {
 
         // 容器背景
         private @ColorInt int bgStartColor = ResUtils.getColorId("hl_announcement_bg_start_1");
         private @ColorInt int bgEndColor = ResUtils.getColorId("hl_announcement_bg_end_1");
         private String bgImgUrl;
-        private int bgTransparent = 255;
+        private float bgTransparent = 0.5f;
 
         // 顶部标题
         private @ColorInt int titleColor = ResUtils.getColorId("hl_announcement_text_2");
@@ -152,7 +164,7 @@ public class AnnouncementTheme {
         // item按钮
         private @ColorInt int itemBgColor = ResUtils.getColorId("hl_announcement_menu_selected_2");
         private String itemBgImgUrl;
-        private int itemBgTransparent = 255;
+        private float itemBgTransparent = 0.5f;
 
         // item选中颜色
         private @ColorInt int itemSelectColor;
@@ -162,6 +174,8 @@ public class AnnouncementTheme {
         // 分割线颜色
         private @ColorInt int lineColor = ResUtils.getColorId("hl_announcement_line_1");
 
+        private @ColorInt int detailBgColor;
+        private float detailBgTransparent = 0.5f;
 
         @SuppressLint("ResourceAsColor")
         public Builder bgStartColor(@ColorInt int bgStartColor) {
@@ -185,7 +199,7 @@ public class AnnouncementTheme {
             return this;
         }
 
-        public Builder bgTransparent(int trans) {
+        public Builder bgTransparent(float trans) {
             this.bgTransparent = trans;
             return this;
         }
@@ -230,7 +244,7 @@ public class AnnouncementTheme {
             return this;
         }
 
-        public Builder itemBgTransparent(int trans) {
+        public Builder itemBgTransparent(float trans) {
             this.itemBgTransparent = trans;
             return this;
         }
@@ -252,9 +266,22 @@ public class AnnouncementTheme {
 
         public Builder lineColor(@ColorInt int lineColor) {
             if (lineColor == 0) {
-                lineColor = Color.parseColor("8F8888");
+                lineColor = Color.parseColor("#8F8888");
             }
             this.lineColor = lineColor;
+            return this;
+        }
+
+        public Builder detailBgColor(@ColorInt int bgColor) {
+            if (bgColor == 0) {
+                lineColor = Color.parseColor("#8F8888");
+            }
+            this.detailBgColor = bgColor;
+            return this;
+        }
+
+        public Builder detailBgTransparent(float bgTransparent) {
+            this.detailBgTransparent = bgTransparent;
             return this;
         }
 

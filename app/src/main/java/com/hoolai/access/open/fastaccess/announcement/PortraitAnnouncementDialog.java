@@ -4,19 +4,14 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.graphics.Color;
 import android.graphics.PorterDuff;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
-import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
-import android.webkit.WebView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -26,7 +21,6 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.access.platform.library.model.Announcement;
-import com.access.platform.library.model.AnnouncementCSS;
 import com.access.platform.library.model.AnnouncementData;
 import com.access.platform.library.model.CSSProperty;
 import com.hoolai.access.open.fastaccess.channel.result.AnnouncementResult;
@@ -57,7 +51,6 @@ public class PortraitAnnouncementDialog extends Dialog {
         List<AnnouncementResult> data = new ArrayList<>();
         List<Announcement> list = announcementData.getAnnouncementInfo();
         if (list != null) {
-            Logger.i("获取通知公告数量：" + list.size());
             for (Announcement a : announcementData.getAnnouncementInfo()) {
                 String s = "<meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'>" +
                         "<style>" +
@@ -75,7 +68,7 @@ public class PortraitAnnouncementDialog extends Dialog {
         theme = new AnnouncementTheme.Builder()
                 .bgStartColor(ColorUtils.parseColor(backgroundCSS.getBackgroundColor()))
                 .bgEndColor(ColorUtils.parseColor(backgroundCSS.getBackgroundColor()))
-                .bgTransparent((int) (255 * backgroundCSS.getTransparent()))
+                .bgTransparent(backgroundCSS.getTransparent())
                 .titleColor(ColorUtils.parseColor(titleCSS.getColor()))
                 .titleSize(titleCSS.getSize())
                 .titleWeight(titleCSS.getWeight())
@@ -83,12 +76,14 @@ public class PortraitAnnouncementDialog extends Dialog {
                 .itemSelectColor(ColorUtils.parseColor(itemTitleCSS.getSelectColor()))
                 .itemSize(itemTitleCSS.getSize())
                 .itemWeight(itemTitleCSS.getWeight())
-                .itemBgTransparent((int) (255 * itemTitleCSS.getTransparent()))
+                .itemBgTransparent(itemTitleCSS.getTransparent())
                 .itemBgColor(ColorUtils.parseColor(itemTitleCSS.getBackgroundColor()))
                 .itemSelectBgColor(ColorUtils.parseColor(itemTitleCSS.getSelectBackgroundColor()))
-                .itemSelectBgImage(itemTitleCSS.getSelectBackgroundImg())
-                .lineColor(ColorUtils.parseColor("#333333"))
                 .bgImgUrl(backgroundCSS.getBackgroundImg())
+                .itemSelectBgImage(backgroundCSS.getSelectBackgroundImg())
+                .lineColor(ColorUtils.parseColor(itemTitleCSS.getColor()))
+                .detailBgColor(ColorUtils.parseColor(itemDetailCSS.getBackgroundColor()))
+                .detailBgTransparent(itemDetailCSS.getTransparent())
                 .build();
         AnnouncementThemeManager.getInstance().addTheme(theme);
         setCancelable(false);
@@ -102,6 +97,7 @@ public class PortraitAnnouncementDialog extends Dialog {
         setFixedSize();
         setupView();
     }
+
     /**
      * 设置固定的宽高尺寸
      */
@@ -109,14 +105,12 @@ public class PortraitAnnouncementDialog extends Dialog {
         DisplayMetrics displayMetrics = context.getResources().getDisplayMetrics();
         int screenWidth = displayMetrics.widthPixels;
         int screenHeight = displayMetrics.heightPixels;
-        boolean isLandscape = context.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-
         Window window = getWindow();
         if (window != null) {
             WindowManager.LayoutParams params = window.getAttributes();
             // 计算固定尺寸
-            dialogWidth = screenWidth;
-            dialogHeight = (int) (screenHeight * 0.7);
+            dialogWidth = (int) (screenWidth * 0.9);
+            dialogHeight = (int) (screenHeight * 0.6);
 
             params.width = dialogWidth;
             params.height = dialogHeight;
@@ -131,8 +125,8 @@ public class PortraitAnnouncementDialog extends Dialog {
         drawable.setCornerRadius(20);
         drawable.setGradientType(GradientDrawable.RADIAL_GRADIENT);
         drawable.setGradientRadius(800);
-        drawable.setColors(new int[]{ theme.getBgStartColor(), theme.getBgEndColor()});
-        drawable.setAlpha(theme.getBgTransparent());
+        drawable.setColors(new int[]{theme.getBgStartColor(), theme.getBgEndColor()});
+        drawable.setAlpha((int) (255 * theme.getBgTransparent()));
         parentLayout.setBackground(drawable);
 
         String bgImgUrl = theme.getBgImgUrl();
@@ -141,7 +135,7 @@ public class PortraitAnnouncementDialog extends Dialog {
             drawable1.setCornerRadius(20);
             drawable1.setGradientType(GradientDrawable.RADIAL_GRADIENT);
             drawable1.setGradientRadius(800);
-            drawable1.setColors(new int[]{ theme.getBgStartColor(), theme.getBgEndColor()});
+            drawable1.setColors(new int[]{theme.getBgStartColor(), theme.getBgEndColor()});
 //            drawable.setGradientCenter(0.5f, 0.5f);
             parentLayout.setBackground(drawable1);
         } else {
@@ -149,8 +143,8 @@ public class PortraitAnnouncementDialog extends Dialog {
 ////            ImageLoader loader = new ImageLoader();
 ////            Bitmap bitmap2 = loader.loadLocalImg("/storage/emulated/0/DCIM/Screenshots/Screenshot_20251111_104813_73GR.jpg", dialogWidth, dialogHeight);
 //            parentLayout.setBackground(new RoundBitmap(bitmap, 20));
-            ImageLoader loader = new ImageLoader();
-            loader.loadOnlineImg(bgImgUrl, new ImageLoader.OnBitmapLoadedListener() {
+            AnnouncementImageLoader loader = new AnnouncementImageLoader();
+            loader.loadImg(bgImgUrl, 1000, new AnnouncementImageLoader.OnBitmapLoadedListener() {
                 @Override
                 public void onBitmapLoaded(Bitmap bitmap) {
                     parentLayout.setBackground(new RoundBitmap(bitmap, 20));
@@ -167,15 +161,15 @@ public class PortraitAnnouncementDialog extends Dialog {
         recyclerView.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
         PortraitExpandableAdapter adapter = new PortraitExpandableAdapter(theme);
         recyclerView.setAdapter(adapter);
+        recyclerView.smoothScrollToPosition(1);
         adapter.setData(announcements);
 
         TextView titleView = findViewById(ResUtils.getViewId("dialog_announcement0_title"));
         titleView.setTextColor(theme.getTitleColor());
-
+        titleView.setTextSize(theme.getTitleSize());
 
         ImageView btnClose = findViewById(ResUtils.getViewId("dialog_announcement0_close"));
-        btnClose.setColorFilter(theme.getBgStartColor(), PorterDuff.Mode.SRC_IN);
-//        btnClose.setColorFilter(theme.getMenuSelectedColor(), PorterDuff.Mode.SRC_IN);
+        btnClose.setColorFilter(theme.getItemColor(), PorterDuff.Mode.SRC_IN);
         btnClose.setOnClickListener(v -> dismiss());
 
 
