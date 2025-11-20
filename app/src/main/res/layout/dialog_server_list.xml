@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/dialog_server_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/hl_account_trans"
+    android:orientation="horizontal"
+    android:paddingTop="@dimen/hl_dp_10"
+    android:paddingEnd="@dimen/hl_dp_10"
+    android:paddingBottom="@dimen/hl_dp_10">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical">
+        <!-- 左侧列表 -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/dialog_server_left_recyclerview"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginLeft="@dimen/hl_dp_12"
+        android:layout_weight="2"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/dialog_server_top_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/dialog_server_top_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="最近登录"
+                android:textSize="@dimen/hl_sp_16"
+                android:textStyle="bold" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/dialog_server_right_top_recyclerview"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/hl_dp_40" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/dialog_server_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="服务器列表"
+            android:textSize="@dimen/hl_sp_16"
+            android:textStyle="bold" />
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/dialog_server_right_recyclerview"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_horizontal" />
+
+        <View
+            android:id="@+id/dialog_server"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_margin="@dimen/hl_dp_4"
+            android:background="@color/hl_grey_66" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RelativeLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1">
+                <!-- 左上角按钮 -->
+                <com.hoolai.access.open.fastaccess.zoneserver.HLServerButton
+                    android:id="@+id/button_top_left"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/hl_dp_20"
+                    app:serverIconLeft="@mipmap/icon_zone_server"
+                    app:serverImgSize="12"
+                    app:serverText="流畅"
+                    app:serverTextColor="@color/hl_zoneserver_white"
+                    app:serverTextSize="10" />
+
+                <!-- 右上角按钮 -->
+                <com.hoolai.access.open.fastaccess.zoneserver.HLServerButton
+                    android:id="@+id/button_top_right"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/hl_dp_20"
+                    android:layout_toEndOf="@id/button_top_left"
+                    app:serverIconLeft="@mipmap/icon_zone_server"
+                    app:serverImgSize="12"
+                    app:serverText="拥挤"
+                    app:serverTextColor="@color/hl_zoneserver_white"
+                    app:serverTextSize="10" />
+
+                <!-- 左下角按钮 -->
+                <com.hoolai.access.open.fastaccess.zoneserver.HLServerButton
+                    android:id="@+id/button_bottom_left"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/hl_dp_20"
+                    android:layout_below="@id/button_top_right"
+                    app:serverIconLeft="@mipmap/icon_zone_server"
+                    app:serverImgSize="12"
+                    app:serverText="繁忙"
+                    app:serverTextColor="@color/hl_zoneserver_white"
+                    app:serverTextSize="10" />
+
+                <!-- 右下角按钮 -->
+                <com.hoolai.access.open.fastaccess.zoneserver.HLServerButton
+                    android:id="@+id/button_bottom_right"
+                    android:layout_width="wrap_content"
+                    android:layout_height="@dimen/hl_dp_20"
+                    android:layout_below="@id/button_top_right"
+                    android:layout_toEndOf="@id/button_bottom_left"
+                    app:serverIconLeft="@mipmap/icon_zone_server"
+                    app:serverImgSize="12"
+                    app:serverText="维护"
+                    app:serverTextColor="@color/hl_zoneserver_white"
+                    app:serverTextSize="10" />
+            </RelativeLayout>
+
+            <Button
+                android:id="@+id/dialog_server_start"
+                android:layout_width="@dimen/hl_dp_100"
+                android:layout_height="@dimen/hl_dp_42"
+                android:layout_gravity="center_vertical|right"
+                android:text="开始游戏" />
+        </LinearLayout>
+
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="blue_light">#E0EFF7</color>
+
+    <color name="hl_server_bg_start">#54588A</color>
+    <color name="hl_server_bg_end">#CEC39B</color>
+    <color name="hl_server_line">#F5E7B7</color>
+
+    <color name="hl_zoneserver_white">#efefef</color>
+    <color name="hl_zoneserver_red">#D71E06</color>
+    <color name="hl_zoneserver_grey">#DADADA</color>
+    <color name="hl_zoneserver_yellow">#F3D662</color>
+    <color name="hl_zoneserver_green">#0F9A32</color>
+
+    <color name="hl_zoneserver_bg_start">#1B1B1B</color>
+    <color name="hl_zoneserver_bg_end">#6C6C6C</color>
+    <color name="hl_zone_text">#efefef</color>
+    <color name="hl_zone_bg">#575A70</color>
+    <color name="hl_server_title">#efefef</color>
+    <color name="hl_server_text">#efefef</color>
+    <color name="hl_role_text">#efefef</color>
+    <color name="hl_zone_button_bg_start">#E8D7A3</color>
+    <color name="hl_zone_button_bg_end">#FFF5D5</color>
+    <color name="hl_zone_button_text">#020202</color>
+</resources>
