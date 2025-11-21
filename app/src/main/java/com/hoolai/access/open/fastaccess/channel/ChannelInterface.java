@@ -18,6 +18,8 @@ import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
+import com.hoolai.access.open.fastaccess.zoneserver.HLServerInfo;
+
 import java.util.Map;
 
 /**
@@ -106,4 +108,6 @@ public interface ChannelInterface {
     void GameCapability(GameCapabilityType capabilityType);
 
     void SDKPolicyCapability(SDKPolicyType policyType);
+
+    void StartGame(HLServerInfo policyType);
 }

@@ -36,6 +36,7 @@ import com.access.platform.library.model.SDKCapabilityType;
 import com.access.platform.library.model.SDKPolicyType;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
+import com.access.platform.library.model.UserZoneServer;
 import com.access.platform.library.model.WebMode;
 import com.access.platform.library.model.notify.CoreDataNotify;
 import com.access.platform.library.model.notify.CorePayNotify;
@@ -76,6 +77,7 @@ import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
+import com.hoolai.access.open.fastaccess.zoneserver.HLServerInfo;
 import com.meituan.robust.PatchExecutor;
 
 import java.util.ArrayList;
@@ -458,6 +460,10 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 activity.runOnUiThread(() -> {
                     LoadingManager.hide();
                 });
+
+            }
+            @Override
+            public void PopGameToast(String message) {
 
             }
         });
@@ -886,5 +892,19 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
     @Override
     public void SDKPolicyCapability(SDKPolicyType policyType) {
         AccessOptionMgr.optionInstance().SDKCapability(SDKCapabilityType.SC_POLICY, policyType);
+    }
+
+    @Override
+    public void StartGame(HLServerInfo serverInfo) {
+        UserZoneServer zoneServer = new UserZoneServer();
+        zoneServer.setZoneId(serverInfo.getZoneId());
+        zoneServer.setZoneName(serverInfo.getZoneName());
+        zoneServer.setServerId(serverInfo.getServerId());
+        zoneServer.setServerName(serverInfo.getServerName());
+        zoneServer.setRoleId(serverInfo.getRoleId());
+        zoneServer.setRoleName(serverInfo.getRoleName());
+        zoneServer.setLevel(serverInfo.getLevel());
+
+        AccessOptionMgr.optionInstance().StartGame(zoneServer);
     }
 }

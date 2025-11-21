@@ -58,6 +58,7 @@ import com.access.platform.library.model.SDKPolicyInfo;
 import com.access.platform.library.model.SDKPolicyType;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
+import com.access.platform.library.model.UserZoneServer;
 import com.access.platform.library.model.WebMode;
 import com.access.platform.library.model.ZoneServerData;
 import com.access.platform.library.model.notify.CoreDataNotify;
@@ -109,6 +110,7 @@ import com.hoolai.access.open.fastaccess.view.HLAgreementDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
 import com.hoolai.access.open.fastaccess.view.ReportDialog;
 import com.hoolai.access.open.fastaccess.webview.HLBrowserActivity;
+import com.hoolai.access.open.fastaccess.zoneserver.HLServerInfo;
 import com.meituan.robust.PatchExecutor;
 
 import java.io.File;
@@ -758,6 +760,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                 });
 
             }
+
+            @Override
+            public void PopGameToast(String message) {
+
+            }
         });
 
         //初始化回调
@@ -1141,6 +1148,17 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                     }
                 });
             }
+
+            @Override
+            public void StartGame(UserZoneServer userZoneServer) {
+                mTopActivity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        FastSdk.hlGameListener.StartGame(userZoneServer);
+                    }
+                });
+
+            }
         });
     }
 
@@ -1246,6 +1264,19 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
     @Override
     public void SDKPolicyCapability(SDKPolicyType policyType) {
         AccessOptionMgr.optionInstance().SDKCapability(SDKCapabilityType.SC_POLICY, policyType);
+    }
+
+    @Override
+    public void StartGame(HLServerInfo serverInfo) {
+        UserZoneServer zoneServer = new UserZoneServer();
+        zoneServer.setZoneId(serverInfo.getZoneId());
+        zoneServer.setZoneName(serverInfo.getZoneName());
+        zoneServer.setServerId(serverInfo.getServerId());
+        zoneServer.setServerName(serverInfo.getServerName());
+        zoneServer.setRoleId(serverInfo.getRoleId());
+        zoneServer.setRoleName(serverInfo.getRoleName());
+        zoneServer.setLevel(serverInfo.getLevel());
+        AccessOptionMgr.optionInstance().StartGame(zoneServer);
     }
 
     protected void initCrashSight(Context context) {

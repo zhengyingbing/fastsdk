@@ -32,6 +32,7 @@ import com.access.platform.library.model.PayType;
 import com.access.platform.library.model.SDKPolicyInfo;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
+import com.access.platform.library.model.UserZoneServer;
 import com.access.platform.library.model.ZoneServerData;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.announcement.AnnouncementDialog;
@@ -690,5 +691,9 @@ public abstract class AbstractChannelInterfaceImpl {
                 FastSdk.hlGameListener.Policy(sdkPolicyInfo);
             }
         });
+    }
+
+    public void startGame(UserZoneServer userZoneServer) {
+        FastSdk.hlGameListener.StartGame(userZoneServer);
     }
 }
