@@ -68,6 +68,7 @@ public class GameActivity extends Activity {
     private ScrollView scrollView;
     private LinearLayout linearLayout;
     private int gameId = 0;
+    private int roleLevel;
 
     private HLServerInfo hlServerInfo;
     @Override
@@ -338,7 +339,6 @@ public class GameActivity extends Activity {
 
             @Override
             public void ZoneServer(ZoneServerInfo zoneServerInfo) {
-
                 ToastUtils.showToast("游戏收到打开区服列表通知", Toast.LENGTH_LONG);
                 GameActivity.this.runOnUiThread(() -> {
                     Logger.i("=======================我的服务器===========================");
@@ -380,26 +380,36 @@ public class GameActivity extends Activity {
                             }
                         }
                     }
+                    // 弹框显示区服列表
                     ServerListDialog dialog = new ServerListDialog(GameActivity.this, list);
                     dialog.setClickListener(new ServerListDialog.ClickListener() {
                         @Override
                         public void enterGame(HLServerInfo serverInfo) {
-//                            if (TextUtils.isEmpty(serverInfo.getRoleName())) {
-//
-//                            }
-                            CreateRoleDialog dialog = new CreateRoleDialog(GameActivity.this, new CreateRoleDialog.ItemClickListener() {
-
-                                @Override
-                                public void onItemClick(String id, String name, String level) {
-                                    serverInfo.setRoleId(id);
-                                    serverInfo.setRoleName(name);
-                                    serverInfo.setLevel(Integer.parseInt(level));
-                                }
-                            });
-                            dialog.show();
                             sb.append("选中了区服：\n" + serverInfo);
-                            refreshView();
-                            hlServerInfo = serverInfo;
+                            if (TextUtils.isEmpty(serverInfo.getRoleName())) {
+                                CreateRoleDialog dialog = new CreateRoleDialog(GameActivity.this, new CreateRoleDialog.ItemClickListener() {
+
+                                    @Override
+                                    public void onItemClick(String id, String name, String level) {
+                                        serverInfo.setRoleId(id);
+                                        serverInfo.setRoleName(name);
+                                        serverInfo.setLevel(Integer.parseInt(level));
+                                        hlServerInfo = serverInfo;
+                                        roleLevel = serverInfo.getLevel();
+                                        Logger.i("上报进服");
+                                        isEnterGame = true;
+                                        sendPlayRoleInfo(EventType.EnterServer);
+                                    }
+                                });
+                                dialog.show();
+                            } else {
+                                refreshView();
+                                hlServerInfo = serverInfo;
+                                roleLevel = serverInfo.getLevel();
+                                Logger.i("上报进服");
+                                isEnterGame = true;
+                                sendPlayRoleInfo(EventType.EnterServer);
+                            }
                         }
                     });
                     dialog.show();
@@ -564,6 +574,8 @@ public class GameActivity extends Activity {
             return;
         }
         Logger.i("上报升级");
+        roleLevel = roleLevel + 1;
+        hlServerInfo.setLevel(roleLevel);
         sendPlayRoleInfo(EventType.LevelUp);
     }
 
@@ -700,6 +712,7 @@ public class GameActivity extends Activity {
                 info.setServerId(serverInfo.getServerId());
                 info.setServerName(serverInfo.getServerName());
                 info.setServerStatus(serverInfo.getStatus().name());
+                info.setServerTag(serverInfo.getTags().get(0).getTagName());
                 info.setZoneId(zoneId);
                 info.setZoneName(zoneName);
                 userServerList.add(info);

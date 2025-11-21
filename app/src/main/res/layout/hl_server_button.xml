@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.hoolai.access.open.fastaccess.view.RoundLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/item_server_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:id="@+id/item_server_layout"
-    android:gravity="center"
+    app:roundCornerRadius="@dimen/hl_dp_4"
     android:orientation="vertical"
     android:paddingLeft="@dimen/hl_dp_8">
     <LinearLayout
@@ -18,26 +19,35 @@
             android:src="@mipmap/icon_zone_server"/>
         <TextView
             android:id="@+id/hl_server_name"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:gravity="center_vertical"
             android:maxLines="1"
-            android:layout_marginStart="@dimen/hl_dp_4"
             android:layout_toEndOf="@+id/hl_server_iv"
             android:layout_alignTop="@+id/hl_server_iv"
             android:layout_alignBottom="@+id/hl_server_iv"
             android:textColor="@color/blue_default"
             android:textSize="@dimen/hl_sp_12"
             android:text="123124"/>
+        <TextView
+            android:id="@+id/hl_server_status"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:paddingLeft="@dimen/hl_dp_5"
+            android:paddingRight="@dimen/hl_dp_5"
+            android:gravity="center"
+            android:textColor="@color/hl_white_ff"
+            android:textSize="@dimen/hl_sp_10"/>
     </LinearLayout>
 
     <TextView
         android:id="@+id/hl_server_role"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/hl_dp_4"
         android:layout_marginLeft="@dimen/hl_dp_30"
         android:maxLines="1"
         android:textColor="@color/blue_default"
         android:textSize="@dimen/hl_sp_10"/>
-</LinearLayout>
+</com.hoolai.access.open.fastaccess.view.RoundLinearLayout>

@@ -6,8 +6,10 @@ public class HLServerInfo {
 
     private String serverId;
     private String serverName;
-    //流程，拥挤，繁忙，维护
+    // 正常，维护
     private String serverStatus = "";
+    // 推荐，火爆，爆满
+    private String serverTag = "";
     private String url;
     private int level = -1;
     private String roleId;
@@ -117,12 +119,21 @@ public class HLServerInfo {
         isMaintain = maintain;
     }
 
+    public String getServerTag() {
+        return serverTag;
+    }
+
+    public void setServerTag(String serverTag) {
+        this.serverTag = serverTag;
+    }
+
     @Override
     public String toString() {
         return "HLServerInfo{" +
                 "serverId='" + serverId + '\'' +
                 ", serverName='" + serverName + '\'' +
                 ", serverStatus='" + serverStatus + '\'' +
+                ", serverTag='" + serverTag + '\'' +
                 ", url='" + url + '\'' +
                 ", level=" + level +
                 ", roleId='" + roleId + '\'' +

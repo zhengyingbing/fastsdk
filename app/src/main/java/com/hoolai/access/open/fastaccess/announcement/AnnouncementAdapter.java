@@ -3,7 +3,6 @@ package com.hoolai.access.open.fastaccess.announcement;
 import android.annotation.SuppressLint;
 import android.graphics.Color;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,7 +16,6 @@ import com.hoolai.access.open.fastaccess.channel.result.AnnouncementResult;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -46,41 +44,14 @@ public class AnnouncementAdapter extends RecyclerView.Adapter<AnnouncementAdapte
     @SuppressLint("NotifyDataSetChanged")
     @Override
     public void onBindViewHolder(@NonNull AnnouncementAdapter.MyViewHolder holder, @SuppressLint("RecyclerView") int position) {
-        GradientDrawable drawable = new GradientDrawable();
-        int cornerRadius = 20;
-        int count = getItemCount();
-        float[] radii = new float[8];
-        if (count == 1) {
-            Arrays.fill(radii, cornerRadius);
-        } else if (position == 0) {
-            // 第一个 item：左上+右上圆角
-            radii[0] = cornerRadius;
-            // top-left
-            radii[1] = cornerRadius;
-            radii[2] = cornerRadius;
-            // top-right
-            radii[3] = cornerRadius;
-        } else if (position == count - 1) {
-            // 最后一个 item：左下+右下圆角
-            radii[4] = cornerRadius;
-            // bottom-right
-            radii[5] = cornerRadius;
-            radii[6] = cornerRadius;
-            // bottom-left
-            radii[7] = cornerRadius;
-        }
-        drawable.setCornerRadii(radii);
-
         holder.tv.setText(data.get(position).getTitle());
         holder.tv.setTextColor(theme.getItemColor());
         holder.tv.setTypeface(null, Typeface.BOLD);
-
         if (position == selectedPosition) {
-            drawable.setColor(theme.getItemSelectBgColor());
+            holder.layoutItem.setBackgroundColor(theme.getItemSelectBgColor());
         } else {
-            drawable.setColor(Color.parseColor("#00000000"));
+            holder.layoutItem.setBackgroundColor(Color.parseColor("#00000000"));
         }
-        holder.layoutItem.setBackground(drawable);
         holder.itemView.setOnClickListener(v -> {
             if (onItemClickListener != null) {
                 selectedPosition = position;

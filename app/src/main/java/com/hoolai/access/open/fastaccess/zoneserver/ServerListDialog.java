@@ -117,15 +117,8 @@ public class ServerListDialog extends Dialog {
         }
 //        leftRecyclerView.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
 
-
         TextView titleView = findViewById(ResUtils.getViewId("dialog_server_title"));
         titleView.setTextColor(Color.parseColor("#eeeeee"));
-//        Typeface titleTypeface = Typeface.createFromAsset(context.getAssets(), "fonts/title.ttf");
-//        titleView.setTypeface(titleTypeface);
-//        titleView.setTextColor(ContextCompat.getColor(context, theme.getTextColor()));
-
-//        View lineView = findViewById(ResUtils.getViewId("dialog_announcement"));
-//        lineView.setBackgroundColor(ContextCompat.getColor(context, theme.getLineColor()));
 
         Button startGame = findViewById(ResUtils.getViewId("dialog_server_start"));
 
@@ -154,15 +147,17 @@ public class ServerListDialog extends Dialog {
 //        lastServerItem.setLeftImgSize(ScreenUtils.dp2px(context, 10));
 //        lastServerItem.setBackgroundColor(theme.getBgEndColor());
 
-
         HLServerButton topLeftBtn = findViewById(ResUtils.getViewId("button_top_left"));
         HLServerButton topRightBtn = findViewById(ResUtils.getViewId("button_top_right"));
         HLServerButton bottomLeftBtn = findViewById(ResUtils.getViewId("button_bottom_left"));
         HLServerButton bottomRightBtn = findViewById(ResUtils.getViewId("button_bottom_right"));
-        topLeftBtn.setServerTextColor(Color.parseColor("#eeeeee"));
-        topRightBtn.setServerTextColor(Color.parseColor("#eeeeee"));
-        bottomLeftBtn.setServerTextColor(Color.parseColor("#eeeeee"));
-        bottomRightBtn.setServerTextColor(Color.parseColor("#eeeeee"));
+        HLServerButton[] serverButtons = {topLeftBtn, topRightBtn, bottomLeftBtn, bottomRightBtn};
+        for (HLServerButton serverButton : serverButtons) {
+            serverButton.setServerTextColor(Color.parseColor("#eeeeee"));
+            serverButton.hideStatus();
+//            serverButton.setLeftImgSize(ScreenUtils.dp2px(context, 8));
+//            serverButton.setServerTextSize(2);
+        }
         topLeftBtn.setColorFilter(ContextCompat.getColor(context, ResUtils.getColorId("hl_zoneserver_green")));
         topRightBtn.setColorFilter(ContextCompat.getColor(context, ResUtils.getColorId("hl_zoneserver_yellow")));
         bottomLeftBtn.setColorFilter(ContextCompat.getColor(context, ResUtils.getColorId("hl_zoneserver_red")));
@@ -177,6 +172,19 @@ public class ServerListDialog extends Dialog {
         });
         // 右侧最近登录列表
         ServerRightAdapter rightTopAdapter = new ServerRightAdapter(context);
+        if (zoneInfoList.size() == 0) {
+            Logger.i("大区数据为空");
+            return;
+        }
+        List<HLServerInfo> serverInfoList = zoneInfoList.get(0).getServerInfoList();
+        if (serverInfoList == null) {
+            Logger.i("服务器数据为空");
+            return;
+        }
+        if (serverInfoList.size() == 0) {
+            Logger.i("服务器数据为空");
+            return;
+        }
         HLServerInfo serverInfo = zoneInfoList.get(0).getServerInfoList().get(0);
         List<HLServerInfo> list = new ArrayList<>();
         list.add(serverInfo);

@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<com.hoolai.access.open.fastaccess.view.RoundLinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/dialog_announcement_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layout_below="@+id/dialog_announcement_close"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    app:roundCornerRadius="@dimen/hl_dp_10"
+    tools:ignore="MissingDefaultResource">
 
     <RelativeLayout
         android:layout_width="match_parent"
@@ -36,21 +39,22 @@
         android:orientation="horizontal">
 
         <!-- 左侧列表 -->
-        <LinearLayout
+        <com.hoolai.access.open.fastaccess.view.RoundLinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginLeft="@dimen/hl_dp_8"
             android:layout_marginRight="@dimen/hl_dp_4"
+            android:layout_marginBottom="@dimen/hl_dp_4"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:paddingBottom="@dimen/hl_dp_10">
+            app:roundCornerRadius="@dimen/hl_dp_10">
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/dialog_announcement_recyclerview"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent" />
 
-        </LinearLayout>
+        </com.hoolai.access.open.fastaccess.view.RoundLinearLayout>
 
         <!-- 右侧分隔线 -->
         <View
@@ -80,6 +84,6 @@
         </LinearLayout>
 
     </LinearLayout>
-</LinearLayout>
+</com.hoolai.access.open.fastaccess.view.RoundLinearLayout>
 
 
