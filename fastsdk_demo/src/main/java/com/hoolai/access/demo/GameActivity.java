@@ -398,7 +398,7 @@ public class GameActivity extends Activity {
                                         roleLevel = serverInfo.getLevel();
                                         Logger.i("上报进服");
                                         isEnterGame = true;
-                                        sendPlayRoleInfo(EventType.EnterServer);
+                                        FastSdk.startGame(serverInfo);
                                     }
                                 });
                                 dialog.show();
@@ -408,12 +408,17 @@ public class GameActivity extends Activity {
                                 roleLevel = serverInfo.getLevel();
                                 Logger.i("上报进服");
                                 isEnterGame = true;
-                                sendPlayRoleInfo(EventType.EnterServer);
+                                FastSdk.startGame(serverInfo);
                             }
                         }
                     });
                     dialog.show();
                 });
+            }
+
+            @Override
+            public void StartGame(UserZoneServer uzs) {
+                sendPlayRoleInfo(EventType.EnterServer);
             }
 
             @Override

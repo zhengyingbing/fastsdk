@@ -11,6 +11,7 @@ import android.os.Bundle;
 
 import com.access.platform.library.model.GameCapabilityType;
 import com.access.platform.library.model.SDKPolicyType;
+import com.access.platform.library.model.UserZoneServer;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityDataInfo;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityType;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
@@ -29,6 +30,7 @@ import com.hoolai.access.open.fastaccess.share.HLShareType;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.utils.ViewUtils;
+import com.hoolai.access.open.fastaccess.zoneserver.HLServerInfo;
 
 import java.util.Arrays;
 import java.util.Map;
@@ -420,5 +422,14 @@ public class FastSdk {
     public static void accessParticipate(AccessActivityType activityType, AccessActivityDataInfo activityDataType) {
         Logger.data(TAG, "accessParticipate type:" + activityType.getDesc() + " info:" + activityDataType.toString());
         getChannelInterface().accessParticipate(activityType, activityDataType);
+    }
+
+    public static void startGame(HLServerInfo serverInfo) {
+        Logger.data(TAG, "StartGame");
+        getChannelInterface().StartGame(serverInfo);
+    }
+
+    public static boolean SupportStartGame() {
+        return true;
     }
 }
