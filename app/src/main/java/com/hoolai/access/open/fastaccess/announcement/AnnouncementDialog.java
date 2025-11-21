@@ -5,6 +5,7 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -27,12 +28,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.access.platform.library.model.Announcement;
+import com.access.platform.library.model.AnnouncementCSS;
 import com.access.platform.library.model.AnnouncementData;
 import com.access.platform.library.model.CSSProperty;
 import com.hoolai.access.open.fastaccess.channel.result.AnnouncementResult;
 import com.hoolai.access.open.fastaccess.utils.ColorUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
+import com.hoolai.access.open.fastaccess.view.RoundLinearLayout;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -46,17 +49,25 @@ public class AnnouncementDialog extends Dialog {
     private final Context context;
     private final List<AnnouncementResult> announcements;
     private WebView webView;
-    private final AnnouncementTheme theme;
+    private AnnouncementTheme theme = new AnnouncementTheme.Builder().build();
     private int dialogWidth;
 
     public AnnouncementDialog(@NonNull Context context, AnnouncementData announcementData) {
         super(context, ResUtils.getStyleId("GameDialogStyle"));
         this.context = context;
+        if (announcementData == null) {
+            announcements = new ArrayList<>();
+            AnnouncementThemeManager.getInstance().addTheme(theme);
+            dismiss();
+            return;
+        }
+
+
         //SDK 公告弹窗实现
         List<AnnouncementResult> data = new ArrayList<>();
         List<Announcement> list = announcementData.getAnnouncementInfo();
         if (list != null) {
-            for (Announcement a : announcementData.getAnnouncementInfo()) {
+            for (Announcement a : list) {
                 String s = "<meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'>" +
                         "<style>" +
                         "img {max-width:95vw; height:auto;object-fit: contain; border-radius:6px;}" +
@@ -66,31 +77,35 @@ public class AnnouncementDialog extends Dialog {
             }
         }
         this.announcements = data;
-        CSSProperty titleCSS = announcementData.getAnnouncementCss().getTitle();
-        CSSProperty itemTitleCSS = announcementData.getAnnouncementCss().getItemTitle();
-        CSSProperty itemDetailCSS = announcementData.getAnnouncementCss().getItemDetail();
-        CSSProperty backgroundCSS = announcementData.getAnnouncementCss().getBackground();
-        itemTitleCSS.getWeight();
-        theme = new AnnouncementTheme.Builder()
-                .bgStartColor(ColorUtils.parseColor(backgroundCSS.getBackgroundColor()))
-                .bgEndColor(ColorUtils.parseColor(backgroundCSS.getBackgroundColor()))
-                .bgTransparent(backgroundCSS.getTransparent())
-                .titleColor(ColorUtils.parseColor(titleCSS.getColor()))
-                .titleSize(titleCSS.getSize())
-                .titleWeight(titleCSS.getWeight())
-                .itemColor(ColorUtils.parseColor(itemTitleCSS.getColor()))
-                .itemSelectColor(ColorUtils.parseColor(itemTitleCSS.getSelectColor()))
-                .itemSize(itemTitleCSS.getSize())
-                .itemWeight(itemTitleCSS.getWeight())
-                .itemBgTransparent(itemTitleCSS.getTransparent())
-                .itemBgColor(ColorUtils.parseColor(itemTitleCSS.getBackgroundColor()))
-                .itemSelectBgColor(ColorUtils.parseColor(itemTitleCSS.getSelectBackgroundColor()))
-                .bgImgUrl(backgroundCSS.getBackgroundImg())
-                .itemSelectBgImage(backgroundCSS.getSelectBackgroundImg())
-                .lineColor(ColorUtils.parseColor(itemTitleCSS.getColor()))
-                .detailBgColor(ColorUtils.parseColor(itemDetailCSS.getBackgroundColor()))
-                .detailBgTransparent(itemDetailCSS.getTransparent())
-                .build();
+        AnnouncementCSS announcementCSS = announcementData.getAnnouncementCss();
+        if (announcementCSS != null) {
+            CSSProperty titleCSS = announcementCSS.getTitle();
+            CSSProperty itemTitleCSS = announcementCSS.getItemTitle();
+            CSSProperty itemDetailCSS = announcementCSS.getItemDetail();
+            CSSProperty backgroundCSS = announcementCSS.getBackground();
+            itemTitleCSS.getWeight();
+            theme = new AnnouncementTheme.Builder()
+                    .bgStartColor(ColorUtils.parseColor(backgroundCSS.getBackgroundColor()))
+                    .bgEndColor(ColorUtils.parseColor(backgroundCSS.getBackgroundColor()))
+                    .bgTransparent(backgroundCSS.getTransparent())
+                    .titleColor(ColorUtils.parseColor(titleCSS.getColor()))
+                    .titleSize(titleCSS.getSize())
+                    .titleWeight(titleCSS.getWeight())
+                    .itemColor(ColorUtils.parseColor(itemTitleCSS.getColor()))
+                    .itemSelectColor(ColorUtils.parseColor(itemTitleCSS.getSelectColor()))
+                    .itemSize(itemTitleCSS.getSize())
+                    .itemWeight(itemTitleCSS.getWeight())
+                    .itemBgTransparent(itemTitleCSS.getTransparent())
+                    .itemBgColor(ColorUtils.parseColor(itemTitleCSS.getBackgroundColor()))
+                    .itemSelectBgColor(ColorUtils.parseColor(itemTitleCSS.getSelectBackgroundColor()))
+                    .bgImgUrl(backgroundCSS.getBackgroundImg())
+                    .itemSelectBgImage(backgroundCSS.getSelectBackgroundImg())
+                    .lineColor(ColorUtils.parseColor(itemTitleCSS.getColor()))
+                    .detailBgColor(ColorUtils.parseColor(itemDetailCSS.getBackgroundColor()))
+                    .detailBgTransparent(itemDetailCSS.getTransparent())
+                    .build();
+
+        }
         AnnouncementThemeManager.getInstance().addTheme(theme);
         setCancelable(false);
         setCanceledOnTouchOutside(false);
@@ -102,7 +117,9 @@ public class AnnouncementDialog extends Dialog {
         setContentView(ResUtils.getLayoutId("dialog_game_announcement"));
         setFixedSize();
         setupView();
-        setupRightContent(0, announcements.get(0));
+        if (announcements.size() > 0) {
+            setupRightContent(0, announcements.get(0));
+        }
     }
 
     /**
@@ -128,25 +145,28 @@ public class AnnouncementDialog extends Dialog {
     }
 
     private void setupView() {
-        LinearLayout parentLayout = findViewById(ResUtils.getViewId("dialog_announcement_layout"));
+        RoundLinearLayout parentLayout = findViewById(ResUtils.getViewId("dialog_announcement_layout"));
         String bgImgUrl = theme.getBgImgUrl();
 //        String bgImgUrl1 = "https://pic1.zhimg.com/v2-6910e3f88a5484360fe2fdf877d716d1_r.jpg";
 //        String bgImgUrl2 = "/storage/emulated/0/0.jpg";
         if (TextUtils.isEmpty(bgImgUrl)) {
-            GradientDrawable drawable = new GradientDrawable();
-            drawable.setCornerRadius(20);
-            drawable.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-            drawable.setGradientRadius(800);
-            drawable.setColors(new int[]{theme.getBgStartColor(), theme.getBgEndColor()});
-            drawable.setAlpha((int) (255 * theme.getBgTransparent()));
-            parentLayout.setBackground(drawable);
+//            GradientDrawable drawable = new GradientDrawable();
+//            drawable.setCornerRadius(20);
+//            drawable.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+//            drawable.setGradientRadius(800);
+//            drawable.setColors(new int[]{theme.getBgStartColor(), theme.getBgEndColor()});
+//            drawable.setAlpha((int) (255 * theme.getBgTransparent()));
+//            parentLayout.setBackground(drawable);
+            parentLayout.setBackgroundColor(theme.getBgStartColor());
+            parentLayout.setAlpha((int) (255 * theme.getBgTransparent()));
         } else {
             Logger.i("弹框的宽度：" + dialogWidth);
             AnnouncementImageLoader loader = new AnnouncementImageLoader();
             loader.loadImg(bgImgUrl, dialogWidth, new AnnouncementImageLoader.OnBitmapLoadedListener() {
                 @Override
                 public void onBitmapLoaded(Bitmap bitmap) {
-                    parentLayout.setBackground(new RoundBitmap(bitmap, 20));
+//                    parentLayout.setBackground(new RoundBitmap(bitmap, 20));
+                    parentLayout.setBackground(new BitmapDrawable(context.getResources(), bitmap));
                 }
 
                 @Override
@@ -219,12 +239,7 @@ public class AnnouncementDialog extends Dialog {
 
         leftRecyclerView.addItemDecoration(divider);
         leftRecyclerView.setAdapter(adapter);
-        GradientDrawable leftRecyclerViewDrawable = new GradientDrawable();
-        leftRecyclerViewDrawable.setCornerRadius(20);
-        leftRecyclerViewDrawable.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        leftRecyclerViewDrawable.setGradientRadius(800);
-        leftRecyclerViewDrawable.setColors(new int[]{theme.getItemBgColor(), theme.getItemBgColor()});
-        leftRecyclerView.setBackground(leftRecyclerViewDrawable);
+        leftRecyclerView.setBackgroundColor(theme.getItemBgColor());
         adapter.setSelectedPosition(0);
         adapter.setOnItemClickListener(new AnnouncementAdapter.OnItemClickListener() {
             @Override
@@ -236,8 +251,8 @@ public class AnnouncementDialog extends Dialog {
     }
 
     private void setupRightContent(int position, AnnouncementResult result) {
-        // 最重要的：启用透明背景开关
-        webView.setLayerType(WebView.LAYER_TYPE_HARDWARE, null); // 硬件加速下的透明支持
+        //启用透明背景开关,硬件加速下的透明支持
+        webView.setLayerType(WebView.LAYER_TYPE_HARDWARE, null);
         webView.loadDataWithBaseURL(null, result.getContent(), "text/html", "UTF-8", null);
     }
 

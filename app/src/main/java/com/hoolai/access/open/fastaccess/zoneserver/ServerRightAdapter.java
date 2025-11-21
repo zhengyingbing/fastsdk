@@ -3,7 +3,7 @@ package com.hoolai.access.open.fastaccess.zoneserver;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,7 +23,7 @@ public class ServerRightAdapter extends RecyclerView.Adapter<ServerRightAdapter.
     private final List<HLServerInfo> data = new ArrayList<>();
     private int selectedPosition = 0;
     private final Context context;
-//    private final Typeface titleTypeface;
+    //    private final Typeface titleTypeface;
     private final int selectedColor;
     private final int normalColor;
     private AnnouncementTheme theme;
@@ -69,22 +69,34 @@ public class ServerRightAdapter extends RecyclerView.Adapter<ServerRightAdapter.
         holder.hlServerButton.setRoleTextColor(Color.parseColor("#eeeeee"));
         holder.hlServerButton.setServerTextColor(Color.parseColor("#eeeeee"));
         holder.hlServerButton.setLeftImgSize(ScreenUtils.dp2px(context, 10));
-        GradientDrawable drawable = new GradientDrawable();
-        drawable.setCornerRadius(10);
-        drawable.setColor(position == selectedPosition ? selectedColor : normalColor);
-        holder.hlServerButton.setBackground(drawable);
+        holder.hlServerButton.setBgColor(position == selectedPosition ? selectedColor : normalColor);
 //        holder.hlServerButton.setBackgroundColor(position == selectedPosition ? selectedColor : normalColor);
-        if (serverInfo.getServerStatus().equals("维护")) {
-            holder.hlServerButton.setColorFilter(ResUtils.getColorId("icon_grey"));
-        } else if (serverInfo.getServerStatus().equals("流畅")) {
-            holder.hlServerButton.setColorFilter(ResUtils.getColorId("icon_green"));
-        } else if (serverInfo.getServerStatus().equals("拥挤")) {
-            holder.hlServerButton.setColorFilter(ResUtils.getColorId("icon_yellow"));
-        } else if (serverInfo.getServerStatus().equals("繁忙")) {
-            holder.hlServerButton.setColorFilter(ResUtils.getColorId("icon_red"));
-        } else {
-            holder.hlServerButton.setColorFilter(ResUtils.getColorId("icon_green"));
+        String tag = serverInfo.getServerTag();
+        holder.hlServerButton.setStatus(tag);
+
+        if (TextUtils.equals(tag, "推荐")) {
+            holder.hlServerButton.setStatusBgColor(Color.parseColor("#15BD18"));
+        } else if (TextUtils.equals(tag, "火爆")) {
+            holder.hlServerButton.setStatusBgColor(Color.parseColor("#ff0000"));
+        } else if (TextUtils.equals(tag, "爆满")) {
+            holder.hlServerButton.setStatusBgColor(Color.parseColor("#A51818"));
+        } else if (TextUtils.equals(tag, "繁忙")) {
+            holder.hlServerButton.setStatusBgColor(Color.parseColor("#ECB937"));
+        } else if (TextUtils.equals(tag, "新服")) {
+            holder.hlServerButton.setStatusBgColor(Color.parseColor("#5288C3"));
         }
+//        holder.hlServerButton.setStatusDrawable(drawable1);
+//        if (TextUtils.equals(serverInfo.getServerStatus(), "维护")) {
+//            holder.hlServerButton.setColorFilter(ResUtils.getColorId("icon_grey"));
+//        } else if (TextUtils.equals(serverInfo.getServerStatus(), "流畅")) {
+//            holder.hlServerButton.setColorFilter(ResUtils.getColorId("icon_green"));
+//        } else if (TextUtils.equals(serverInfo.getServerStatus(), "拥挤")) {
+//            holder.hlServerButton.setColorFilter(ResUtils.getColorId("icon_yellow"));
+//        } else if (TextUtils.equals(serverInfo.getServerStatus(), "繁忙")) {
+//            holder.hlServerButton.setColorFilter(ResUtils.getColorId("icon_red"));
+//        } else {
+//            holder.hlServerButton.setColorFilter(ResUtils.getColorId("icon_green"));
+//        }
 
     }
 
@@ -93,15 +105,17 @@ public class ServerRightAdapter extends RecyclerView.Adapter<ServerRightAdapter.
         return data.size();
     }
 
-    public static class MyViewHolder extends RecyclerView.ViewHolder{
+    public static class MyViewHolder extends RecyclerView.ViewHolder {
 
         HLServerButton hlServerButton;
+
         public MyViewHolder(@NonNull View itemView) {
             super(itemView);
             hlServerButton = itemView.findViewById(ResUtils.getViewId("item_server_button"));
         }
     }
-    public void addContent(List<HLServerInfo> list){
+
+    public void addContent(List<HLServerInfo> list) {
         data.addAll(list);
     }
 

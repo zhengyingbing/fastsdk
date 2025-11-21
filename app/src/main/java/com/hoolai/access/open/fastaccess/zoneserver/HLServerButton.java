@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
+import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,11 +15,13 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.Nullable;
 
 import com.hoolai.access.open.R;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 import com.hoolai.access.open.fastaccess.utils.ScreenUtils;
+import com.hoolai.access.open.fastaccess.view.RoundLinearLayout;
 
 /**
  * @author: zhengyingbing
@@ -27,9 +30,9 @@ import com.hoolai.access.open.fastaccess.utils.ScreenUtils;
  */
 public class HLServerButton extends LinearLayout {
 
-    private View mView;
+    private RoundLinearLayout layoutView;
     private TextView mServerText;
-    private TextView mRoleText;
+    private TextView mRoleText, mStatusText;
     private ImageView leftImgBtn;
     private OnTextClickListener textClickListener;
 
@@ -51,11 +54,12 @@ public class HLServerButton extends LinearLayout {
         LayoutInflater inflater = (LayoutInflater) context
                 .getSystemService(Context.LAYOUT_INFLATER_SERVICE);
 
-        mView = inflater.inflate(ResUtils.getLayoutId("hl_server_button"), this, true);
-        LinearLayout layoutView = mView.findViewById(ResUtils.getViewId("item_server_layout"));
+        View mView = inflater.inflate(ResUtils.getLayoutId("hl_server_button"), this, true);
+        layoutView = mView.findViewById(ResUtils.getViewId("item_server_layout"));
         leftImgBtn = mView.findViewById(ResUtils.getViewId("hl_server_iv"));
         mServerText = mView.findViewById(ResUtils.getViewId("hl_server_name"));
         mRoleText = mView.findViewById(ResUtils.getViewId("hl_server_role"));
+        mStatusText = mView.findViewById(ResUtils.getViewId("hl_server_status"));
 
         TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.HLServerButton);
         String title = typedArray.getString(R.styleable.HLServerButton_serverText);
@@ -83,21 +87,22 @@ public class HLServerButton extends LinearLayout {
         layoutView.setOnClickListener(new OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (null != textClickListener){
+                if (null != textClickListener) {
                     textClickListener.onTextClick();
                 }
             }
         });
     }
 
-    public String getAccountName(){
+    public String getAccountName() {
         return mServerText.getText().toString();
     }
 
-    public interface OnRightImgClickListener{
+    public interface OnRightImgClickListener {
         void onImgClick();
     }
-    public interface OnTextClickListener{
+
+    public interface OnTextClickListener {
         void onTextClick();
     }
 
@@ -105,11 +110,15 @@ public class HLServerButton extends LinearLayout {
         this.textClickListener = textClickListener;
     }
 
-    public void setServerText(String str){
+    public void setServerText(String str) {
         mServerText.setText(str);
     }
 
-    public void setRoleText(String str){
+    public void setServerTextSize(int size) {
+        mServerText.setTextSize(size);
+    }
+
+    public void setRoleText(String str) {
         mRoleText.setText(str);
     }
 
@@ -120,35 +129,54 @@ public class HLServerButton extends LinearLayout {
     public void setServerTextColor(int color) {
         mServerText.setTextColor(color);
     }
-    public void setTypeface(Typeface typeface){
+
+    public void setTypeface(Typeface typeface) {
         mServerText.setTypeface(typeface);
     }
 
-    public void setBackground(int color) {
-        mView.setBackgroundColor(color);
+    public void setBgColor(int color) {
+        layoutView.setBackgroundColor(color);
     }
 
-    public void setLeftImg(int viewId){
-        if (leftImgBtn != null){
+    public void setLeftImg(int viewId) {
+        if (leftImgBtn != null) {
             leftImgBtn.setImageResource(viewId);
         }
     }
 
-    public void setLeftImgSize(int size){
-        if (leftImgBtn != null){
-            ViewGroup.LayoutParams params = leftImgBtn.getLayoutParams();
+    public void setLeftImgSize(int size) {
+        int rightMargin = 10;
+        if (leftImgBtn != null) {
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) leftImgBtn.getLayoutParams();
             params.width = size;
             params.height = size;
+            params.rightMargin = rightMargin;
             leftImgBtn.setLayoutParams(params);
+        }
+        if (mRoleText != null) {
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) mRoleText.getLayoutParams();
+            params.leftMargin = size + rightMargin;
+            mRoleText.setLayoutParams(params);
         }
     }
 
-    public int getViewWidth(){
-        if (mView != null){
-            return mView.getWidth();
+    public void setStatus(String status) {
+        if (TextUtils.isEmpty(status)) {
+            mStatusText.setVisibility(GONE);
+            return;
         }
-        return 0;
+        mStatusText.setText(status);
+        mStatusText.setVisibility(VISIBLE);
     }
+
+    public void setStatusBgColor(@ColorInt int color) {
+        mStatusText.setBackgroundColor(color);
+    }
+
+    public void hideStatus() {
+        mStatusText.setVisibility(GONE);
+    }
+
     public void setColorFilter(int color) {
         leftImgBtn.setColorFilter(color, PorterDuff.Mode.SRC_IN);
     }
