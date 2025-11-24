@@ -137,10 +137,6 @@ public class PortraitAnnouncementDialog extends Dialog {
             parentLayout.setAlpha((int) (255 * theme.getBgTransparent()));
             parentLayout.setBackgroundColor(theme.getBgStartColor());
         } else {
-//            Bitmap bitmap = BitmapFactory.decodeResource(context.getResources(), ResUtils.getMipmapId("dialog_bg"));
-////            ImageLoader loader = new ImageLoader();
-////            Bitmap bitmap2 = loader.loadLocalImg("/storage/emulated/0/DCIM/Screenshots/Screenshot_20251111_104813_73GR.jpg", dialogWidth, dialogHeight);
-//            parentLayout.setBackground(new RoundBitmap(bitmap, 20));
             AnnouncementImageLoader loader = new AnnouncementImageLoader();
             loader.loadImg(bgImgUrl, 1000, new AnnouncementImageLoader.OnBitmapLoadedListener() {
                 @Override
