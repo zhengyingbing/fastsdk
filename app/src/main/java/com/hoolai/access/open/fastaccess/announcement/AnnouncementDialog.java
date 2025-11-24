@@ -147,16 +147,9 @@ public class AnnouncementDialog extends Dialog {
     private void setupView() {
         RoundLinearLayout parentLayout = findViewById(ResUtils.getViewId("dialog_announcement_layout"));
         String bgImgUrl = theme.getBgImgUrl();
-//        String bgImgUrl1 = "https://pic1.zhimg.com/v2-6910e3f88a5484360fe2fdf877d716d1_r.jpg";
-//        String bgImgUrl2 = "/storage/emulated/0/0.jpg";
+//        String bgImgUrl = "https://pic1.zhimg.com/v2-6910e3f88a5484360fe2fdf877d716d1_r.jpg";
+//        String bgImgUrl = "/storage/emulated/0/0.jpg";
         if (TextUtils.isEmpty(bgImgUrl)) {
-//            GradientDrawable drawable = new GradientDrawable();
-//            drawable.setCornerRadius(20);
-//            drawable.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-//            drawable.setGradientRadius(800);
-//            drawable.setColors(new int[]{theme.getBgStartColor(), theme.getBgEndColor()});
-//            drawable.setAlpha((int) (255 * theme.getBgTransparent()));
-//            parentLayout.setBackground(drawable);
             parentLayout.setBackgroundColor(theme.getBgStartColor());
             parentLayout.setAlpha((int) (255 * theme.getBgTransparent()));
         } else {

@@ -17,6 +17,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.hoolai.access.open.fastaccess.channel.result.AnnouncementResult;
+import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 import com.hoolai.access.open.fastaccess.utils.ScreenUtils;
 import com.hoolai.access.open.fastaccess.view.HLButton;
@@ -95,7 +96,9 @@ public class PortraitExpandableAdapter extends RecyclerView.Adapter<PortraitExpa
             expandItem(position);
             int relative = getBottomRelativeByView(holder.titleView);
             int webViewHeight = ScreenUtils.dp2px(v.getContext(), 300);
-            int targetPosition = relative < webViewHeight ? Math.min(position + 1, list.size() - 1) : position + 1;
+//            int targetPosition = relative < webViewHeight ? Math.min(position + 1, list.size() - 1) : position + 1;
+            int targetPosition = Math.min(position + 1, list.size() - 1);
+            Logger.i("relative = " + relative + ", webViewHeight: " + webViewHeight + "， 位置：" + targetPosition);
             recyclerView.smoothScrollToPosition(targetPosition);
             notifyItemChanged(position);
         });
