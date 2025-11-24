@@ -4,10 +4,10 @@ public enum HLShareType {
     /**
      * 微信分享
      */
-    WX_CHAT(0, "微信聊天"),
-    WX_CIRCLE(1, "微信朋友圈"),
-    WX_FAVORITES(4, "微信收藏"),
-    QQ(3, "QQ"),
+    WX_CHAT(1, "微信聊天"),
+    WX_CIRCLE(2, "微信朋友圈"),
+    WX_FAVORITES(3, "微信收藏"),
+    QQ(4, "QQ"),
     FACEBOOK(5, "Facebook"),
     SYSTEM(6, "系统分享");
     private int type;
