@@ -3,6 +3,7 @@ package com.hoolai.access.open.fastaccess.channel;
 import android.app.Activity;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.TextUtils;
@@ -78,6 +79,7 @@ import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
+import com.hoolai.access.open.fastaccess.view.GameToast;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
 import com.hoolai.access.open.fastaccess.zoneserver.HLServerInfo;
 import com.meituan.robust.PatchExecutor;
@@ -466,7 +468,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             }
             @Override
             public void PopGameToast(String message) {
-
+                activity.runOnUiThread(() -> GameToast.show(activity, message, Color.parseColor("#af333333")));
             }
         });
 
@@ -898,15 +900,6 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
 
     @Override
     public void StartGame(HLServerInfo serverInfo) {
-        UserZoneServer zoneServer = new UserZoneServer();
-        zoneServer.setZoneId(serverInfo.getZoneId());
-        zoneServer.setZoneName(serverInfo.getZoneName());
-        zoneServer.setServerId(serverInfo.getServerId());
-        zoneServer.setServerName(serverInfo.getServerName());
-        zoneServer.setRoleId(serverInfo.getRoleId());
-        zoneServer.setRoleName(serverInfo.getRoleName());
-        zoneServer.setLevel(serverInfo.getLevel());
-
-        AccessOptionMgr.optionInstance().StartGame(zoneServer);
+        AccessOptionMgr.optionInstance().StartGame(serverInfo.getZoneId(), serverInfo.getServerId());
     }
 }

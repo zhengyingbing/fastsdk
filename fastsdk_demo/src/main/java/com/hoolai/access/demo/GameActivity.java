@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.content.res.Resources;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -12,6 +13,7 @@ import android.os.Process;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.view.KeyEvent;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -25,10 +27,12 @@ import com.access.platform.library.model.Announcement;
 import com.access.platform.library.model.GameCapabilityType;
 import com.access.platform.library.model.SDKPolicyInfo;
 import com.access.platform.library.model.SDKPolicyType;
+import com.access.platform.library.model.SelectZoneServer;
 import com.access.platform.library.model.ServerInfo;
 import com.access.platform.library.model.TagInfo;
 import com.access.platform.library.model.UserZoneServer;
 import com.access.platform.library.model.ZoneInfo;
+import com.access.platform.library.model.ZoneServerStatus;
 import com.hoolai.access.open.fastaccess.channel.FastSdk;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
@@ -43,12 +47,14 @@ import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
+import com.hoolai.access.open.fastaccess.view.GameToast;
 import com.hoolai.access.open.fastaccess.zoneserver.HLServerInfo;
 import com.hoolai.access.open.fastaccess.zoneserver.HLZoneInfo;
 import com.hoolai.access.open.fastaccess.zoneserver.ServerListDialog;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 
 /**
@@ -61,8 +67,7 @@ public class GameActivity extends Activity {
     private TextView contentTv;
     private LoginResult userResponse;
     private boolean isInit;
-    private int height;
-    private int width;
+
     private boolean isEnterGame;
     private StringBuffer sb = new StringBuffer();
     private ScrollView scrollView;
@@ -71,6 +76,7 @@ public class GameActivity extends Activity {
     private int roleLevel;
 
     private HLServerInfo hlServerInfo;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -85,8 +91,6 @@ public class GameActivity extends Activity {
         linearLayout = findViewById(R.id.main_linearlayout);
         DisplayMetrics displayMetrics = new DisplayMetrics();
         getWindowManager().getDefaultDisplay().getRealMetrics(displayMetrics);
-        this.width = displayMetrics.widthPixels;
-        this.height = displayMetrics.heightPixels;
     }
 
     @Override
@@ -166,14 +170,18 @@ public class GameActivity extends Activity {
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         FastSdk.onConfigurationChanged(this, newConfig, getResources());
-        ViewGroup.LayoutParams layoutParams = getWindow().getDecorView().getLayoutParams();
-        if (layoutParams.width >= layoutParams.height) {
-            layoutParams.width = width;
-            layoutParams.height = height;
-        } else {
-            layoutParams.width = height;
-            layoutParams.height = width;
-        }
+        ViewGroup rootView = (ViewGroup) findViewById(android.R.id.content);
+        // 清空当前布局
+        rootView.removeAllViews();
+        // 加载新的布局
+        LayoutInflater inflater = LayoutInflater.from(this);
+        View newLayout= inflater.inflate(R.layout.activity_main, rootView, false);
+        contentTv = newLayout.findViewById(R.id.main_tv);
+        scrollView = newLayout.findViewById(R.id.main_scrollview);
+        linearLayout = newLayout.findViewById(R.id.main_linearlayout);
+        Logger.i("重新创建view...");
+        rootView.addView(newLayout);
+        refreshView();
         getWindow().onConfigurationChanged(newConfig);
     }
 
@@ -193,13 +201,11 @@ public class GameActivity extends Activity {
             public void onInitSuccess(InitResult result) {
                 gameId = result.getGameId();
                 isInit = true;
-                if (!contentTv.getText().toString().contains("登录成功")) {
+                if (contentTv != null && !contentTv.getText().toString().contains("登录成功")) {
                     sb.append("初始化成功!初始化结果：\n" + result.toString());
                     refreshView();
                 }
                 LogUtil.i("Hoolai sdk初始化成功:");
-                Toast.makeText(GameActivity.this, "初始化成功！", Toast.LENGTH_SHORT).show();
-                //                FastSdk.checkPermission(GameActivity.this, "android.permission.BLUETOOTH_SCAN");
             }
 
             @Override
@@ -334,12 +340,11 @@ public class GameActivity extends Activity {
             @Override
             public void Announcements(List<Announcement> announcementInfo) {
                 int size = announcementInfo.size();
-                ToastUtils.showToast("游戏收到打开公告通知 size:"+size, Toast.LENGTH_LONG);
+                ToastUtils.showToast("游戏收到打开公告通知 size:" + size, Toast.LENGTH_LONG);
             }
 
             @Override
             public void ZoneServer(ZoneServerInfo zoneServerInfo) {
-                ToastUtils.showToast("游戏收到打开区服列表通知", Toast.LENGTH_LONG);
                 GameActivity.this.runOnUiThread(() -> {
                     Logger.i("=======================我的服务器===========================");
                     List<HLZoneInfo> list = new ArrayList<>();
@@ -386,30 +391,17 @@ public class GameActivity extends Activity {
                         @Override
                         public void enterGame(HLServerInfo serverInfo) {
                             sb.append("选中了区服：\n" + serverInfo);
-                            if (TextUtils.isEmpty(serverInfo.getRoleName())) {
-                                CreateRoleDialog dialog = new CreateRoleDialog(GameActivity.this, new CreateRoleDialog.ItemClickListener() {
-
-                                    @Override
-                                    public void onItemClick(String id, String name, String level) {
-                                        serverInfo.setRoleId(id);
-                                        serverInfo.setRoleName(name);
-                                        serverInfo.setLevel(Integer.parseInt(level));
-                                        hlServerInfo = serverInfo;
-                                        roleLevel = serverInfo.getLevel();
-                                        Logger.i("上报进服");
-                                        isEnterGame = true;
-                                        FastSdk.startGame(serverInfo);
-                                    }
-                                });
-                                dialog.show();
-                            } else {
-                                refreshView();
-                                hlServerInfo = serverInfo;
-                                roleLevel = serverInfo.getLevel();
-                                Logger.i("上报进服");
-                                isEnterGame = true;
-                                FastSdk.startGame(serverInfo);
+                            refreshView();
+//                            hlServerInfo = serverInfo;
+                            Logger.i("上报进服：" + serverInfo.toString());
+                            isEnterGame = true;
+                            if (TextUtils.isEmpty(serverInfo.getRoleId())) {
+                                serverInfo.setRoleId(null);
                             }
+                            if (TextUtils.isEmpty(serverInfo.getRoleName())) {
+                                serverInfo.setRoleName(null);
+                            }
+                            FastSdk.startGame(serverInfo);
                         }
                     });
                     dialog.show();
@@ -417,8 +409,26 @@ public class GameActivity extends Activity {
             }
 
             @Override
-            public void StartGame(UserZoneServer uzs) {
-                sendPlayRoleInfo(EventType.EnterServer);
+            public void StartGame(SelectZoneServer zs, List<UserZoneServer> list) {
+                Logger.i("SelectZoneServer: " + zs.toString());
+                CreateRoleDialog dialog = new CreateRoleDialog(GameActivity.this, list, new CreateRoleDialog.ItemClickListener() {
+                    @Override
+                    public void onItemClick(String id, String name, String level) {
+                        hlServerInfo = new HLServerInfo(zs.getServerId(), zs.getServerName());
+
+                        hlServerInfo.setZoneId(zs.getZoneId());
+                        hlServerInfo.setZoneName(zs.getZoneName());
+                        hlServerInfo.setRoleId(id);
+                        hlServerInfo.setRoleName(name);
+                        hlServerInfo.setLevel(Integer.parseInt(level));
+                        roleLevel = Integer.parseInt(level);
+                        Logger.i("上报进服");
+                        isEnterGame = true;
+                        sendPlayRoleInfo(EventType.EnterServer);
+
+                    }
+                });
+                dialog.show();
             }
 
             @Override
@@ -635,7 +645,9 @@ public class GameActivity extends Activity {
 
     private void refreshView() {
         sb.append("\n");
-        contentTv.setText(sb);
+        if (contentTv != null) {
+            contentTv.setText(sb);
+        }
         Handler mHandler = new Handler();
         mHandler.postDelayed(new Runnable() {
             @Override
@@ -717,7 +729,10 @@ public class GameActivity extends Activity {
                 info.setServerId(serverInfo.getServerId());
                 info.setServerName(serverInfo.getServerName());
                 info.setServerStatus(serverInfo.getStatus().name());
-                info.setServerTag(serverInfo.getTags().get(0).getTagName());
+                if (serverInfo.getTags() != null && serverInfo.getTags().size() > 0) {
+                    info.setServerTag(serverInfo.getTags().get(0).getTagName());
+                }
+                info.setMaintain(serverInfo.getStatus() == ZoneServerStatus.ZS_MAINTAIN);
                 info.setZoneId(zoneId);
                 info.setZoneName(zoneName);
                 userServerList.add(info);
@@ -745,6 +760,7 @@ public class GameActivity extends Activity {
                 ", optInfo=" + serverInfo.getOptInfo() +
                 '}';
     }
+
     public String toUserZoneServerString(UserZoneServer serverInfo) {
         return "ZoneServer{" +
                 "zoneId='" + serverInfo.getZoneId() + '\'' +
@@ -756,4 +772,27 @@ public class GameActivity extends Activity {
                 ", level='" + serverInfo.getLevel() + '\'' +
                 '}';
     }
+
+    private String text = "游戏吐司测试";
+    private int textIndex = 0;
+
+    public void gameToast(View v) {
+        if (textIndex < 5) {
+            textIndex += 1;
+            text = text + text;
+        } else {
+            textIndex = 0;
+            text = "游戏吐司测试";
+        }
+        Random random = new Random();
+        int red = random.nextInt(256);
+        int green = random.nextInt(256);
+        int blue = random.nextInt(256);
+
+//        Toast.makeText(this, text, Toast.LENGTH_LONG).show();
+        GameToast.show(this, text, Color.parseColor("#333333"));
+//        GameToast.showLong(this, text, Color.rgb(red, green, blue));
+//        GameToast.showLong(this, text);
+    }
+
 }

@@ -10,8 +10,15 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.access.platform.library.model.UserZoneServer;
+import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
+
+import java.util.List;
 
 public class CreateRoleDialog extends Dialog {
 
@@ -20,11 +27,14 @@ public class CreateRoleDialog extends Dialog {
     private EditText idEt;
     private EditText nameEt;
     private EditText levelEt;
-
-    public CreateRoleDialog(Activity context, CreateRoleDialog.ItemClickListener clickListener) {
+    private RecyclerView recyclerView;
+    private RoleAdapter roleAdapter;
+    private List<UserZoneServer> list;
+    public CreateRoleDialog(Activity context, List<UserZoneServer> list,  CreateRoleDialog.ItemClickListener clickListener) {
         super(context, ResUtils.getStyleId("HlSplashTransparent"));
         this.context = context;
         this.clickListener = clickListener;
+        this.list = list;
     }
 
     @Override
@@ -53,6 +63,20 @@ public class CreateRoleDialog extends Dialog {
         idEt = contentView.findViewById(R.id.activity_main_et_role_id);
         nameEt = contentView.findViewById(R.id.activity_main_et_role_name);
         levelEt = contentView.findViewById(R.id.activity_main_et_role_level);
+        recyclerView = contentView.findViewById(R.id.activity_main_role_recyclerview);
+        recyclerView.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
+        roleAdapter = new RoleAdapter(context, new RoleAdapter.ItemClickListener() {
+            @Override
+            public void onItemClick(UserZoneServer uzs) {
+                Logger.i("点击了：" + uzs.toString());
+                clickListener.onItemClick(uzs.getRoleId(), uzs.getRoleName(), uzs.getLevel() + "");
+                dismiss();
+            }
+        });
+        if (list != null) {
+            roleAdapter.set(list);
+        }
+        recyclerView.setAdapter(roleAdapter);
         Button saveBtn = contentView.findViewById(R.id.activity_main_et_role_save);
         saveBtn.setOnClickListener(new View.OnClickListener() {
             @Override

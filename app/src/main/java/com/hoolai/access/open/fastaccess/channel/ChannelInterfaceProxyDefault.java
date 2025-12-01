@@ -57,6 +57,7 @@ import com.access.platform.library.model.SDKCapabilityType;
 import com.access.platform.library.model.SDKPolicyInfo;
 import com.access.platform.library.model.SDKPolicyType;
 import com.access.platform.library.model.SdkViewFlag;
+import com.access.platform.library.model.SelectZoneServer;
 import com.access.platform.library.model.UserInfo;
 import com.access.platform.library.model.UserZoneServer;
 import com.access.platform.library.model.WebMode;
@@ -69,6 +70,7 @@ import com.access.platform.library.model.notify.CoreUINotify;
 import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
+import com.hoolai.access.open.R;
 import com.hoolai.access.open.crash.CrashSightUtils;
 import com.hoolai.access.open.fastaccess.announcement.AnnouncementDialog;
 import com.hoolai.access.open.fastaccess.announcement.AnnouncementThemeManager;
@@ -106,6 +108,7 @@ import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.utils.VersionUtils;
 import com.hoolai.access.open.fastaccess.utils.ViewUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
+import com.hoolai.access.open.fastaccess.view.GameToast;
 import com.hoolai.access.open.fastaccess.view.HLAgreementDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
 import com.hoolai.access.open.fastaccess.view.ReportDialog;
@@ -763,7 +766,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
 
             @Override
             public void PopGameToast(String message) {
-
+                activity.runOnUiThread(() -> GameToast.show(activity, message, Color.parseColor("#af333333")));
             }
         });
 
@@ -1152,11 +1155,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             }
 
             @Override
-            public void StartGame(UserZoneServer userZoneServer) {
+            public void StartGame(SelectZoneServer zs, List<UserZoneServer> list) {
                 mTopActivity.runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        FastSdk.hlGameListener.StartGame(userZoneServer);
+                        FastSdk.hlGameListener.StartGame(zs, list);
                     }
                 });
 
@@ -1270,15 +1273,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
 
     @Override
     public void StartGame(HLServerInfo serverInfo) {
-        UserZoneServer zoneServer = new UserZoneServer();
-        zoneServer.setZoneId(serverInfo.getZoneId());
-        zoneServer.setZoneName(serverInfo.getZoneName());
-        zoneServer.setServerId(serverInfo.getServerId());
-        zoneServer.setServerName(serverInfo.getServerName());
-        zoneServer.setRoleId(serverInfo.getRoleId());
-        zoneServer.setRoleName(serverInfo.getRoleName());
-        zoneServer.setLevel(serverInfo.getLevel());
-        AccessOptionMgr.optionInstance().StartGame(zoneServer);
+        AccessOptionMgr.optionInstance().StartGame(serverInfo.getZoneId(), serverInfo.getServerId());
     }
 
     protected void initCrashSight(Context context) {

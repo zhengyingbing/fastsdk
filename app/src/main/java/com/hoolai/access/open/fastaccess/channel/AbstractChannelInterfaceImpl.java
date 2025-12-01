@@ -31,6 +31,7 @@ import com.access.platform.library.model.PayInfo;
 import com.access.platform.library.model.PayType;
 import com.access.platform.library.model.SDKPolicyInfo;
 import com.access.platform.library.model.SdkViewFlag;
+import com.access.platform.library.model.SelectZoneServer;
 import com.access.platform.library.model.UserInfo;
 import com.access.platform.library.model.UserZoneServer;
 import com.access.platform.library.model.ZoneServerData;
@@ -695,7 +696,7 @@ public abstract class AbstractChannelInterfaceImpl {
         });
     }
 
-    public void startGame(UserZoneServer userZoneServer) {
-        FastSdk.hlGameListener.StartGame(userZoneServer);
+    public void startGame(SelectZoneServer zs, List<UserZoneServer> list) {
+        FastSdk.hlGameListener.StartGame(zs, list);
     }
 }

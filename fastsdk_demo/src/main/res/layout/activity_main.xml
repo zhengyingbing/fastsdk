@@ -111,6 +111,10 @@
                     style="@style/DemoBtn"
                     android:onClick="exit"
                     android:text="退出" />
+                <Button
+                    style="@style/DemoBtn"
+                    android:onClick="gameToast"
+                    android:text="游戏吐司" />
             </LinearLayout>
 
             <LinearLayout
