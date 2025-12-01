@@ -5,9 +5,12 @@ import android.app.Activity;
 import com.access.platform.library.model.AnnouncementData;
 import com.access.platform.library.model.ExecuteType;
 import com.access.platform.library.model.SDKPolicyInfo;
+import com.access.platform.library.model.SelectZoneServer;
 import com.access.platform.library.model.UserZoneServer;
 import com.access.platform.library.model.ZoneServerData;
 import com.access.platform.library.model.notify.CoreGameNotify;
+
+import java.util.List;
 
 /**
  * @author gaor
@@ -40,7 +43,7 @@ public class GameNotifyBrige implements CoreGameNotify {
     }
 
     @Override
-    public void StartGame(UserZoneServer userZoneServer) {
-        mImpl.startGame(userZoneServer);
+    public void StartGame(SelectZoneServer zs, List<UserZoneServer> list) {
+        mImpl.startGame(zs, list);
     }
 }

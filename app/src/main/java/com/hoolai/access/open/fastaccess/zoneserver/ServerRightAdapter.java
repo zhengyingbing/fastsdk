@@ -72,19 +72,25 @@ public class ServerRightAdapter extends RecyclerView.Adapter<ServerRightAdapter.
         holder.hlServerButton.setBgColor(position == selectedPosition ? selectedColor : normalColor);
 //        holder.hlServerButton.setBackgroundColor(position == selectedPosition ? selectedColor : normalColor);
         String tag = serverInfo.getServerTag();
-        holder.hlServerButton.setStatus(tag);
 
-        if (TextUtils.equals(tag, "推荐")) {
-            holder.hlServerButton.setStatusBgColor(Color.parseColor("#15BD18"));
-        } else if (TextUtils.equals(tag, "火爆")) {
-            holder.hlServerButton.setStatusBgColor(Color.parseColor("#ff0000"));
-        } else if (TextUtils.equals(tag, "爆满")) {
-            holder.hlServerButton.setStatusBgColor(Color.parseColor("#A51818"));
-        } else if (TextUtils.equals(tag, "繁忙")) {
-            holder.hlServerButton.setStatusBgColor(Color.parseColor("#ECB937"));
-        } else if (TextUtils.equals(tag, "新服")) {
-            holder.hlServerButton.setStatusBgColor(Color.parseColor("#5288C3"));
+        if (serverInfo.isMaintain()) {
+            holder.hlServerButton.setStatusBgColor(Color.parseColor("#aaaaaa"));
+            holder.hlServerButton.setStatus("维护");
+        } else {
+            holder.hlServerButton.setStatus(tag);
+            if (TextUtils.equals(tag, "推荐")) {
+                holder.hlServerButton.setStatusBgColor(Color.parseColor("#15BD18"));
+            } else if (TextUtils.equals(tag, "火爆")) {
+                holder.hlServerButton.setStatusBgColor(Color.parseColor("#ff0000"));
+            } else if (TextUtils.equals(tag, "爆满")) {
+                holder.hlServerButton.setStatusBgColor(Color.parseColor("#A51818"));
+            } else if (TextUtils.equals(tag, "繁忙")) {
+                holder.hlServerButton.setStatusBgColor(Color.parseColor("#ECB937"));
+            } else if (TextUtils.equals(tag, "新服")) {
+                holder.hlServerButton.setStatusBgColor(Color.parseColor("#5288C3"));
+            }
         }
+
 //        holder.hlServerButton.setStatusDrawable(drawable1);
 //        if (TextUtils.equals(serverInfo.getServerStatus(), "维护")) {
 //            holder.hlServerButton.setColorFilter(ResUtils.getColorId("icon_grey"));
