@@ -49,10 +49,11 @@
             android:orientation="vertical"
             app:roundCornerRadius="@dimen/hl_dp_6">
 
-            <androidx.recyclerview.widget.RecyclerView
+            <com.hoolai.access.open.fastaccess.view.RoundRecyclerView
                 android:id="@+id/dialog_announcement_recyclerview"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent" />
+                android:layout_height="wrap_content"
+                app:roundCornerRadius="@dimen/hl_dp_6"/>
 
         </com.hoolai.access.open.fastaccess.view.RoundLinearLayout>
 

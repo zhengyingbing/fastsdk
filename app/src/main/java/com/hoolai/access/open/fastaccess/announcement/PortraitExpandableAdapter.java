@@ -24,6 +24,7 @@ import com.hoolai.access.open.fastaccess.view.HLButton;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * @author: zyb
@@ -32,7 +33,7 @@ import java.util.List;
  */
 public class PortraitExpandableAdapter extends RecyclerView.Adapter<PortraitExpandableAdapter.ViewHolder> {
     private List<AnnouncementResult> list = new ArrayList<>();
-    private int selectedPosition = 0;
+    private AtomicInteger selectedPosition = new AtomicInteger(0);
     private final AnnouncementTheme theme;
     private RecyclerView recyclerView;
 
@@ -87,8 +88,8 @@ public class PortraitExpandableAdapter extends RecyclerView.Adapter<PortraitExpa
         if (item.isExpanded()) {
             holder.titleView.setBackgroundColor(theme.getItemSelectBgColor());
             holder.webView.setVisibility(View.VISIBLE);
+            holder.titleView.invalidate();
         } else {
-
             holder.titleView.setBackgroundColor(theme.getItemBgColor());
             holder.webView.setVisibility(View.GONE);
         }
@@ -104,20 +105,19 @@ public class PortraitExpandableAdapter extends RecyclerView.Adapter<PortraitExpa
         });
     }
 
-    private void expandItem(int position) {
-        if (position == selectedPosition) {
-            AnnouncementResult item = list.get(position);
+    private void expandItem(int newPosition) {
+        if (newPosition == selectedPosition.get()) {
+            AnnouncementResult item = list.get(newPosition);
             item.setExpanded(!item.isExpanded());
-            notifyItemChanged(position);
+            notifyItemChanged(newPosition);
         } else {
-            int lastPosition = selectedPosition;
-            selectedPosition = position;
-            AnnouncementResult item0 = list.get(lastPosition);
+            AnnouncementResult item0 = list.get(selectedPosition.get());
             if (item0.isExpanded()) {
                 item0.setExpanded(false);
-                notifyItemChanged(lastPosition);
+                notifyItemChanged(selectedPosition.get());
             }
-            AnnouncementResult item = list.get(position);
+            selectedPosition.set(newPosition);
+            AnnouncementResult item = list.get(newPosition);
             item.setExpanded(true);
         }
     }

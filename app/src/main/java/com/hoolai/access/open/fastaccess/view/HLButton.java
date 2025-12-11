@@ -64,13 +64,16 @@ public class HLButton extends Button {
         normalDrawable = new GradientDrawable();
         normalDrawable.setShape(GradientDrawable.RECTANGLE);
         normalDrawable.setCornerRadius(radius);
-        normalDrawable.setColor(color);
+        if (color != -1) {
+            normalDrawable.setColor(color);
+        }
 
         pressedDrawable = new GradientDrawable();
         pressedDrawable.setShape(GradientDrawable.RECTANGLE);
         pressedDrawable.setCornerRadius(radius);
-        pressedDrawable.setColor(ColorUtils.makeColorDarker(color, 0.8f));
-
+        if (color != -1) {
+            pressedDrawable.setColor(ColorUtils.makeColorDarker(color, 0.8f));
+        }
         setBackground(normalDrawable);
     }
 }

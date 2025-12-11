@@ -36,6 +36,7 @@ import com.hoolai.access.open.fastaccess.utils.ColorUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 import com.hoolai.access.open.fastaccess.view.RoundLinearLayout;
+import com.hoolai.access.open.fastaccess.view.RoundRecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -169,7 +170,7 @@ public class AnnouncementDialog extends Dialog {
             });
         }
 
-        RecyclerView leftRecyclerView = findViewById(ResUtils.getViewId("dialog_announcement_recyclerview"));
+        RoundRecyclerView leftRecyclerView = findViewById(ResUtils.getViewId("dialog_announcement_recyclerview"));
         leftRecyclerView.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
 
         LinearLayout webViewLayout = findViewById(ResUtils.getViewId("dialog_announcement_webview_layout"));
@@ -232,7 +233,6 @@ public class AnnouncementDialog extends Dialog {
 
         leftRecyclerView.addItemDecoration(divider);
         leftRecyclerView.setAdapter(adapter);
-        leftRecyclerView.setBackgroundColor(theme.getItemBgColor());
         adapter.setSelectedPosition(0);
         adapter.setOnItemClickListener(new AnnouncementAdapter.OnItemClickListener() {
             @Override

@@ -129,7 +129,7 @@ public class ColorUtils {
 
     public static int parseColor(String color) {
         if (TextUtils.isEmpty(color)) {
-            return Color.parseColor("#ff0000");
+            return -1;
         }
         return  Color.parseColor(color);
     }

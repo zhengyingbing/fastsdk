@@ -1,11 +1,8 @@
 package com.hoolai.access.open.fastaccess.announcement;
 
 import android.annotation.SuppressLint;
-import android.graphics.Color;
 
 import androidx.annotation.ColorInt;
-
-import com.hoolai.access.open.fastaccess.utils.ResUtils;
 /**
  * @author: zyb
  * @desc: 公告主题实体
@@ -146,23 +143,23 @@ public class AnnouncementTheme {
     public static class Builder {
 
         // 容器背景
-        private @ColorInt int bgStartColor = ResUtils.getColorId("hl_announcement_bg_start_1");
-        private @ColorInt int bgEndColor = ResUtils.getColorId("hl_announcement_bg_end_1");
+        private @ColorInt int bgStartColor = -1;
+        private @ColorInt int bgEndColor = -1;
         private String bgImgUrl;
         private float bgTransparent = 0.5f;
 
         // 顶部标题
-        private @ColorInt int titleColor = ResUtils.getColorId("hl_announcement_text_2");
+        private @ColorInt int titleColor = -1;
         private int titleSize = 14;
         private int titleWeight;
 
         // item标题
-        private @ColorInt int itemColor = ResUtils.getColorId("hl_announcement_text_2");
+        private @ColorInt int itemColor = -1;
         private int itemSize = 10;
         private int itemWeight;
 
         // item按钮
-        private @ColorInt int itemBgColor = ResUtils.getColorId("hl_announcement_menu_selected_2");
+        private @ColorInt int itemBgColor = -1;
         private String itemBgImgUrl;
         private float itemBgTransparent = 0.5f;
 
@@ -172,24 +169,18 @@ public class AnnouncementTheme {
         private String itemSelectBgImage;
 
         // 分割线颜色
-        private @ColorInt int lineColor = ResUtils.getColorId("hl_announcement_line_1");
+        private @ColorInt int lineColor = -1;
 
         private @ColorInt int detailBgColor;
         private float detailBgTransparent = 0.5f;
 
         @SuppressLint("ResourceAsColor")
         public Builder bgStartColor(@ColorInt int bgStartColor) {
-            if (bgStartColor == 0) {
-                bgStartColor = Color.parseColor("000000");
-            }
             this.bgStartColor = bgStartColor;
             return this;
         }
 
         public Builder bgEndColor(@ColorInt int bgEndColor) {
-            if (bgEndColor == 0) {
-                bgEndColor = Color.parseColor("000000");
-            }
             this.bgEndColor = bgEndColor;
             return this;
         }
@@ -265,17 +256,11 @@ public class AnnouncementTheme {
         }
 
         public Builder lineColor(@ColorInt int lineColor) {
-            if (lineColor == 0) {
-                lineColor = Color.parseColor("#8F8888");
-            }
             this.lineColor = lineColor;
             return this;
         }
 
         public Builder detailBgColor(@ColorInt int bgColor) {
-            if (bgColor == 0) {
-                lineColor = Color.parseColor("#8F8888");
-            }
             this.detailBgColor = bgColor;
             return this;
         }
