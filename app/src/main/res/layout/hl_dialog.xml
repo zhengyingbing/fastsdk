@@ -37,9 +37,7 @@
                     android:id="@+id/hl_dialog_content"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:gravity="center"
                     android:lineSpacingMultiplier="1.2"
-                    android:text="消息提示内容"
                     android:textColor="@color/hl_grey_66"
                     android:textSize="14sp" />
             </LinearLayout>
