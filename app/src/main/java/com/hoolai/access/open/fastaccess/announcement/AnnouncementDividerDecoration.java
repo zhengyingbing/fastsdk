@@ -79,7 +79,7 @@ public class AnnouncementDividerDecoration extends RecyclerView.ItemDecoration {
     }
 
     public void handleItemClick(RecyclerView recyclerView, int clickedPosition) {
-        Logger.i("当前位置=" + selectedPosition + ", 点击了Item = " + clickedPosition);
+//        Logger.i("当前位置=" + selectedPosition + ", 点击了Item = " + clickedPosition);
         if (clickedPosition == selectedPosition) {
             clearSelection(true);
         } else {

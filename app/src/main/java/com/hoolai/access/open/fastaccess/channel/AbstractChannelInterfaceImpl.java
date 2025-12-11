@@ -638,7 +638,7 @@ public abstract class AbstractChannelInterfaceImpl {
                     FastSdk.hlGameListener.Announcements(announcementData.getAnnouncementInfo());
                 }
             });
-        } else if (executeType == ExecuteType.GE_SDK) {
+        } else {
             //SDK 公告弹窗实现
             activity.runOnUiThread(new Runnable() {
                 @Override
@@ -654,8 +654,6 @@ public abstract class AbstractChannelInterfaceImpl {
                     }
                 }
             });
-        } else {
-
         }
     }
 

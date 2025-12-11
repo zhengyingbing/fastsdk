@@ -1,7 +1,6 @@
 package com.hoolai.access.open.fastaccess.announcement;
 
 import android.annotation.SuppressLint;
-import android.graphics.Color;
 import android.graphics.Typeface;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,6 +16,7 @@ import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * @author: zyb
@@ -25,7 +25,7 @@ import java.util.List;
  */
 public class AnnouncementAdapter extends RecyclerView.Adapter<AnnouncementAdapter.MyViewHolder> {
     private final List<AnnouncementResult> data = new ArrayList<>();
-    private int selectedPosition = 0;
+    private AtomicInteger selectedPosition = new AtomicInteger(0);
     private final AnnouncementTheme theme;
 
     private OnItemClickListener onItemClickListener;
@@ -33,7 +33,6 @@ public class AnnouncementAdapter extends RecyclerView.Adapter<AnnouncementAdapte
     public AnnouncementAdapter(AnnouncementTheme theme) {
         this.theme = theme;
     }
-
     @NonNull
     @Override
     public AnnouncementAdapter.MyViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -47,15 +46,17 @@ public class AnnouncementAdapter extends RecyclerView.Adapter<AnnouncementAdapte
         holder.tv.setText(data.get(position).getTitle());
         holder.tv.setTextColor(theme.getItemColor());
         holder.tv.setTypeface(null, Typeface.BOLD);
-        if (position == selectedPosition) {
-            holder.layoutItem.setBackgroundColor(theme.getItemSelectBgColor());
+        if (position == selectedPosition.get()) {
+            if (theme.getItemSelectBgColor() != -1) {
+                holder.layoutItem.setBackgroundColor(theme.getItemSelectBgColor());
+            }
         } else {
-            holder.layoutItem.setBackgroundColor(Color.parseColor("#00000000"));
+            holder.layoutItem.setBackgroundColor(theme.getItemBgColor());
         }
         holder.itemView.setOnClickListener(v -> {
             if (onItemClickListener != null) {
-                selectedPosition = position;
-                notifyDataSetChanged(); // 刷新以显示选中效果
+                selectedPosition.set(position);
+                notifyDataSetChanged();
                 onItemClickListener.onItemClick(position, data.get(position));
             }
         });
@@ -83,7 +84,7 @@ public class AnnouncementAdapter extends RecyclerView.Adapter<AnnouncementAdapte
     }
 
     public void setSelectedPosition(int position) {
-        this.selectedPosition = position;
+        this.selectedPosition.set(position);
     }
 
     // Item点击监听接口
