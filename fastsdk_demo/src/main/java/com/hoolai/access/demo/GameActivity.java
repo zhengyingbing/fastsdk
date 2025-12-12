@@ -578,6 +578,13 @@ public class GameActivity extends Activity {
             Toast.makeText(this, "请先登录!", Toast.LENGTH_SHORT).show();
             return;
         }
+        hlServerInfo = new HLServerInfo("2", "服务器2");
+        hlServerInfo.setZoneId("1");
+        hlServerInfo.setZoneName("大区1");
+        hlServerInfo.setRoleId("1231");
+        hlServerInfo.setRoleName("测试用户");
+        hlServerInfo.setLevel(Integer.parseInt("100"));
+        roleLevel = Integer.parseInt("100");
         Logger.i("上报进服");
         isEnterGame = true;
         sendPlayRoleInfo(EventType.EnterServer);

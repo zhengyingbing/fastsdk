@@ -6,14 +6,14 @@ plugins {
 }
 
 android {
-    compileSdkVersion 30
+    compileSdkVersion 31
 
     defaultConfig {
 //        applicationId "com.hdll.ggplayen1"
 //        applicationId "com.hoolai.sdsxszycsgdt"
-        applicationId "com.hoolai.access.demo"
+        applicationId "com.hoolai.seiyaoversee.gg"
         minSdkVersion 21
-        targetSdkVersion 30
+        targetSdkVersion 31
         versionCode 24
         versionName "1.2.4"
 
