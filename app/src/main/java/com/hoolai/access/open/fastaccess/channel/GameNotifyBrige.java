@@ -44,6 +44,6 @@ public class GameNotifyBrige implements CoreGameNotify {
 
     @Override
     public void StartGame(SelectZoneServer zs, List<UserZoneServer> list) {
-        mImpl.startGame(zs, list);
+        mImpl.startGame(mActivity, zs, list);
     }
 }

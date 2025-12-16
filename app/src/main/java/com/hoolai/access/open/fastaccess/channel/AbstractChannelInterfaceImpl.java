@@ -694,7 +694,16 @@ public abstract class AbstractChannelInterfaceImpl {
         });
     }
 
-    public void startGame(SelectZoneServer zs, List<UserZoneServer> list) {
-        FastSdk.hlGameListener.StartGame(zs, list);
+    public void startGame(Activity activity, SelectZoneServer zs, List<UserZoneServer> list) {
+        if (FastSdk.hlGameListener == null) {
+            Logger.e("StartGame Exception. hlGameListener is null.");
+            return;
+        }
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                FastSdk.hlGameListener.StartGame(zs, list);
+            }
+        });
     }
 }
