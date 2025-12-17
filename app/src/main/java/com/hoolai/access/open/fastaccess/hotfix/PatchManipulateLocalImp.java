@@ -8,8 +8,8 @@ import com.access.platform.library.model.PatchInfo;
 import com.hoolai.access.open.fastaccess.utils.FileUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
-import com.meituan.robust.Patch;
-import com.meituan.robust.PatchManipulate;
+import com.hoolai.robust.Patch;
+import com.hoolai.robust.PatchManipulate;
 
 import java.io.File;
 import java.io.FileInputStream;
