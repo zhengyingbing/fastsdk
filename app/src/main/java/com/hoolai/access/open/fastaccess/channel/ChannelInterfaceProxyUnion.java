@@ -80,7 +80,7 @@ import com.hoolai.access.open.fastaccess.view.CommonDialog;
 import com.hoolai.access.open.fastaccess.view.GameToast;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
 import com.hoolai.access.open.fastaccess.zoneserver.HLServerInfo;
-import com.meituan.robust.PatchExecutor;
+import com.hoolai.robust.PatchExecutor;
 
 import java.util.ArrayList;
 import java.util.List;
