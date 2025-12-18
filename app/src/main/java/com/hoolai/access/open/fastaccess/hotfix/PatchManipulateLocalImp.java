@@ -104,7 +104,7 @@ public class PatchManipulateLocalImp extends PatchManipulate {
                 JarEntry entry = entries.nextElement();
                 if (entry.getName().endsWith(".class") &&
                         entry.getName().contains(targetClass + ".class")) {
-                    return entry.getName().replace('/', '.').replace(".class", "");
+                    return entry.getName().replaceAll("[/\\\\]", ".").replace(".class", "");
                 }
             }
         } catch (Exception e) {
