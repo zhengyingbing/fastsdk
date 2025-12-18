@@ -36,6 +36,7 @@ import com.access.platform.library.model.PayType;
 import com.access.platform.library.model.SDKCapabilityType;
 import com.access.platform.library.model.SDKPolicyType;
 import com.access.platform.library.model.SdkViewFlag;
+import com.access.platform.library.model.SystemInfoType;
 import com.access.platform.library.model.UserInfo;
 import com.access.platform.library.model.UserZoneServer;
 import com.access.platform.library.model.WebMode;
@@ -134,6 +135,9 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             initResult.setChannelId(mInitInfo.getChannelId());
             initResult.setGameId(mInitInfo.getGameId());
             initResult.setChannel(mInitInfo.getChannel());
+            Map<String, String> opt = initResult.getOpt();
+            String simulator = AccessFetchMgr.fetchInstance().SystemInfo(SystemInfoType.S_DEVICE, "simulator");
+            opt.put("simulator",simulator);
             mImpl.initSuccess(initResult);
             PlayerInfo playerInfo = new PlayerInfo();
             playerInfo.setClassField("ok");
