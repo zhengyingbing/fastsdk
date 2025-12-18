@@ -58,6 +58,7 @@ import com.access.platform.library.model.SDKPolicyInfo;
 import com.access.platform.library.model.SDKPolicyType;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.SelectZoneServer;
+import com.access.platform.library.model.SystemInfoType;
 import com.access.platform.library.model.UserInfo;
 import com.access.platform.library.model.UserZoneServer;
 import com.access.platform.library.model.WebMode;
@@ -826,6 +827,9 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                         initResult.setChannelId(initInfo.getChannelId());
                         initResult.setGameId(initInfo.getGameId());
                         initResult.setChannel(initInfo.getChannel());
+                        Map<String, String> opt = initResult.getOpt();
+                        String simulator = AccessFetchMgr.fetchInstance().SystemInfo(SystemInfoType.S_DEVICE, "simulator");
+                        opt.put("simulator",simulator);
                         FastSdk.hlSystemListener.onInitSuccess(initResult);
                     }
                 });
