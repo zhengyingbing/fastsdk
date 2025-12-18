@@ -91,111 +91,12 @@ public class GameActivity extends Activity {
         linearLayout = findViewById(R.id.main_linearlayout);
         DisplayMetrics displayMetrics = new DisplayMetrics();
         getWindowManager().getDefaultDisplay().getRealMetrics(displayMetrics);
+
+        setListener();
+        FastSdk.onCreate(GameActivity.this);
     }
 
-    @Override
-    public Resources.Theme getTheme() {
-        Resources.Theme theme = super.getTheme();
-        theme.applyStyle(android.R.style.Theme_NoTitleBar_Fullscreen, true);
-        return theme;
-    }
-
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        FastSdk.onSaveInstanceState(outState);
-    }
-
-    @Override
-    protected void onStart() {
-        super.onStart();
-        FastSdk.onStart(this);
-    }
-
-    @Override
-    protected void onResume() {
-        Logger.i("游戏页面onResume");
-        super.onResume();
-        FastSdk.onResume(this);
-
-    }
-
-    @Override
-    protected void onStop() {
-        super.onStop();
-        FastSdk.onStop(this);
-
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        FastSdk.onPause(this);
-    }
-
-    @Override
-    protected void onRestart() {
-        super.onRestart();
-        Logger.i("游戏页面onRestart");
-        FastSdk.onRestart(this);
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        FastSdk.onDestroy(this);
-    }
-
-    @Override
-    protected void onNewIntent(Intent intent) {
-        super.onNewIntent(intent);
-        FastSdk.onNewIntent(intent);
-        Logger.d("asdasda");
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        FastSdk.onActivityResult(this, requestCode, resultCode, data);
-    }
-
-    @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        FastSdk.onRequestPermissionsResult(requestCode, permissions, grantResults);
-
-    }
-
-    @Override
-    public void onConfigurationChanged(Configuration newConfig) {
-        super.onConfigurationChanged(newConfig);
-        FastSdk.onConfigurationChanged(this, newConfig, getResources());
-        ViewGroup rootView = (ViewGroup) findViewById(android.R.id.content);
-        // 清空当前布局
-        rootView.removeAllViews();
-        // 加载新的布局
-        LayoutInflater inflater = LayoutInflater.from(this);
-        View newLayout= inflater.inflate(R.layout.activity_main, rootView, false);
-        contentTv = newLayout.findViewById(R.id.main_tv);
-        scrollView = newLayout.findViewById(R.id.main_scrollview);
-        linearLayout = newLayout.findViewById(R.id.main_linearlayout);
-        Logger.i("重新创建view...");
-        rootView.addView(newLayout);
-        refreshView();
-        getWindow().onConfigurationChanged(newConfig);
-    }
-
-    @Override
-    public void onBackPressed() {
-//        super.onBackPressed();
-        //如果游戏需要捕获返回事件,请在这里做逻辑判断调用FastSdk.onBackPressed();
-        FastSdk.exit();
-    }
-
-    /**
-     * hoolai sdk初始化,必须放到onCreate中,并且在主线程中调用
-     */
-    public void init(View view) {
+    private void setListener() {
         FastSdk.hlSystemListener = new HLSystemListener() {
             @Override
             public void onInitSuccess(InitResult result) {
@@ -390,11 +291,13 @@ public class GameActivity extends Activity {
                     dialog.setClickListener(new ServerListDialog.ClickListener() {
                         @Override
                         public void enterGame(HLServerInfo serverInfo) {
+                            if (serverInfo == null) {
+                                ToastUtils.toast("demo: 未选中区服");
+                                dialog.dismiss();
+                                return;
+                            }
                             sb.append("选中了区服：\n" + serverInfo);
                             refreshView();
-//                            hlServerInfo = serverInfo;
-                            Logger.i("上报进服：" + serverInfo.toString());
-                            isEnterGame = true;
                             if (TextUtils.isEmpty(serverInfo.getRoleId())) {
                                 serverInfo.setRoleId(null);
                             }
@@ -425,7 +328,6 @@ public class GameActivity extends Activity {
                         Logger.i("上报进服");
                         isEnterGame = true;
                         sendPlayRoleInfo(EventType.EnterServer);
-
                     }
                 });
                 dialog.show();
@@ -449,7 +351,114 @@ public class GameActivity extends Activity {
                 ToastUtils.showToast("游戏收到合规关闭通知", Toast.LENGTH_LONG);
             }
         };
-        FastSdk.onCreate(GameActivity.this);
+    }
+
+    @Override
+    public Resources.Theme getTheme() {
+        Resources.Theme theme = super.getTheme();
+        theme.applyStyle(android.R.style.Theme_NoTitleBar_Fullscreen, true);
+        return theme;
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        FastSdk.onSaveInstanceState(outState);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        FastSdk.onStart(this);
+    }
+
+    @Override
+    protected void onResume() {
+        Logger.i("游戏页面onResume");
+        super.onResume();
+        FastSdk.onResume(this);
+
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        FastSdk.onStop(this);
+
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        FastSdk.onPause(this);
+    }
+
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        Logger.i("游戏页面onRestart");
+        FastSdk.onRestart(this);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        FastSdk.onDestroy(this);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        FastSdk.onNewIntent(intent);
+        Logger.d("asdasda");
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        FastSdk.onActivityResult(this, requestCode, resultCode, data);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        FastSdk.onRequestPermissionsResult(requestCode, permissions, grantResults);
+
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        FastSdk.onConfigurationChanged(this, newConfig, getResources());
+        ViewGroup rootView = (ViewGroup) findViewById(android.R.id.content);
+        // 清空当前布局
+        rootView.removeAllViews();
+        // 加载新的布局
+        LayoutInflater inflater = LayoutInflater.from(this);
+        View newLayout= inflater.inflate(R.layout.activity_main, rootView, false);
+        contentTv = newLayout.findViewById(R.id.main_tv);
+        scrollView = newLayout.findViewById(R.id.main_scrollview);
+        linearLayout = newLayout.findViewById(R.id.main_linearlayout);
+        Logger.i("重新创建view...");
+        rootView.addView(newLayout);
+        refreshView();
+        getWindow().onConfigurationChanged(newConfig);
+    }
+
+    @Override
+    public void onBackPressed() {
+//        super.onBackPressed();
+        //如果游戏需要捕获返回事件,请在这里做逻辑判断调用FastSdk.onBackPressed();
+        FastSdk.exit();
+    }
+
+    /**
+     * hoolai sdk初始化,必须放到onCreate中,并且在主线程中调用
+     */
+    public void init(View view) {
+        if (!isInit) {
+            FastSdk.onCreate(GameActivity.this);
+        }
     }
 
     //=========================以下是模拟游戏调用,都是必接接口========================================
@@ -578,6 +587,14 @@ public class GameActivity extends Activity {
             Toast.makeText(this, "请先登录!", Toast.LENGTH_SHORT).show();
             return;
         }
+        hlServerInfo = new HLServerInfo("10", "10服");
+
+        hlServerInfo.setZoneId("1");
+        hlServerInfo.setZoneName("大区1");
+        hlServerInfo.setRoleId("100");
+        hlServerInfo.setRoleName("测试1");
+        hlServerInfo.setLevel(8);
+        roleLevel = 8;
         Logger.i("上报进服");
         isEnterGame = true;
         sendPlayRoleInfo(EventType.EnterServer);
@@ -706,12 +723,20 @@ public class GameActivity extends Activity {
     }
 
     public void capability(View view) {
+        if (!isInit) {
+            Logger.i("请先初始化");
+            return;
+        }
         if (FastSdk.SupportAnnouncement()) {
             FastSdk.GameCapability(GameCapabilityType.G_ANNOUNCEMENT);
         }
     }
 
     public void zoneserver(View view) {
+        if (userResponse == null) {
+            Toast.makeText(this, "请先登录!", Toast.LENGTH_SHORT).show();
+            return;
+        }
         if (FastSdk.SupportGameCapability()) {
         }
         FastSdk.GameCapability(GameCapabilityType.G_ZONESERVERLIST);
