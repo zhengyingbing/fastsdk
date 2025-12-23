@@ -20,6 +20,6 @@
             android:ellipsize="end"
             android:text="消息提示内容"
             android:textColor="@color/hl_white_ff"
-            android:textSize="12sp" />
+            android:textSize="@dimen/hl_sp_14" />
     </LinearLayout>
 </FrameLayout>

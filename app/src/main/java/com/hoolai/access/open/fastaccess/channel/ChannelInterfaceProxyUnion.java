@@ -466,7 +466,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             }
             @Override
             public void PopGameToast(String message) {
-                activity.runOnUiThread(() -> GameToast.show(activity, message, Color.parseColor("#af333333")));
+                activity.runOnUiThread(() -> GameToast.show(activity, message, Color.parseColor("#af334c4c")));
             }
         });
 
