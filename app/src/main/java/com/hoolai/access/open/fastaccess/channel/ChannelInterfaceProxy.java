@@ -139,6 +139,8 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             Method mMethod = cls.getDeclaredMethod("getOaid", new Class[]{Activity.class, callback});
             mMethod.invoke(cls.newInstance(), new Object[]{activity, mObj});
         } catch (Exception e) {
+            SPUtils.getInstance().setStringValue("OAID", "0");
+            mImpl.mOaid = "0";
             e.printStackTrace();
             Logger.i("ChannelInterfaceProxy.未接入oaid, 初始化assets配置");
         }

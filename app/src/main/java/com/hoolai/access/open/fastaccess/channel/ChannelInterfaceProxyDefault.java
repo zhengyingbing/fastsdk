@@ -782,18 +782,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                 Logger.i("LoadSystemSuccess");
                 //与隐私弹框时机相同，但只回调其中一个
                 updateDeviceInfo(activity);
-                String oaid = SPUtils.getInstance().getStringValue("OAID");
-                Logger.i("缓存的oaid:" + oaid);
-                if (TextUtils.isEmpty(oaid)) {
-                    SPUtils.getInstance().setStringValue("OAID", "0");
-                    setOaid(activity);
-                    setOaid(0);
-                } else if ("0".equals(oaid)) {
-                    setOaid(activity);
-                    setOaid(2000);
-                } else {
-                    AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, oaid);
-                }
+                AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, "0");
             }
 
             @Override

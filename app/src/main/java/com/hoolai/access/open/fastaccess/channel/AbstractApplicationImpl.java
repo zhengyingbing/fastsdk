@@ -1,26 +1,26 @@
 package com.hoolai.access.open.fastaccess.channel;
 
+import android.app.ActivityManager;
 import android.app.Application;
 import android.content.Context;
 import android.content.res.Configuration;
+import android.os.Process;
 import android.text.TextUtils;
+
 import com.access.platform.library.AccessConfigMgr;
 import com.access.platform.library.AccessDynamicMgr;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
-import com.hoolai.access.open.fastaccess.hotfix.PatchManipulateLocalImp;
-import com.hoolai.access.open.fastaccess.hotfix.RobustCallBackLocal;
 import com.hoolai.access.open.fastaccess.utils.FileUtils;
-import com.hoolai.access.open.fastaccess.utils.SPUtils;
-import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
-import com.hoolai.robust.PatchExecutor;
+import com.hoolai.access.open.fastaccess.utils.SPUtils;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Constructor;
+import java.util.List;
 
 /**
  * @author: zhengyingbing
@@ -42,7 +42,6 @@ public abstract class AbstractApplicationImpl{
 
     public static synchronized AbstractApplicationImpl getInstance(Application application) {
         if (mInstance == null) {
-            LogUtils.getInstance().setDebug(true);
             try {
                 String className = "com.hoolai.access.channel.impl.AccessApplicationImpl";
                 Class<?> channelInterfaceImplClass = Class.forName(className);
@@ -106,8 +105,16 @@ public abstract class AbstractApplicationImpl{
         GlobalConfig.isSetCfg = true;
         //获取设备相关信息
         File filesDir = application.getFilesDir();
+        File externalFilesDir = application.getExternalFilesDir("");
+        if (filesDir == null || externalFilesDir == null) {
+            Logger.i("If it is a 16 system， may be reset your phone can fix it.");
+            //https://issuetracker.google.com/issues/462477505
+            Process.killProcess(Process.myPid());
+            System.exit(10);
+            return;
+        }
         String sandboxPath = filesDir.getAbsolutePath();
-        String resPath = application.getExternalFilesDir("").getAbsolutePath();
+        String resPath = externalFilesDir.getAbsolutePath();
 
         Logger.i("ChannelInterfaceProxy.沙箱路径 ： " + sandboxPath);
         Logger.i("ChannelInterfaceProxy.资源路径 ： " + resPath);
@@ -175,5 +182,20 @@ public abstract class AbstractApplicationImpl{
         }
 
         return false;
+    }
+
+    private static String getProcessName(Context context) {
+        ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+        List<ActivityManager.RunningAppProcessInfo> runningApps = am.getRunningAppProcesses();
+        if (runningApps == null) {
+            return null;
+        }
+        for (ActivityManager.RunningAppProcessInfo proInfo : runningApps) {
+            Logger.i("进程信息：" + proInfo.pid + proInfo.processName);
+            if (proInfo.pid == android.os.Process.myPid()) {
+                return proInfo.processName;
+            }
+        }
+        return null;
     }
 }
