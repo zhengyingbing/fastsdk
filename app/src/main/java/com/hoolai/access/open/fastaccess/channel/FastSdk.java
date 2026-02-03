@@ -11,7 +11,7 @@ import android.os.Bundle;
 
 import com.access.platform.library.model.GameCapabilityType;
 import com.access.platform.library.model.SDKPolicyType;
-import com.access.platform.library.model.UserZoneServer;
+import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityDataInfo;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityType;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
@@ -293,6 +293,7 @@ public class FastSdk {
     }
 
     public static void attachBaseContext(Application application, Context context) {
+        LogUtils.getInstance().setDebug(true);
         Logger.data(TAG, "FastSdk.attachBaseContext");
         AbstractApplicationImpl.getInstance(application).attachBaseContext(application, context);
     }
