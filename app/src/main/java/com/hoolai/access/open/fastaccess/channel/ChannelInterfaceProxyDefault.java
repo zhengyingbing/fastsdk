@@ -114,7 +114,7 @@ import com.hoolai.access.open.fastaccess.view.LoadingManager;
 import com.hoolai.access.open.fastaccess.view.ReportDialog;
 import com.hoolai.access.open.fastaccess.webview.HLBrowserActivity;
 import com.hoolai.access.open.fastaccess.zoneserver.HLServerInfo;
-import com.meituan.robust.PatchExecutor;
+import com.hoolai.robust.PatchExecutor;
 
 import java.io.File;
 import java.lang.reflect.Method;

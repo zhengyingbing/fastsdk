@@ -48,6 +48,7 @@
     <!--不需要Robust插入代码的包名，Robust库不需要插入代码，如下的配置项请保留，还可以根据各个APP的情况执行添加-->
     <exceptPackname name="exceptPackage">
         <name>com.meituan.robust</name>
+        <name>com.hoolai.robust</name>
         <name>com.meituan.sample.extension</name>
     </exceptPackname>
 

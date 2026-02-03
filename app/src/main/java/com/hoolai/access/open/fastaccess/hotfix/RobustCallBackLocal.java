@@ -4,8 +4,8 @@ import android.util.Log;
 
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
-import com.meituan.robust.Patch;
-import com.meituan.robust.RobustCallBack;
+import com.hoolai.robust.Patch;
+import com.hoolai.robust.RobustCallBack;
 
 import java.util.List;
 

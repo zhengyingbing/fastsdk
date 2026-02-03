@@ -14,7 +14,7 @@ import com.hoolai.access.open.fastaccess.utils.FileUtils;
 import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
-import com.meituan.robust.PatchExecutor;
+import com.hoolai.robust.PatchExecutor;
 
 import java.io.File;
 import java.io.FileOutputStream;

@@ -1,7 +1,7 @@
 rootProject.name = "fastsdk"
 include ':app'
 include ':uTools'
-include ':hotfix'
+//include ':hotfix'
 include ':logTag'
 //include ':exCrash'
 //include ':fastsdk_demo'
