@@ -164,7 +164,7 @@ public class FastSdk {
      *
      * @return true支持 false 不支持，预埋接口判断
      */
-    public static Boolean SupportAnnouncement() {
+    public static boolean supportAnnouncement() {
         return true;
     }
 
@@ -173,16 +173,16 @@ public class FastSdk {
      *
      * @return true支持 false 不支持，预埋接口判断
      */
-    public static Boolean SupportGameCapability() {
+    public static boolean supportGameCapability() {
         return true;
     }
 
     /**
-     * 调用之前必须先调用SupportAnnouncement判断是否支持
+     * 调用之前必须先调用supportGameCapability判断是否支持
      *
      * @param capabilityType G_ANNOUNCEMENT游戏公告
      */
-    public static void GameCapability(GameCapabilityType capabilityType) {
+    public static void gameCapability(GameCapabilityType capabilityType) {
         getChannelInterface().GameCapability(capabilityType);
     }
 
@@ -191,11 +191,11 @@ public class FastSdk {
      *
      * @return
      */
-    public static Boolean SupportPolicy() {
+    public static boolean supportPolicy() {
         return true;
     }
 
-    public static void SDKPolicyCapability(SDKPolicyType policyType){
+    public static void sdkPolicyCapability(SDKPolicyType policyType){
         getChannelInterface().SDKPolicyCapability(policyType);
     }
 
@@ -428,7 +428,7 @@ public class FastSdk {
         getChannelInterface().StartGame(serverInfo);
     }
 
-    public static boolean SupportStartGame() {
+    public static boolean supportStartGame() {
         return true;
     }
 }

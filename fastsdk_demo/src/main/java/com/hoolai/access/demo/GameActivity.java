@@ -688,19 +688,19 @@ public class GameActivity extends Activity {
         // 先创建对话框
         AlertDialog alertDialog = builder.setView(listView).create();
         listView.setOnItemClickListener((parent, view1, position, id) -> {
-            if (FastSdk.SupportPolicy()) {
+            if (FastSdk.supportPolicy()) {
                 switch (position) {
                     case 0:
-                        FastSdk.SDKPolicyCapability(SDKPolicyType.SP_PRIVACY);
+                        FastSdk.sdkPolicyCapability(SDKPolicyType.SP_PRIVACY);
                         break;
                     case 1:
-                        FastSdk.SDKPolicyCapability(SDKPolicyType.SP_USER);
+                        FastSdk.sdkPolicyCapability(SDKPolicyType.SP_USER);
                         break;
                     case 2:
-                        FastSdk.SDKPolicyCapability(SDKPolicyType.SP_CHILD);
+                        FastSdk.sdkPolicyCapability(SDKPolicyType.SP_CHILD);
                         break;
                     case 3:
-                        FastSdk.SDKPolicyCapability(SDKPolicyType.SP_THIRD);
+                        FastSdk.sdkPolicyCapability(SDKPolicyType.SP_THIRD);
                         break;
                 }
             }
@@ -713,15 +713,15 @@ public class GameActivity extends Activity {
     }
 
     public void capability(View view) {
-        if (FastSdk.SupportAnnouncement()) {
-            FastSdk.GameCapability(GameCapabilityType.G_ANNOUNCEMENT);
+        if (FastSdk.supportAnnouncement()) {
+            FastSdk.gameCapability(GameCapabilityType.G_ANNOUNCEMENT);
         }
     }
 
     public void zoneserver(View view) {
-        if (FastSdk.SupportGameCapability()) {
+        if (FastSdk.supportGameCapability()) {
         }
-        FastSdk.GameCapability(GameCapabilityType.G_ZONESERVERLIST);
+        FastSdk.gameCapability(GameCapabilityType.G_ZONESERVERLIST);
     }
 
     private HLZoneInfo getHLZoneInfo(String zoneId, String zoneName, List<ServerInfo> list1) {
