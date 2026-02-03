@@ -106,12 +106,10 @@ public abstract class AbstractApplicationImpl{
         //获取设备相关信息
         File filesDir = application.getFilesDir();
         File externalFilesDir = application.getExternalFilesDir("");
-        if (filesDir == null || externalFilesDir == null) {
+        if (externalFilesDir == null) {
             Logger.i("If it is a 16 system， may be reset your phone can fix it.");
             //https://issuetracker.google.com/issues/462477505
-            Process.killProcess(Process.myPid());
-            System.exit(10);
-            return;
+            externalFilesDir = filesDir;
         }
         String sandboxPath = filesDir.getAbsolutePath();
         String resPath = externalFilesDir.getAbsolutePath();

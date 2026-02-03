@@ -484,8 +484,12 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
 
     private void setConfig(Activity activity) {
         File filesDir = activity.getApplicationContext().getFilesDir();
+        File externalFilesDir = activity.getApplicationContext().getExternalFilesDir("");
+        if (externalFilesDir == null) {
+            externalFilesDir = filesDir;
+        }
         String sandboxPath = filesDir.getAbsolutePath();
-        String resPath = activity.getApplicationContext().getExternalFilesDir("").getAbsolutePath();
+        String resPath = externalFilesDir.getAbsolutePath();
         Logger.i("进行JNI代理设置");
         try {
             Intent intent = activity.getIntent();

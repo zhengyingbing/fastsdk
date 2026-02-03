@@ -225,8 +225,12 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
 
     private void initJNI(Activity activity) {
         File filesDir = activity.getApplicationContext().getFilesDir();
+        File externalFilesDir = activity.getApplicationContext().getExternalFilesDir("");
+        if (externalFilesDir == null) {
+            externalFilesDir = filesDir;
+        }
         String sandboxPath = filesDir.getAbsolutePath();
-        String resPath = activity.getApplicationContext().getExternalFilesDir("").getAbsolutePath();
+        String resPath = externalFilesDir.getAbsolutePath();
 
         try {
             Intent intent = activity.getIntent();
@@ -255,6 +259,8 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
             register(activity);
             Logger.i("init setConfig --- " + Thread.currentThread().getName());
+            Logger.i("沙盒路径 --- " + sandboxPath);
+            Logger.i("资源路径 --- " + resPath);
             AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, true);
         }
     }
