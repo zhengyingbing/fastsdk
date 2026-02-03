@@ -133,6 +133,9 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
                         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
                         mImpl.mOaid = str;
                     }
+                } else {
+                    SPUtils.getInstance().setStringValue("OAID", "0");
+                    mImpl.mOaid = "0";
                 }
             });
             Object mObj = Proxy.newProxyInstance(getClass().getClassLoader(), new Class[]{callback}, mHandler);

@@ -259,8 +259,6 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
             register(activity);
             Logger.i("init setConfig --- " + Thread.currentThread().getName());
-            Logger.i("沙盒路径 --- " + sandboxPath);
-            Logger.i("资源路径 --- " + resPath);
             AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, true);
         }
     }
