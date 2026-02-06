@@ -98,7 +98,7 @@ public class GameToast extends Toast {
     @Override
     public void setText(CharSequence text) {
         if (TextUtils.isEmpty(text)) {
-            text = "操作出现问题，请联系管理员";
+            text = "The system is busy, please try again later";
         }
         if (mTextView != null) {
             mTextView.setText(text);
