@@ -82,9 +82,14 @@ public class PatchManager {
         Logger.e("dex load exception sendServe: \n" + msg);
         SPUtils.getInstance().setStatus(SPUtils.HOTFIX_DEX_EXCEPTION, true);
 
-        File filesDir = context.getFilesDir();
+        File filesDir = activity.getApplicationContext().getFilesDir();
+        File externalFilesDir = activity.getApplicationContext().getExternalFilesDir("");
+        if (externalFilesDir == null) {
+            externalFilesDir = filesDir;
+        }
         String sandboxPath = filesDir.getAbsolutePath();
-        String resPath = context.getExternalFilesDir("").getAbsolutePath();
+        String resPath = externalFilesDir.getAbsolutePath();
+
         Logger.i("JNI init...");
         ThreadPoolManager.CACHED_EXECUTOR.execute(new Runnable() {
             @Override

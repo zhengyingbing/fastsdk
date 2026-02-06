@@ -5,12 +5,15 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.content.res.Resources;
+import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Process;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
-import android.util.Log;
 import android.view.KeyEvent;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -20,20 +23,38 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.access.platform.library.model.Announcement;
+import com.access.platform.library.model.GameCapabilityType;
+import com.access.platform.library.model.SDKPolicyInfo;
+import com.access.platform.library.model.SDKPolicyType;
+import com.access.platform.library.model.SelectZoneServer;
+import com.access.platform.library.model.ServerInfo;
+import com.access.platform.library.model.TagInfo;
+import com.access.platform.library.model.UserZoneServer;
+import com.access.platform.library.model.ZoneInfo;
+import com.access.platform.library.model.ZoneServerStatus;
 import com.hoolai.access.open.fastaccess.channel.FastSdk;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
 import com.hoolai.access.open.fastaccess.channel.request.GoodsInfo;
 import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
+import com.hoolai.access.open.fastaccess.channel.request.ZoneServerInfo;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.interf.HLAccountListener;
+import com.hoolai.access.open.fastaccess.interf.HLGameListener;
 import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
+import com.hoolai.access.open.fastaccess.view.GameToast;
+import com.hoolai.access.open.fastaccess.zoneserver.HLServerInfo;
+import com.hoolai.access.open.fastaccess.zoneserver.HLZoneInfo;
+import com.hoolai.access.open.fastaccess.zoneserver.ServerListDialog;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.UUID;
 
 /**
@@ -41,18 +62,21 @@ import java.util.UUID;
  * 接入文档地址 http://support.hoolai.com/docs/#/android/complete
  */
 public class GameActivity extends Activity {
-    private  final int REQUEST_CODE_SDCARD_READ = 1;
+    private final int REQUEST_CODE_SDCARD_READ = 1;
 
     private TextView contentTv;
     private LoginResult userResponse;
     private boolean isInit;
-    private int height;
-    private int width;
+
     private boolean isEnterGame;
     private StringBuffer sb = new StringBuffer();
     private ScrollView scrollView;
     private LinearLayout linearLayout;
     private int gameId = 0;
+    private int roleLevel;
+
+    private HLServerInfo hlServerInfo;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -67,15 +91,15 @@ public class GameActivity extends Activity {
         linearLayout = findViewById(R.id.main_linearlayout);
         DisplayMetrics displayMetrics = new DisplayMetrics();
         getWindowManager().getDefaultDisplay().getRealMetrics(displayMetrics);
-        this.width = displayMetrics.widthPixels;
-        this.height = displayMetrics.heightPixels;
     }
+
     @Override
     public Resources.Theme getTheme() {
         Resources.Theme theme = super.getTheme();
         theme.applyStyle(android.R.style.Theme_NoTitleBar_Fullscreen, true);
         return theme;
     }
+
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
@@ -146,14 +170,18 @@ public class GameActivity extends Activity {
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         FastSdk.onConfigurationChanged(this, newConfig, getResources());
-        ViewGroup.LayoutParams layoutParams = getWindow().getDecorView().getLayoutParams();
-        if (layoutParams.width >= layoutParams.height){
-            layoutParams.width = width;
-            layoutParams.height = height;
-        }else{
-            layoutParams.width = height;
-            layoutParams.height = width;
-        }
+        ViewGroup rootView = (ViewGroup) findViewById(android.R.id.content);
+        // 清空当前布局
+        rootView.removeAllViews();
+        // 加载新的布局
+        LayoutInflater inflater = LayoutInflater.from(this);
+        View newLayout= inflater.inflate(R.layout.activity_main, rootView, false);
+        contentTv = newLayout.findViewById(R.id.main_tv);
+        scrollView = newLayout.findViewById(R.id.main_scrollview);
+        linearLayout = newLayout.findViewById(R.id.main_linearlayout);
+        Logger.i("重新创建view...");
+        rootView.addView(newLayout);
+        refreshView();
         getWindow().onConfigurationChanged(newConfig);
     }
 
@@ -173,19 +201,17 @@ public class GameActivity extends Activity {
             public void onInitSuccess(InitResult result) {
                 gameId = result.getGameId();
                 isInit = true;
-                if (!contentTv.getText().toString().contains("登录成功")) {
+                if (contentTv != null && !contentTv.getText().toString().contains("登录成功")) {
                     sb.append("初始化成功!初始化结果：\n" + result.toString());
                     refreshView();
                 }
                 LogUtil.i("Hoolai sdk初始化成功:");
-                Toast.makeText(GameActivity.this, "初始化成功！", Toast.LENGTH_SHORT).show();
-                //                FastSdk.checkPermission(GameActivity.this, "android.permission.BLUETOOTH_SCAN");
             }
 
             @Override
             public void onInitFailed(String reason) {
                 LogUtil.i("Hoolai sdk初始化失败:" + reason);
-                Toast.makeText(GameActivity.this,"初始化失败:"+reason,Toast.LENGTH_SHORT).show();
+                Toast.makeText(GameActivity.this, "初始化失败:" + reason, Toast.LENGTH_SHORT).show();
                 //sdk初始化失败
                 //注意初始化未成功不得调用sdk任何接口,游戏可在这里做提示或者重新初始化操作
 
@@ -221,7 +247,7 @@ public class GameActivity extends Activity {
                 intent.addCategory(Intent.CATEGORY_HOME);
                 intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 startActivity(intent);
-                android.os.Process.killProcess(android.os.Process.myPid());
+                Process.killProcess(Process.myPid());
             }
 
             @Override
@@ -233,7 +259,7 @@ public class GameActivity extends Activity {
             @Override
             public void onRefreshUser(LoginResult result) {
                 LogUtil.i("Hoolai refreshUser:" + result.toString());
-                Toast.makeText(GameActivity.this,"小号切换成功"+result.getNickName(),Toast.LENGTH_SHORT).show();
+                Toast.makeText(GameActivity.this, "小号切换成功" + result.getNickName(), Toast.LENGTH_SHORT).show();
             }
 
             @Override
@@ -298,7 +324,7 @@ public class GameActivity extends Activity {
                             payParams.setAmount(Integer.parseInt(payInfo.getItemPrice()));
                             payParams.setCount(Integer.valueOf(payInfo.getItemCount()));
                             //扩展信息，回调时原样返回,因为各渠道回调参数限制不一致。回调参数暂时只支持长度50。callBackInfo中不要使用这些符号：“|”、“=”、“+”、“/”。
-                            payParams.setCallbackInfo("支付扩展信息,游戏透传参数"+ UUID.randomUUID().toString().replace("-",""));
+                            payParams.setCallbackInfo("支付扩展信息,游戏透传参数" + UUID.randomUUID().toString().replace("-", ""));
 //                    payParams.addExtendParam("isSupportThirdPayment", "true");//是否支持google之外的三方支付
 //                    payParams.addExtendParam("payType", "1");// 1 钱包(默认此类型) 2 点卡,短代类支付,需要通过FastSdk.supportShortterm查询
 //                    payParams.addExtendParam("currency", payInfo.getShowTag());//币种
@@ -310,10 +336,124 @@ public class GameActivity extends Activity {
                 });
             }
         };
+        FastSdk.hlGameListener = new HLGameListener() {
+            @Override
+            public void Announcements(List<Announcement> announcementInfo) {
+                int size = announcementInfo.size();
+                ToastUtils.showToast("游戏收到打开公告通知 size:" + size, Toast.LENGTH_LONG);
+            }
+
+            @Override
+            public void ZoneServer(ZoneServerInfo zoneServerInfo) {
+                GameActivity.this.runOnUiThread(() -> {
+                    Logger.i("=======================我的服务器===========================");
+                    List<HLZoneInfo> list = new ArrayList<>();
+                    //解析我的服务器
+                    List<UserZoneServer> list0 = zoneServerInfo.getUserZoneServers();
+                    if (list0 != null && list0.size() > 0) {
+                        List<HLServerInfo> userServerList = new ArrayList<>();
+                        for (UserZoneServer zoneServer : list0) {
+                            Logger.i(toUserZoneServerString(zoneServer));
+                            HLServerInfo serverInfo = new HLServerInfo(zoneServer.getServerId(), zoneServer.getServerName());
+                            serverInfo.setLevel(zoneServer.getLevel());
+                            serverInfo.setRoleId(zoneServer.getRoleId());
+                            serverInfo.setRoleName(zoneServer.getRoleName());
+                            serverInfo.setZoneId(zoneServer.getZoneId());
+                            serverInfo.setZoneName(zoneServer.getZoneName());
+                            userServerList.add(serverInfo);
+                        }
+                        HLZoneInfo userZoneInfo = new HLZoneInfo("-1", "我的服务器", userServerList);
+                        list.add(userZoneInfo);
+                    }
+                    Logger.i("=======================推荐服务器===========================");
+                    //解析推荐服务器
+                    List<ServerInfo> list1 = zoneServerInfo.getTagServerList();
+                    HLZoneInfo userZoneInfo = getHLZoneInfo("-2", "推荐服务器", list1);
+                    if (userZoneInfo != null) {
+                        list.add(userZoneInfo);
+                    }
+                    Logger.i("=====================服务器列表=============================");
+                    //解析服务器列表
+                    List<ZoneInfo> zoneInfos = zoneServerInfo.getZoneInfos();
+                    if (zoneInfos != null && zoneInfos.size() > 0) {
+                        for (ZoneInfo zoneInfo : zoneInfos) {
+                            Logger.i("  --  (zoneId: " + zoneInfo.getZoneId() + ", zoneName: " + zoneInfo.getZoneName()
+                                    + ", zoneType: " + zoneInfo.getZoneType().getName() + ")  --");
+                            HLZoneInfo info = getHLZoneInfo(zoneInfo.getZoneId(), zoneInfo.getZoneName(), zoneInfo.getServerInfos());
+                            if (info != null) {
+                                list.add(info);
+                            }
+                        }
+                    }
+                    // 弹框显示区服列表
+                    ServerListDialog dialog = new ServerListDialog(GameActivity.this, list);
+                    dialog.setClickListener(new ServerListDialog.ClickListener() {
+                        @Override
+                        public void enterGame(HLServerInfo serverInfo) {
+                            sb.append("选中了区服：\n" + serverInfo);
+                            refreshView();
+//                            hlServerInfo = serverInfo;
+                            Logger.i("上报进服：" + serverInfo.toString());
+                            isEnterGame = true;
+                            if (TextUtils.isEmpty(serverInfo.getRoleId())) {
+                                serverInfo.setRoleId(null);
+                            }
+                            if (TextUtils.isEmpty(serverInfo.getRoleName())) {
+                                serverInfo.setRoleName(null);
+                            }
+                            FastSdk.startGame(serverInfo);
+                        }
+                    });
+                    dialog.show();
+                });
+            }
+
+            @Override
+            public void StartGame(SelectZoneServer zs, List<UserZoneServer> list) {
+                Logger.i("SelectZoneServer: " + zs.toString());
+                CreateRoleDialog dialog = new CreateRoleDialog(GameActivity.this, list, new CreateRoleDialog.ItemClickListener() {
+                    @Override
+                    public void onItemClick(String id, String name, String level) {
+                        hlServerInfo = new HLServerInfo(zs.getServerId(), zs.getServerName());
+
+                        hlServerInfo.setZoneId(zs.getZoneId());
+                        hlServerInfo.setZoneName(zs.getZoneName());
+                        hlServerInfo.setRoleId(id);
+                        hlServerInfo.setRoleName(name);
+                        hlServerInfo.setLevel(Integer.parseInt(level));
+                        roleLevel = Integer.parseInt(level);
+                        Logger.i("上报进服");
+                        isEnterGame = true;
+                        sendPlayRoleInfo(EventType.EnterServer);
+
+                    }
+                });
+                dialog.show();
+            }
+
+            @Override
+            public void Policy(SDKPolicyInfo policyInfo) {
+                ToastUtils.showToast("游戏收到打开合规通知跳转浏览器", Toast.LENGTH_LONG);
+                String url = policyInfo.getUrl();
+                Logger.i("Game start browser:" + url);
+                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                if (intent.resolveActivity(GameActivity.this.getPackageManager()) != null) {
+                    GameActivity.this.startActivity(intent);
+                } else {
+                    Logger.i("Game start browser error!");
+                }
+            }
+
+            @Override
+            public void Close() {
+                ToastUtils.showToast("游戏收到合规关闭通知", Toast.LENGTH_LONG);
+            }
+        };
         FastSdk.onCreate(GameActivity.this);
     }
 
     //=========================以下是模拟游戏调用,都是必接接口========================================
+
 
     /**
      * 登录调用，必接
@@ -321,15 +461,15 @@ public class GameActivity extends Activity {
      * @param view
      */
     public void login(View view) {
-        if (isInit){
+        if (isInit) {
             FastSdk.login();
-        }else {
+        } else {
             ToastUtils.toast("请初始化完成后操作");
         }
     }
 
     public void logout(View view) {
-        if (isInit){
+        if (isInit) {
             FastSdk.logout();
             if (userResponse != null) {
             } else {
@@ -371,10 +511,11 @@ public class GameActivity extends Activity {
 
     }
 
-    public void pay1(View v){
+    public void pay1(View v) {
         pay(100);
     }
-    public void pay6(View v){
+
+    public void pay6(View v) {
         pay(600);
     }
 
@@ -383,12 +524,12 @@ public class GameActivity extends Activity {
             Toast.makeText(this, "请先登录!", Toast.LENGTH_SHORT).show();
             return;
         }
-        if (!isEnterGame){
+        if (!isEnterGame) {
             Toast.makeText(this, "请先进服!", Toast.LENGTH_SHORT).show();
             return;
         }
-        String itemId = "goodId_demo_"+amount;
-        if (gameId == 3007){
+        String itemId = "goodId_demo_" + amount;
+        if (gameId == 3007) {
             itemId = "qin_gift_" + amount / 100 + "_gn";
         }
         PayParams payParams = new PayParams();
@@ -398,7 +539,7 @@ public class GameActivity extends Activity {
         payParams.setAmount(amount);//金额(分)
         payParams.setCount(1);//购买商品数量，例如50元宝，传值50
 //        payParams.setCallbackInfo("{\"sid\":\"18583\", \"oid\":\"2615334114762293248\", \"rid\":\"658189921338011648\", \"pid\":\"qin_gift_6_gn\"}");//扩展信息，回调时原样返回,因为各渠道回调参数限制不一致。回调参数暂时只支持长度50。callBackInfo中不要使用这些符号：“|”、“=”、“+”、“/”。
-        payParams.setCallbackInfo(System.currentTimeMillis()+"");//扩展信息，回调时原样返回,因为各渠道回调参数限制不一致。回调参数暂时只支持长度50。callBackInfo中不要使用这些符号：“|”、“=”、“+”、“/”。
+        payParams.setCallbackInfo(System.currentTimeMillis() + "");//扩展信息，回调时原样返回,因为各渠道回调参数限制不一致。回调参数暂时只支持长度50。callBackInfo中不要使用这些符号：“|”、“=”、“+”、“/”。
         payParams.setCurrency("CNY");//国内可不传或CNY
 //        payParams.setNotifyUrl("https://sdkhub-test.webapp.163.com/api/v1/test/notify/aebfw63ihmaaaaab");
 //        payParams.setNotifyUrl("");
@@ -410,9 +551,9 @@ public class GameActivity extends Activity {
     }
 
     public void exit(View view) {
-        if (isInit){
+        if (isInit) {
             FastSdk.exit();
-        }else {
+        } else {
             ToastUtils.toast("请初始化完成后操作");
         }
     }
@@ -431,47 +572,62 @@ public class GameActivity extends Activity {
         Logger.i("上报创角");
         sendPlayRoleInfo(EventType.CreateRole);
     }
+
     public void enterSever(View view) {
         if (userResponse == null) {
             Toast.makeText(this, "请先登录!", Toast.LENGTH_SHORT).show();
             return;
         }
+        hlServerInfo = new HLServerInfo("2", "服务器2");
+        hlServerInfo.setZoneId("1");
+        hlServerInfo.setZoneName("大区1");
+        hlServerInfo.setRoleId("1231");
+        hlServerInfo.setRoleName("测试用户");
+        hlServerInfo.setLevel(Integer.parseInt("100"));
+        roleLevel = Integer.parseInt("100");
         Logger.i("上报进服");
         isEnterGame = true;
         sendPlayRoleInfo(EventType.EnterServer);
     }
+
     public void levelUp(View view) {
         if (userResponse == null) {
             Toast.makeText(this, "请先登录!", Toast.LENGTH_SHORT).show();
             return;
         }
         Logger.i("上报升级");
+        roleLevel = roleLevel + 1;
+        hlServerInfo.setLevel(roleLevel);
         sendPlayRoleInfo(EventType.LevelUp);
     }
 
-    public void openUserCenter(View view){
+    public void openUserCenter(View view) {
         FastSdk.openAccountCenter(this);
     }
 
-    public void openService(View view){
+    public void openService(View view) {
         FastSdk.openService(this);
     }
 
     private void sendPlayRoleInfo(EventType eventType) {
+        if (hlServerInfo == null) {
+            ToastUtils.toast("请先设置区服及角色信息");
+            return;
+        }
         PlayerInfo playerInfo = new PlayerInfo();
-        playerInfo.setRoleId("1235761");//角色唯一标识id
-        playerInfo.setRoleName("昵称2");
-        playerInfo.setRoleLevel("11");
-        playerInfo.setZoneId("100");
-        playerInfo.setZoneName("华东大区");
-        playerInfo.setServerId("100");
-        playerInfo.setServerName("大唐战机");
+        playerInfo.setRoleId(hlServerInfo.getRoleId());//角色唯一标识id
+        playerInfo.setRoleName(hlServerInfo.getRoleName());
+        playerInfo.setRoleLevel(hlServerInfo.getLevel() + "");
+        playerInfo.setZoneId(hlServerInfo.getZoneId());
+        playerInfo.setZoneName(hlServerInfo.getZoneName());
+        playerInfo.setServerId(hlServerInfo.getServerId());
+        playerInfo.setServerName(hlServerInfo.getServerName());
         playerInfo.setBalance("66");
         playerInfo.setVip("1");
         playerInfo.setPartyName("帮派名称");
         playerInfo.setClassField("aaaa");
         playerInfo.setExtendAction("aaaatest");
-
+        playerInfo.setRoleCreateTime(System.currentTimeMillis() + "");
         playerInfo.addExtra("a", 1);
         playerInfo.addExtra("b", 2.0);
         playerInfo.addExtra("c", "3");
@@ -488,20 +644,22 @@ public class GameActivity extends Activity {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK){
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
 
         }
         return super.onKeyDown(keyCode, event);
     }
 
-    private void refreshView(){
+    private void refreshView() {
         sb.append("\n");
-        contentTv.setText(sb);
+        if (contentTv != null) {
+            contentTv.setText(sb);
+        }
         Handler mHandler = new Handler();
         mHandler.postDelayed(new Runnable() {
             @Override
             public void run() {
-                if (scrollView== null || linearLayout == null) {
+                if (scrollView == null || linearLayout == null) {
                     return;
                 }
                 //end要显示的位置，可以根据自己的需要来计算
@@ -517,4 +675,131 @@ public class GameActivity extends Activity {
     public void customInfo(View view) {
         sendPlayRoleInfo(EventType.CustomerAction);
     }
+
+    public void policy(View view) {
+        List<String> list = new ArrayList<>();
+        list.add("隐私合规");
+        list.add("用户协议");
+        list.add("儿童保护");
+        list.add("三方协议");
+        AlertDialog.Builder builder = new AlertDialog.Builder(GameActivity.this);
+        ListView listView = new ListView(GameActivity.this);
+        listView.setAdapter(new ArrayAdapter(GameActivity.this, R.layout.item_pay, R.id.item_pay_tv, list));
+        // 先创建对话框
+        AlertDialog alertDialog = builder.setView(listView).create();
+        listView.setOnItemClickListener((parent, view1, position, id) -> {
+            if (FastSdk.supportPolicy()) {
+                switch (position) {
+                    case 0:
+                        FastSdk.sdkPolicyCapability(SDKPolicyType.SP_PRIVACY);
+                        break;
+                    case 1:
+                        FastSdk.sdkPolicyCapability(SDKPolicyType.SP_USER);
+                        break;
+                    case 2:
+                        FastSdk.sdkPolicyCapability(SDKPolicyType.SP_CHILD);
+                        break;
+                    case 3:
+                        FastSdk.sdkPolicyCapability(SDKPolicyType.SP_THIRD);
+                        break;
+                }
+            }
+            // 点击后关闭对话框
+            if (alertDialog != null && alertDialog.isShowing()) {
+                alertDialog.dismiss();
+            }
+        });
+        alertDialog.show();
+    }
+
+    public void capability(View view) {
+        if (FastSdk.supportAnnouncement()) {
+            FastSdk.gameCapability(GameCapabilityType.G_ANNOUNCEMENT);
+        }
+    }
+
+    public void zoneserver(View view) {
+        if (FastSdk.supportGameCapability()) {
+        }
+        FastSdk.gameCapability(GameCapabilityType.G_ZONESERVERLIST);
+    }
+
+    private HLZoneInfo getHLZoneInfo(String zoneId, String zoneName, List<ServerInfo> list1) {
+        if (list1 != null && list1.size() > 0) {
+            List<HLServerInfo> userServerList = new ArrayList<>();
+            for (ServerInfo serverInfo : list1) {
+                Logger.i(toServerInfoString(serverInfo));
+                HLServerInfo info = new HLServerInfo(serverInfo.getServerId(), serverInfo.getServerName());
+                info.setLevel(-1);
+                info.setRoleId("");
+                info.setRoleName("");
+                info.setServerId(serverInfo.getServerId());
+                info.setServerName(serverInfo.getServerName());
+                info.setServerStatus(serverInfo.getStatus().name());
+                if (serverInfo.getTags() != null && serverInfo.getTags().size() > 0) {
+                    info.setServerTag(serverInfo.getTags().get(0).getTagName());
+                }
+                info.setMaintain(serverInfo.getStatus() == ZoneServerStatus.ZS_MAINTAIN);
+                info.setZoneId(zoneId);
+                info.setZoneName(zoneName);
+                userServerList.add(info);
+            }
+            return new HLZoneInfo(zoneId, zoneName, userServerList);
+        }
+        return null;
+    }
+
+    public String toServerInfoString(ServerInfo serverInfo) {
+        List<TagInfo> tagInfoList = serverInfo.getTags();
+        StringBuilder sb = new StringBuilder();
+        for (TagInfo info : tagInfoList) {
+            sb.append(info.getTagName()).append("，");
+        }
+        return "ServerInfo{" +
+                "zoneId='" + serverInfo.getZoneId() + '\'' +
+                ", zoneName='" + serverInfo.getZoneName() + '\'' +
+                ", serverId='" + serverInfo.getServerId() + '\'' +
+                ", serverName='" + serverInfo.getServerName() + '\'' +
+                ", serverType=" + serverInfo.getServerType().getName() +
+                ", status=" + serverInfo.getStatus() +
+                ", url='" + serverInfo.getUrl() + '\'' +
+                ", tags=" + sb.toString() +
+                ", optInfo=" + serverInfo.getOptInfo() +
+                '}';
+    }
+
+    public String toUserZoneServerString(UserZoneServer serverInfo) {
+        return "ZoneServer{" +
+                "zoneId='" + serverInfo.getZoneId() + '\'' +
+                ", zoneName='" + serverInfo.getZoneName() + '\'' +
+                ", serverId='" + serverInfo.getServerId() + '\'' +
+                ", serverName='" + serverInfo.getServerName() + '\'' +
+                ", roleId=" + serverInfo.getRoleId() +
+                ", roleName=" + serverInfo.getRoleName() +
+                ", level='" + serverInfo.getLevel() + '\'' +
+                '}';
+    }
+
+    private String text = "游戏吐司测试";
+    private int textIndex = 0;
+
+    public void gameToast(View v) {
+        if (textIndex < 5) {
+            textIndex += 1;
+            text = text + text;
+        } else {
+            textIndex = 0;
+            text = "游戏吐司测试";
+        }
+        Random random = new Random();
+        int red = random.nextInt(256);
+        int green = random.nextInt(256);
+        int blue = random.nextInt(256);
+
+//        Toast.makeText(this, text, Toast.LENGTH_LONG).show();
+        GameToast.show(this, text, Color.parseColor("#333333"));
+//        GameToast.showLong(this, text, Color.rgb(red, green, blue));
+//        GameToast.showLong(this, text);
+    }
+
 }

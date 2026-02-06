@@ -1,0 +1,46 @@
+<resources>
+    <dimen name="hl_sdk_floatbar">45.7dp</dimen>
+
+    <dimen name="hl_sdk_activity_width">342.9dp</dimen>
+    <dimen name="hl_sdk_activity_height">342.9dp</dimen>
+    <dimen name="hl_sdk_title_height">51.4dp</dimen>
+    <dimen name="hl_sdk_edit_height">48.0dp</dimen>
+    <dimen name="hl_dp_033">-37.71dp</dimen>
+    <dimen name="hl_dp_2">2.29dp</dimen>
+    <dimen name="hl_dp_3">3.43dp</dimen>
+    <dimen name="hl_dp_4">4.57dp</dimen>
+    <dimen name="hl_dp_5">5.71dp</dimen>
+    <dimen name="hl_dp_6">6.86dp</dimen>
+    <dimen name="hl_dp_7">8.0dp</dimen>
+    <dimen name="hl_dp_8">9.14dp</dimen>
+    <dimen name="hl_dp_10">11.4dp</dimen>
+    <dimen name="hl_dp_12">13.7dp</dimen>
+    <dimen name="hl_dp_20">22.9dp</dimen>
+    <dimen name="hl_dp_26">29.7dp</dimen>
+    <dimen name="hl_dp_30">34.3dp</dimen>
+    <dimen name="hl_dp_36">41.1dp</dimen>
+    <dimen name="hl_dp_40">45.7dp</dimen>
+    <dimen name="hl_dp_42">48.0dp</dimen>
+    <dimen name="hl_dp_48">54.9dp</dimen>
+    <dimen name="hl_dp_56">64.0dp</dimen>
+    <dimen name="hl_dp_60">68.6dp</dimen>
+    <dimen name="hl_dp_72">82.3dp</dimen>
+    <dimen name="hl_dp_80">91.4dp</dimen>
+    <dimen name="hl_dp_100">114.3dp</dimen>
+    <dimen name="hl_dp_200">228.6dp</dimen>
+    <dimen name="hl_dp_230">228.6dp</dimen>
+    <dimen name="hl_dp_250">285.7dp</dimen>
+    <dimen name="hl_dp_270">308.6dp</dimen>
+    <dimen name="hl_dp_280">320.0dp</dimen>
+    <dimen name="hl_dp_300">342.9dp</dimen>
+    <dimen name="hl_dp_330">377.1dp</dimen>
+
+    <dimen name="hl_sp_10">11.4sp</dimen>
+    <dimen name="hl_sp_12">13.7sp</dimen>
+    <dimen name="hl_sp_14">16.0sp</dimen>
+    <dimen name="hl_sp_16">18.3sp</dimen>
+    <dimen name="hl_sp_18">20.6sp</dimen>
+    <dimen name="hl_sp_20">22.9sp</dimen>
+    <dimen name="hl_sp_26">29.7sp</dimen>
+</resources>
+

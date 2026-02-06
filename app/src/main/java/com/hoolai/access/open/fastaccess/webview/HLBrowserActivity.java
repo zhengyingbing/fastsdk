@@ -12,6 +12,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.ImageView;
 
+import com.hoolai.access.open.fastaccess.channel.FastSdk;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
 
@@ -33,13 +34,19 @@ public class HLBrowserActivity extends Activity {
 
         Intent intent = getIntent();
         String url = intent.getStringExtra(URL);
-        if (TextUtils.isEmpty(url)){
+        if (TextUtils.isEmpty(url)) {
             Logger.i("url is null");
             finish();
         }
+        String gameNotify = intent.getStringExtra("gameNotify");
         closeBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                if (!TextUtils.isEmpty(gameNotify) && "true".equals(gameNotify)) {
+                    if (FastSdk.hlGameListener != null) {
+                        FastSdk.hlGameListener.Close();
+                    }
+                }
                 finish();
             }
         });
@@ -53,7 +60,7 @@ public class HLBrowserActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
 
-        webView.setWebViewClient(new WebViewClient(){
+        webView.setWebViewClient(new WebViewClient() {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
@@ -68,6 +75,12 @@ public class HLBrowserActivity extends Activity {
         starter.putExtra(URL, url);
         context.startActivity(starter);
     }
+
+    public static void start(Activity activity, Intent intent) {
+        activity.startActivity(intent);
+    }
+
+
     @Override
     public Resources.Theme getTheme() {
         Resources.Theme theme = super.getTheme();

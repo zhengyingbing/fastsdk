@@ -9,6 +9,9 @@ import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.os.Bundle;
 
+import com.access.platform.library.model.GameCapabilityType;
+import com.access.platform.library.model.SDKPolicyType;
+import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityDataInfo;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityType;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
@@ -18,12 +21,14 @@ import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.interf.HLAccountListener;
 import com.hoolai.access.open.fastaccess.interf.HLDeepLinkListener;
+import com.hoolai.access.open.fastaccess.interf.HLGameListener;
 import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.utils.ViewUtils;
+import com.hoolai.access.open.fastaccess.zoneserver.HLServerInfo;
 
 import java.util.Arrays;
 import java.util.Map;
@@ -40,6 +45,7 @@ public class FastSdk {
     public static HLPaymentListener hlPaymentListener;
     public static HLShareListener hlShareListener;
     public static HLDeepLinkListener hlDeepLinkListener;
+    public static HLGameListener hlGameListener;
 
     private static ChannelInterface channelInterface;
 
@@ -153,6 +159,46 @@ public class FastSdk {
         getChannelInterface().report(eventType, playerInfo);
     }
 
+    /**
+     * 是否支持公告
+     *
+     * @return true支持 false 不支持，预埋接口判断
+     */
+    public static boolean supportAnnouncement() {
+        return true;
+    }
+
+    /**
+     * 是否支持区服
+     *
+     * @return true支持 false 不支持，预埋接口判断
+     */
+    public static boolean supportGameCapability() {
+        return true;
+    }
+
+    /**
+     * 调用之前必须先调用supportGameCapability判断是否支持
+     *
+     * @param capabilityType G_ANNOUNCEMENT游戏公告
+     */
+    public static void gameCapability(GameCapabilityType capabilityType) {
+        getChannelInterface().GameCapability(capabilityType);
+    }
+
+    /**
+     * 是否支持协议
+     *
+     * @return
+     */
+    public static boolean supportPolicy() {
+        return true;
+    }
+
+    public static void sdkPolicyCapability(SDKPolicyType policyType){
+        getChannelInterface().SDKPolicyCapability(policyType);
+    }
+
     public static void onStart(Activity activity) {
         Logger.data(TAG, "FastSdk.onStart");
         getChannelInterface().onStart(activity);
@@ -247,6 +293,7 @@ public class FastSdk {
     }
 
     public static void attachBaseContext(Application application, Context context) {
+        LogUtils.getInstance().setDebug(true);
         Logger.data(TAG, "FastSdk.attachBaseContext");
         AbstractApplicationImpl.getInstance(application).attachBaseContext(application, context);
     }
@@ -375,5 +422,14 @@ public class FastSdk {
     public static void accessParticipate(AccessActivityType activityType, AccessActivityDataInfo activityDataType) {
         Logger.data(TAG, "accessParticipate type:" + activityType.getDesc() + " info:" + activityDataType.toString());
         getChannelInterface().accessParticipate(activityType, activityDataType);
+    }
+
+    public static void startGame(HLServerInfo serverInfo) {
+        Logger.data(TAG, "StartGame");
+        getChannelInterface().StartGame(serverInfo);
+    }
+
+    public static boolean supportStartGame() {
+        return true;
     }
 }

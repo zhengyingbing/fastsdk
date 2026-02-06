@@ -3,6 +3,7 @@ package com.hoolai.access.open.fastaccess.channel;
 import android.app.Activity;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.TextUtils;
@@ -13,6 +14,7 @@ import com.access.platform.library.AccessConfigMgr;
 import com.access.platform.library.AccessDataMgr;
 import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessFetchMgr;
+import com.access.platform.library.AccessOptionMgr;
 import com.access.platform.library.AccessPayMgr;
 import com.access.platform.library.AccessUserMgr;
 import com.access.platform.library.model.AccountType;
@@ -23,6 +25,7 @@ import com.access.platform.library.model.Dialog;
 import com.access.platform.library.model.DialogService;
 import com.access.platform.library.model.DialogType;
 import com.access.platform.library.model.DynamicType;
+import com.access.platform.library.model.GameCapabilityType;
 import com.access.platform.library.model.GoodsItem;
 import com.access.platform.library.model.InitInfo;
 import com.access.platform.library.model.MethodInvoke;
@@ -30,8 +33,11 @@ import com.access.platform.library.model.OrderInfo;
 import com.access.platform.library.model.PatchInfo;
 import com.access.platform.library.model.PayInfo;
 import com.access.platform.library.model.PayType;
+import com.access.platform.library.model.SDKCapabilityType;
+import com.access.platform.library.model.SDKPolicyType;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
+import com.access.platform.library.model.UserZoneServer;
 import com.access.platform.library.model.WebMode;
 import com.access.platform.library.model.notify.CoreDataNotify;
 import com.access.platform.library.model.notify.CorePayNotify;
@@ -41,6 +47,7 @@ import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
 import com.hoolai.access.open.crash.CrashSightUtils;
+import com.hoolai.access.open.fastaccess.announcement.AnnouncementThemeManager;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelDeepLinkListener;
@@ -70,8 +77,10 @@ import com.hoolai.access.open.fastaccess.utils.SPUtils;
 import com.hoolai.access.open.fastaccess.utils.ThreadPoolManager;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
+import com.hoolai.access.open.fastaccess.view.GameToast;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
-import com.meituan.robust.PatchExecutor;
+import com.hoolai.access.open.fastaccess.zoneserver.HLServerInfo;
+import com.hoolai.robust.PatchExecutor;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -455,6 +464,10 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 });
 
             }
+            @Override
+            public void PopGameToast(String message) {
+                activity.runOnUiThread(() -> GameToast.show(activity, message, Color.parseColor("#af334c4c")));
+            }
         });
 
         //初始化回调
@@ -495,6 +508,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             @Override
             public void InitSuccess(InitInfo initInfo) {
                 Logger.i("JNI初始化成功，初始化结果：" + initInfo.toString());
+                AnnouncementThemeManager.getInstance().initializeThemes(activity);
                 NotifyListener register = GlobalRegister.getInstance().getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
                 GlobalRegister.getInstance().status = true;
                 if (register != null) {
@@ -594,7 +608,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
 
             @Override
             public void OpenConfig(String s, WebMode webMode) {
-                Logger.i("open config:" + s);
+                Logger.i("open config:" + s+" WebMode:"+JSON.toJSONString(webMode));
                 SystemNotifyBridge.getInstance().openConfig(activity, mImpl, s, webMode);
             }
         });
@@ -728,6 +742,9 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 });
             }
         });
+
+        //游戏公告相关注册
+        AccessConfigMgr.cfgInstance().Register(new GameNotifyBrige(activity, mImpl));
     }
 
 
@@ -867,5 +884,20 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
     @Override
     public void accessParticipate(AccessActivityType activityType, AccessActivityDataInfo activityDataType) {
         mImpl.accessParticipate(activityType, activityDataType);
+    }
+
+    @Override
+    public void GameCapability(GameCapabilityType capabilityType) {
+        AccessOptionMgr.optionInstance().GameCapability(capabilityType);
+    }
+
+    @Override
+    public void SDKPolicyCapability(SDKPolicyType policyType) {
+        AccessOptionMgr.optionInstance().SDKCapability(SDKCapabilityType.SC_POLICY, policyType);
+    }
+
+    @Override
+    public void StartGame(HLServerInfo serverInfo) {
+        AccessOptionMgr.optionInstance().StartGame(serverInfo.getZoneId(), serverInfo.getServerId());
     }
 }

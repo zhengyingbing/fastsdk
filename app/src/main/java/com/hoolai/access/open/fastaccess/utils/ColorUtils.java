@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.StateListDrawable;
+import android.text.TextUtils;
 import android.util.TypedValue;
 
 import com.access.platform.library.AccessFetchMgr;
@@ -114,5 +115,22 @@ public class ColorUtils {
 
     public static StateListDrawable getBtnDrawable() {
         return getBtnDrawable(true);
+    }
+
+    public static int makeColorDarker(int color, float factor) {
+        float[] hsv = new float[3];
+        Color.colorToHSV(color, hsv);
+
+        // 降低明度值 (Value)
+        hsv[2] *= factor;
+
+        return Color.HSVToColor(Color.alpha(color), hsv);
+    }
+
+    public static int parseColor(String color) {
+        if (TextUtils.isEmpty(color)) {
+            return -1;
+        }
+        return  Color.parseColor(color);
     }
 }

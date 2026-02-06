@@ -109,7 +109,10 @@
                 style="@style/DemoBtn"
                 android:onClick="exit"
                 android:text="退出" />
-
+            <Button
+                style="@style/DemoBtn"
+                android:onClick="gameToast"
+                android:text="游戏吐司" />
         </LinearLayout>
         <TextView
             android:layout_width="match_parent"
@@ -135,6 +138,23 @@
                 style="@style/DemoBtn"
                 android:onClick="openService"
                 android:text="客服" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:orientation="horizontal">
+            <Button
+                style="@style/DemoBtn"
+                android:onClick="capability"
+                android:text="公告" />
+            <Button
+                style="@style/DemoBtn"
+                android:onClick="zoneserver"
+                android:text="区服" />
+            <Button
+                style="@style/DemoBtn"
+                android:onClick="policy"
+                android:text="合规" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -28,7 +28,8 @@
     <application  >
         <activity
             android:name="com.hoolai.access.open.fastaccess.channel.test.TestLoginActivity"
-            android:theme="@style/HlAccountTransparent" />
+            android:theme="@style/HlAccountTransparent"
+            android:screenOrientation="unspecified"/>
         <activity
             android:name="com.hoolai.access.open.fastaccess.splash.HLSplashActivity"
             android:theme="@style/HlSplashTransparent"

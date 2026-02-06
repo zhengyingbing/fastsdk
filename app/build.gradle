@@ -53,6 +53,7 @@ android {
 //}
 dependencies {
     implementation fileTree(include: ['*.jar', '*.aar'], dir: 'libs')
+    implementation 'androidx.recyclerview:recyclerview:1.2.0'
 //    implementation(group: 'com.tencentcloudapi.cls', name: 'cls-network-diagnosis-reporter-android', version: '1.0.10')
 //    implementation(group: 'com.tencentcloudapi.cls', name: 'tencentcloud-cls-sdk-android', version: '1.0.10')
 //    implementation "com.squareup.okhttp3:okhttp:3.14.9"
@@ -73,7 +74,7 @@ dependencies {
         implementation 'com.hoolai.access.log:logTag:+@aar'
 //        implementation 'com.hoolai.access.hotfix:hotfix:+@aar'
     }
-    api 'com.hoolai.hotfix:robust:0.1.3.0bc85-rc1'
+    api 'com.hoolai.hotfix:robust:0.1.4.rc1'
 }
 
 //上传到nexus

@@ -4,10 +4,12 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Bundle;
 import android.text.TextUtils;
 
 import com.access.platform.library.model.WebMode;
 import com.hoolai.access.open.fastaccess.utils.Logger;
+import com.hoolai.access.open.fastaccess.webview.HLBrowserActivity;
 
 /**
  * @author gaor
@@ -34,11 +36,16 @@ public class SystemNotifyBridge {
 
     public void openConfig(Activity activity, AbstractChannelInterfaceImpl mImpl, String s, WebMode webMode) {
         try {
+            if (activity == null) {
+                Logger.i("check activity is null!");
+                return;
+            }
+            if (TextUtils.isEmpty(s)) {
+                Logger.i("check browser s is null!");
+                return;
+            }
+
             if (webMode == WebMode.BROWSER) {
-                if (TextUtils.isEmpty(s)) {
-                    Logger.i("check browser s is null!");
-                    return;
-                }
                 activity.runOnUiThread(new Runnable() {
                     @SuppressLint("QueryPermissionsNeeded")
                     @Override
@@ -54,6 +61,19 @@ public class SystemNotifyBridge {
                 });
             } else if (webMode == WebMode.IN_APP) {
                 mImpl.openWebMode(activity, s);
+            } else if (webMode == WebMode.APP_OPEN) {
+                activity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Intent intent = new Intent(activity, HLBrowserActivity.class);
+                        Bundle extras = new Bundle();
+                        extras.putString("webUrl", s);
+                        extras.putString("gameNotify", "true");
+                        intent.putExtras(extras);
+                        HLBrowserActivity.start(activity, intent);
+                        Logger.i("start APP_OPEN!");
+                    }
+                });
             }
 
         } catch (Exception e) {

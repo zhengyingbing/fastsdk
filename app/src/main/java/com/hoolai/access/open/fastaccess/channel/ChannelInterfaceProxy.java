@@ -53,7 +53,6 @@ import java.io.File;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -134,12 +133,17 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
                         AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, str);
                         mImpl.mOaid = str;
                     }
+                } else {
+                    SPUtils.getInstance().setStringValue("OAID", "0");
+                    mImpl.mOaid = "0";
                 }
             });
             Object mObj = Proxy.newProxyInstance(getClass().getClassLoader(), new Class[]{callback}, mHandler);
             Method mMethod = cls.getDeclaredMethod("getOaid", new Class[]{Activity.class, callback});
             mMethod.invoke(cls.newInstance(), new Object[]{activity, mObj});
         } catch (Exception e) {
+            SPUtils.getInstance().setStringValue("OAID", "0");
+            mImpl.mOaid = "0";
             e.printStackTrace();
             Logger.i("ChannelInterfaceProxy.未接入oaid, 初始化assets配置");
         }
@@ -483,8 +487,12 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
 
     private void setConfig(Activity activity) {
         File filesDir = activity.getApplicationContext().getFilesDir();
+        File externalFilesDir = activity.getApplicationContext().getExternalFilesDir("");
+        if (externalFilesDir == null) {
+            externalFilesDir = filesDir;
+        }
         String sandboxPath = filesDir.getAbsolutePath();
-        String resPath = activity.getApplicationContext().getExternalFilesDir("").getAbsolutePath();
+        String resPath = externalFilesDir.getAbsolutePath();
         Logger.i("进行JNI代理设置");
         try {
             Intent intent = activity.getIntent();

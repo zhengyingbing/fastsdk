@@ -27,12 +27,15 @@ import com.access.platform.library.AccessConfigMgr;
 import com.access.platform.library.AccessDataMgr;
 import com.access.platform.library.AccessDynamicMgr;
 import com.access.platform.library.AccessFetchMgr;
+import com.access.platform.library.AccessOptionMgr;
 import com.access.platform.library.AccessPayMgr;
 import com.access.platform.library.AccessUserMgr;
 import com.access.platform.library.model.AccountType;
 import com.access.platform.library.model.ActivityDataType;
 import com.access.platform.library.model.ActivityType;
 import com.access.platform.library.model.AdType;
+import com.access.platform.library.model.Announcement;
+import com.access.platform.library.model.AnnouncementData;
 import com.access.platform.library.model.AppInfoType;
 import com.access.platform.library.model.ChildAccount;
 import com.access.platform.library.model.DataFlag;
@@ -41,6 +44,8 @@ import com.access.platform.library.model.Dialog;
 import com.access.platform.library.model.DialogService;
 import com.access.platform.library.model.DialogType;
 import com.access.platform.library.model.DynamicType;
+import com.access.platform.library.model.ExecuteType;
+import com.access.platform.library.model.GameCapabilityType;
 import com.access.platform.library.model.GoodsItem;
 import com.access.platform.library.model.InitInfo;
 import com.access.platform.library.model.NotifyDataAdv;
@@ -48,17 +53,28 @@ import com.access.platform.library.model.OrderInfo;
 import com.access.platform.library.model.PatchInfo;
 import com.access.platform.library.model.PayInfo;
 import com.access.platform.library.model.PayType;
+import com.access.platform.library.model.SDKCapabilityType;
+import com.access.platform.library.model.SDKPolicyInfo;
+import com.access.platform.library.model.SDKPolicyType;
 import com.access.platform.library.model.SdkViewFlag;
+import com.access.platform.library.model.SelectZoneServer;
 import com.access.platform.library.model.UserInfo;
+import com.access.platform.library.model.UserZoneServer;
 import com.access.platform.library.model.WebMode;
+import com.access.platform.library.model.ZoneServerData;
 import com.access.platform.library.model.notify.CoreDataNotify;
+import com.access.platform.library.model.notify.CoreGameNotify;
 import com.access.platform.library.model.notify.CorePayNotify;
 import com.access.platform.library.model.notify.CoreSystemNotify;
 import com.access.platform.library.model.notify.CoreUINotify;
 import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
+import com.hoolai.access.open.R;
 import com.hoolai.access.open.crash.CrashSightUtils;
+import com.hoolai.access.open.fastaccess.announcement.AnnouncementDialog;
+import com.hoolai.access.open.fastaccess.announcement.AnnouncementThemeManager;
+import com.hoolai.access.open.fastaccess.announcement.PortraitAnnouncementDialog;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityDataInfo;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityType;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
@@ -67,6 +83,7 @@ import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
+import com.hoolai.access.open.fastaccess.channel.request.ZoneServerInfo;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.channel.test.TestLoginActivity;
@@ -76,8 +93,8 @@ import com.hoolai.access.open.fastaccess.hotfix.RobustCallBackLocal;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.interf.OaidHandler;
 import com.hoolai.access.open.fastaccess.listen.GlobalRegister;
-import com.hoolai.access.open.fastaccess.listen.PrivacyDialogNotify;
 import com.hoolai.access.open.fastaccess.listen.NotifyListener;
+import com.hoolai.access.open.fastaccess.listen.PrivacyDialogNotify;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.AppUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
@@ -91,11 +108,13 @@ import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.utils.VersionUtils;
 import com.hoolai.access.open.fastaccess.utils.ViewUtils;
 import com.hoolai.access.open.fastaccess.view.CommonDialog;
+import com.hoolai.access.open.fastaccess.view.GameToast;
 import com.hoolai.access.open.fastaccess.view.HLAgreementDialog;
 import com.hoolai.access.open.fastaccess.view.LoadingManager;
 import com.hoolai.access.open.fastaccess.view.ReportDialog;
 import com.hoolai.access.open.fastaccess.webview.HLBrowserActivity;
-import com.meituan.robust.PatchExecutor;
+import com.hoolai.access.open.fastaccess.zoneserver.HLServerInfo;
+import com.hoolai.robust.PatchExecutor;
 
 import java.io.File;
 import java.lang.reflect.Method;
@@ -206,8 +225,12 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
 
     private void initJNI(Activity activity) {
         File filesDir = activity.getApplicationContext().getFilesDir();
+        File externalFilesDir = activity.getApplicationContext().getExternalFilesDir("");
+        if (externalFilesDir == null) {
+            externalFilesDir = filesDir;
+        }
         String sandboxPath = filesDir.getAbsolutePath();
-        String resPath = activity.getApplicationContext().getExternalFilesDir("").getAbsolutePath();
+        String resPath = externalFilesDir.getAbsolutePath();
 
         try {
             Intent intent = activity.getIntent();
@@ -541,13 +564,13 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                     @Override
                     public void cancel() {
                         Logger.i("开始执行退出");
-                        ((Activity)context).moveTaskToBack(true);
-                        ((Activity)context).finish();
+                        ((Activity) context).moveTaskToBack(true);
+                        ((Activity) context).finish();
                         //建议游戏按照下面代码逻辑，退出程序兼容性最好，否则可能会造成oppop、vivo等渠道退出不彻底，导致再次点击启动应用黑屏。
                         Intent intent = new Intent(Intent.ACTION_MAIN);
                         intent.addCategory(Intent.CATEGORY_HOME);
                         intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                        ((Activity)context).startActivity(intent);
+                        ((Activity) context).startActivity(intent);
                         android.os.Process.killProcess(android.os.Process.myPid());
                         //AccessDynamicMgr.dynamicInstance().CancelDialog();
                     }
@@ -744,6 +767,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                 });
 
             }
+
+            @Override
+            public void PopGameToast(String message) {
+                activity.runOnUiThread(() -> GameToast.show(activity, message, Color.parseColor("#af334c4c")));
+            }
         });
 
         //初始化回调
@@ -758,18 +786,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                 Logger.i("LoadSystemSuccess");
                 //与隐私弹框时机相同，但只回调其中一个
                 updateDeviceInfo(activity);
-                String oaid = SPUtils.getInstance().getStringValue("OAID");
-                Logger.i("缓存的oaid:" + oaid);
-                if (TextUtils.isEmpty(oaid)) {
-                    SPUtils.getInstance().setStringValue("OAID", "0");
-                    setOaid(activity);
-                    setOaid(0);
-                } else if ("0".equals(oaid)) {
-                    setOaid(activity);
-                    setOaid(2000);
-                } else {
-                    AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, oaid);
-                }
+                AccessDynamicMgr.dynamicInstance().UpdateDeviceInfo(DynamicType.Oaid, "0");
             }
 
             @Override
@@ -786,6 +803,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             @Override
             public void InitSuccess(InitInfo initInfo) {
                 Logger.i("JNI初始化成功，初始化结果：" + initInfo.toString());
+                AnnouncementThemeManager.getInstance().initializeThemes(activity);
                 NotifyListener register = GlobalRegister.getInstance().getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
                 GlobalRegister.getInstance().status = true;
                 if (register != null) {
@@ -840,19 +858,32 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                         Logger.i("check browser s is null!");
                         return;
                     }
-                    activity.runOnUiThread(new Runnable() {
-                        @SuppressLint("QueryPermissionsNeeded")
-                        @Override
-                        public void run() {
-                            Logger.i("start browser:" + s);
-                            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(s));
-                            if (intent.resolveActivity(activity.getPackageManager()) != null) {
-                                activity.startActivity(intent);
-                            } else {
-                                Logger.i("start browser error!");
+
+                    if (webMode == WebMode.BROWSER) {
+                        activity.runOnUiThread(new Runnable() {
+                            @SuppressLint("QueryPermissionsNeeded")
+                            @Override
+                            public void run() {
+                                Logger.i("start browser:" + s);
+                                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(s));
+                                if (intent.resolveActivity(activity.getPackageManager()) != null) {
+                                    activity.startActivity(intent);
+                                } else {
+                                    Logger.i("start browser error!");
+                                }
                             }
-                        }
-                    });
+                        });
+                    } else if (webMode == WebMode.IN_APP) {
+                        HLBrowserActivity.start(activity, s);
+                    } else if (webMode == WebMode.APP_OPEN) {
+                        Intent intent = new Intent(activity, HLBrowserActivity.class);
+                        Bundle extras = new Bundle();
+                        extras.putString("webUrl", s);
+                        extras.putString("gameNotify", "true");
+                        intent.putExtras(extras);
+                        HLBrowserActivity.start(activity, intent);
+                        Logger.i("start APP_OPEN!");
+                    }
                 } catch (Exception e) {
                     Logger.e("start browser error! e:" + e.getMessage());
                 }
@@ -990,6 +1021,141 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             }
 
         });
+
+        //游戏公告相关注册
+        AccessConfigMgr.cfgInstance().Register(new CoreGameNotify() {
+            @Override
+            public void Announcements(ExecuteType executeType, AnnouncementData announcementData) {
+                Logger.i("Announcements action type:" + executeType.name());
+                if (mTopActivity == null) {
+                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                }
+                if (executeType == ExecuteType.GE_GAME) {
+                    mTopActivity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            FastSdk.hlGameListener.Announcements(announcementData.getAnnouncementInfo());
+                        }
+                    });
+                } else if (executeType == ExecuteType.GE_SDK) {
+                    AnnouncementData data = new AnnouncementData();
+                    data.setAnnouncementCss(announcementData.getAnnouncementCss());
+                    data.setTemplateId(announcementData.getTemplateId());
+                    List<Announcement> infoList = new ArrayList<>();
+
+                    List<Announcement> list = announcementData.getAnnouncementInfo();
+                    if (list != null) {
+                        Logger.i("获取通知公告数量：" + list.size());
+                        for (Announcement a : announcementData.getAnnouncementInfo()) {
+                            String s = "<meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'>" +
+                                    "<style>" +
+                                    "img {max-width:95vw; height:auto;object-fit: contain; border-radius:6px;}" +
+                                    "</style>";
+                            a.setContent(s + a.getContent());
+                            infoList.add(a);
+                        }
+                    }
+                    data.setAnnouncementInfo(infoList);
+                    //SDK 公告弹窗实现
+                    activity.runOnUiThread(() -> {
+                        AnnouncementThemeManager.getInstance().switchTheme("1");
+//
+                        boolean isLandscape = activity.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+                        if (isLandscape) {
+                            AnnouncementDialog dialog = new AnnouncementDialog(activity, announcementData);
+                            dialog.show();
+                        } else {
+                            PortraitAnnouncementDialog dialog = new PortraitAnnouncementDialog(activity, announcementData);
+                            dialog.show();
+                        }
+                    });
+                }
+            }
+
+            @Override
+            public void ZoneServers(ExecuteType executeType, ZoneServerData zoneServerData) {
+                Logger.i("ZoneServers action type:" + executeType.name());
+                if (mTopActivity == null) {
+                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                }
+                if (executeType == ExecuteType.GE_GAME) {
+                    mTopActivity.runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            ZoneServerInfo zoneServerInfo = new ZoneServerInfo();
+                            zoneServerInfo.setZoneInfos(zoneServerData.getZoneInfos());
+                            zoneServerInfo.setUserZoneServers(zoneServerData.getUserZoneServers());
+                            zoneServerInfo.setTagServerList(zoneServerData.getTagServerInfo());
+                            FastSdk.hlGameListener.ZoneServer(zoneServerInfo);
+                        }
+                    });
+                } else if (executeType == ExecuteType.GE_SDK) {
+//                    mTopActivity.runOnUiThread(() -> {
+//                        List<HLZoneInfo> list = new ArrayList<>();
+//                        //解析我的服务器
+//                        List<UserZoneServer> list0 = zoneServerData.getUserZoneServers();
+//                        if (list0 != null && list0.size() > 0) {
+//                            List<HLServerInfo> userServerList = new ArrayList<>();
+//                            for (UserZoneServer zoneServer : list0) {
+//                                HLServerInfo serverInfo = new HLServerInfo(zoneServer.getServerId(), zoneServer.getServerName());
+//                                serverInfo.setLevel(zoneServer.getLevel());
+//                                serverInfo.setRoleId(zoneServer.getRoleId());
+//                                serverInfo.setRoleName(zoneServer.getRoleName());
+//                                serverInfo.setZoneId(zoneServer.getZoneId());
+//                                serverInfo.setZoneName(zoneServer.getZoneName());
+//                                userServerList.add(serverInfo);
+//                            }
+//                            HLZoneInfo userZoneInfo = new HLZoneInfo("-1", "我的服务器", userServerList);
+//                            list.add(userZoneInfo);
+//                        }
+//                        //解析推荐服务器
+//                        List<ServerInfo> list1 = zoneServerData.getTagServerInfo();
+//                        HLZoneInfo userZoneInfo = getHLZoneInfo("-2", "推荐服务器", list1);
+//                        if (userZoneInfo != null) {
+//                            list.add(userZoneInfo);
+//                        }
+//                        //解析服务器列表
+//                        List<ZoneInfo> zoneInfos = zoneServerData.getZoneInfos();
+//                        if (zoneInfos != null && zoneInfos.size() > 0) {
+//                            for (ZoneInfo zoneInfo : zoneInfos) {
+//                                HLZoneInfo info = getHLZoneInfo(zoneInfo.getZoneId(), zoneInfo.getZoneName(), zoneInfo.getServerInfos());
+//                                if (info != null) {
+//                                    list.add(info);
+//                                }
+//                            }
+//                        }
+//                        ServerListDialog dialog = new ServerListDialog(activity, list);
+//                        dialog.show();
+//                    });
+                }
+
+            }
+
+
+            @Override
+            public void Policy(SDKPolicyInfo sdkPolicyInfo) {
+                if (mTopActivity == null) {
+                    mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
+                }
+                mTopActivity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        FastSdk.hlGameListener.Policy(sdkPolicyInfo);
+                    }
+                });
+            }
+
+            @Override
+            public void StartGame(SelectZoneServer zs, List<UserZoneServer> list) {
+                mTopActivity.runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        FastSdk.hlGameListener.StartGame(zs, list);
+                    }
+                });
+
+            }
+        });
     }
 
     public synchronized void setOaid(Activity activity) {
@@ -1086,6 +1252,21 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
         });
     }
 
+    @Override
+    public void GameCapability(GameCapabilityType capabilityType) {
+        AccessOptionMgr.optionInstance().GameCapability(capabilityType);
+    }
+
+    @Override
+    public void SDKPolicyCapability(SDKPolicyType policyType) {
+        AccessOptionMgr.optionInstance().SDKCapability(SDKCapabilityType.SC_POLICY, policyType);
+    }
+
+    @Override
+    public void StartGame(HLServerInfo serverInfo) {
+        AccessOptionMgr.optionInstance().StartGame(serverInfo.getZoneId(), serverInfo.getServerId());
+    }
+
     protected void initCrashSight(Context context) {
         String areaUrl = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashServerUrl");
         String crashAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashSightId");
@@ -1100,4 +1281,22 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             CrashSightUtils.init(context, areaUrl, crashAppId, false);
         }
     }
+
+//    private HLZoneInfo getHLZoneInfo(String zoneId, String zoneName, List<ServerInfo> list1) {
+//        if (list1 != null && list1.size() > 0) {
+//            List<HLServerInfo> userServerList = new ArrayList<>();
+//            for (ServerInfo serverInfo : list1) {
+//                HLServerInfo info = new HLServerInfo(serverInfo.getServerId(), serverInfo.getServerName());
+//                info.setLevel(-1);
+//                info.setRoleId("");
+//                info.setRoleName("");
+//                info.setZoneId(serverInfo.getZoneId());
+//                info.setZoneName(serverInfo.getZoneName());
+//                userServerList.add(info);
+//            }
+//            return new HLZoneInfo(zoneId, zoneName, userServerList);
+//        }
+//        return null;
+//    }
+
 }

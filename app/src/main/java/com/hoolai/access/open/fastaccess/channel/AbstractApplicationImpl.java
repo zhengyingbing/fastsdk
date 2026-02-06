@@ -4,22 +4,16 @@ import android.app.Application;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.text.TextUtils;
+
 import com.access.platform.library.AccessConfigMgr;
 import com.access.platform.library.AccessDynamicMgr;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
-import com.hoolai.access.open.fastaccess.hotfix.PatchManipulateLocalImp;
-import com.hoolai.access.open.fastaccess.hotfix.RobustCallBackLocal;
 import com.hoolai.access.open.fastaccess.utils.FileUtils;
-import com.hoolai.access.open.fastaccess.utils.SPUtils;
-import com.hoolai.access.log.LogUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
-import com.meituan.robust.PatchExecutor;
+import com.hoolai.access.open.fastaccess.utils.SPUtils;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
 import java.lang.reflect.Constructor;
 
 /**
@@ -42,7 +36,6 @@ public abstract class AbstractApplicationImpl{
 
     public static synchronized AbstractApplicationImpl getInstance(Application application) {
         if (mInstance == null) {
-            LogUtils.getInstance().setDebug(true);
             try {
                 String className = "com.hoolai.access.channel.impl.AccessApplicationImpl";
                 Class<?> channelInterfaceImplClass = Class.forName(className);
@@ -106,8 +99,14 @@ public abstract class AbstractApplicationImpl{
         GlobalConfig.isSetCfg = true;
         //获取设备相关信息
         File filesDir = application.getFilesDir();
+        File externalFilesDir = application.getExternalFilesDir("");
+        if (externalFilesDir == null) {
+            Logger.i("If it is a 16 system， may be reset your phone can fix it.");
+            //https://issuetracker.google.com/issues/462477505
+            externalFilesDir = filesDir;
+        }
         String sandboxPath = filesDir.getAbsolutePath();
-        String resPath = application.getExternalFilesDir("").getAbsolutePath();
+        String resPath = externalFilesDir.getAbsolutePath();
 
         Logger.i("ChannelInterfaceProxy.沙箱路径 ： " + sandboxPath);
         Logger.i("ChannelInterfaceProxy.资源路径 ： " + resPath);
@@ -141,39 +140,5 @@ public abstract class AbstractApplicationImpl{
 //        Logger.i("1 init setConfig false ---"+Thread.currentThread().getName());
         Logger.i("JNI proxy 参数false ---"+ Thread.currentThread().getName());
         AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, false);
-    }
-
-    private static boolean copyAssetAndWrite(Context context, String fileName, String resPath) {
-        try {
-            File file = new File(resPath);
-            file.delete();
-            file.mkdirs();
-            File outFile = new File(file, fileName);
-            if (!outFile.exists()) {
-                boolean res = outFile.createNewFile();
-                if (!res) {
-                    return false;
-                }
-            } else {
-                if (outFile.length() > 10) {//表示已经写入一次
-                    return true;
-                }
-            }
-            InputStream is = context.getAssets().open(fileName);
-            FileOutputStream fos = new FileOutputStream(outFile);
-            byte[] buffer = new byte[1024];
-            int byteCount;
-            while ((byteCount = is.read(buffer)) != -1) {
-                fos.write(buffer, 0, byteCount);
-            }
-            fos.flush();
-            is.close();
-            fos.close();
-            return true;
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
-        return false;
     }
 }

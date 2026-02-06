@@ -1,12 +1,10 @@
 rootProject.name = "fastsdk"
 include ':app'
-//include 'fastsdk'
-include ':logTag'
-include ':exCrash'
 include ':uTools'
-include ':hotfix'
+//include ':hotfix'
+include ':logTag'
+//include ':exCrash'
 //include ':fastsdk_demo'
-//include ':guanwang_demo'
 
 //增加别名
 //include ':fastsdk'

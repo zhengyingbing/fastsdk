@@ -8,6 +8,8 @@ import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 
+import com.access.platform.library.model.GameCapabilityType;
+import com.access.platform.library.model.SDKPolicyType;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityDataInfo;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityType;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
@@ -16,6 +18,8 @@ import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
+import com.hoolai.access.open.fastaccess.zoneserver.HLServerInfo;
+
 import java.util.Map;
 
 /**
@@ -100,4 +104,10 @@ public interface ChannelInterface {
     void openService(Activity activity);
 
     void accessParticipate(AccessActivityType activityType, AccessActivityDataInfo activityDataType);
+
+    void GameCapability(GameCapabilityType capabilityType);
+
+    void SDKPolicyCapability(SDKPolicyType policyType);
+
+    void StartGame(HLServerInfo policyType);
 }

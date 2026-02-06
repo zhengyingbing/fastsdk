@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <declare-styleable name="RoundLinearLayout">
+        <attr name="roundCornerRadius" format="dimension" />
+    </declare-styleable>
 
     <declare-styleable name="HLTextView">
         <attr name="titleText" format="string" />
@@ -27,5 +30,16 @@
 
     <declare-styleable name="HLImageButton">
         <attr name="icon" format="reference" />
+    </declare-styleable>
+
+    <declare-styleable name="HLServerButton">
+        <attr name="serverText" format="string" />
+        <attr name="roleText" format="string" />
+        <attr name="serverTextColor" format="color" />
+        <attr name="roleTextColor" format="color" />
+        <attr name="serverTextSize" format="float" />
+        <attr name="roleTextSize" format="float" />
+        <attr name="serverImgSize" format="integer" />
+        <attr name="serverIconLeft" format="reference" />
     </declare-styleable>
 </resources>

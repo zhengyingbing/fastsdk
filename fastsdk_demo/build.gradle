@@ -6,14 +6,14 @@ plugins {
 }
 
 android {
-    compileSdkVersion 30
+    compileSdkVersion 31
 
     defaultConfig {
 //        applicationId "com.hdll.ggplayen1"
 //        applicationId "com.hoolai.sdsxszycsgdt"
-        applicationId "com.hoolai.access.demo"
+        applicationId "com.hoolai.seiyaoversee.gg"
         minSdkVersion 21
-        targetSdkVersion 30
+        targetSdkVersion 31
         versionCode 24
         versionName "1.2.4"
 
@@ -56,6 +56,8 @@ android {
 }
 
 dependencies {
+    implementation 'androidx.recyclerview:recyclerview:1.2.0'
+
 //    implementation files('libs\\android-support-v4.jar')
 //    implementation 'androidx.recyclerview:recyclerview:1.1.0'
     def ext = rootProject.ext
@@ -72,5 +74,5 @@ dependencies {
         //注意远程依赖库的版本
         implementation "com.hoolai.access.open:hoolai-core:1.0.3.16"
     }
-    implementation 'com.hoolai.hotfix:robust:0.1.1.47caf-rc1'
+    implementation 'com.hoolai.hotfix:robust:0.1.4.rc1'
 }

@@ -19,21 +19,29 @@ import com.access.platform.library.AccessUserMgr;
 import com.access.platform.library.model.AccountType;
 import com.access.platform.library.model.ActivityDataType;
 import com.access.platform.library.model.ActivityType;
+import com.access.platform.library.model.AnnouncementData;
 import com.access.platform.library.model.AppStatus;
 import com.access.platform.library.model.DataFlag;
 import com.access.platform.library.model.DataType;
 import com.access.platform.library.model.DialogType;
+import com.access.platform.library.model.ExecuteType;
 import com.access.platform.library.model.MethodInvoke;
 import com.access.platform.library.model.OrderInfo;
 import com.access.platform.library.model.PayInfo;
 import com.access.platform.library.model.PayType;
+import com.access.platform.library.model.SDKPolicyInfo;
 import com.access.platform.library.model.SdkViewFlag;
+import com.access.platform.library.model.SelectZoneServer;
 import com.access.platform.library.model.UserInfo;
+import com.access.platform.library.model.UserZoneServer;
+import com.access.platform.library.model.ZoneServerData;
 import com.hoolai.access.open.crash.CrashSightUtils;
+import com.hoolai.access.open.fastaccess.announcement.AnnouncementDialog;
+import com.hoolai.access.open.fastaccess.announcement.PortraitAnnouncementDialog;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
-import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelDeepLinkListener;
+import com.hoolai.access.open.fastaccess.channel.interf.ChannelPaymentListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelSystemListener;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityDataInfo;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityType;
@@ -43,6 +51,7 @@ import com.hoolai.access.open.fastaccess.channel.request.PayParams;
 import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
+import com.hoolai.access.open.fastaccess.channel.request.ZoneServerInfo;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.data.FzDataInfo;
@@ -605,5 +614,94 @@ public abstract class AbstractChannelInterfaceImpl {
      */
     public void channelCustom(Activity activity, String message) {
 
+    }
+
+    /**
+     * 回调接口新增 ExecuteType参数：
+     *
+     * @param activity
+     * @param executeType      GE_SDK SDK显示公告弹窗 GE_GAME游戏显示公告弹窗
+     * @param announcementData
+     */
+    public void Announcements(Activity activity, ExecuteType executeType, AnnouncementData announcementData) {
+        Logger.i("Announcements action type:" + executeType.name());
+        if (executeType == ExecuteType.GE_GAME) {
+            if (FastSdk.hlGameListener == null) {
+                Logger.e("Announcements action Exception. hlGameListener is null.");
+                return;
+            }
+            mActivity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    FastSdk.hlGameListener.Announcements(announcementData.getAnnouncementInfo());
+                }
+            });
+        } else {
+            //SDK 公告弹窗实现
+            activity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+//                    AnnouncementThemeManager.getInstance().switchTheme(announcementData.getTemplateId());
+                    boolean isLandscape = activity.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+                    if (isLandscape) {
+                        AnnouncementDialog dialog = new AnnouncementDialog(activity, announcementData);
+                        dialog.show();
+                    } else {
+                        PortraitAnnouncementDialog dialog = new PortraitAnnouncementDialog(activity, announcementData);
+                        dialog.show();
+                    }
+                }
+            });
+        }
+    }
+
+    public void ZoneServers(Activity activity, ExecuteType executeType, ZoneServerData zoneServerData) {
+        Logger.i("ZoneServers action type:" + executeType.name());
+        if (executeType == ExecuteType.GE_GAME) {
+            if (FastSdk.hlGameListener == null) {
+                Logger.e("ZoneServers action Exception. hlGameListener is null.");
+                return;
+            }
+            mActivity.runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    ZoneServerInfo zoneServerInfo = new ZoneServerInfo();
+                    zoneServerInfo.setZoneInfos(zoneServerData.getZoneInfos());
+                    zoneServerInfo.setUserZoneServers(zoneServerData.getUserZoneServers());
+                    zoneServerInfo.setTagServerList(zoneServerData.getTagServerInfo());
+                    FastSdk.hlGameListener.ZoneServer(zoneServerInfo);
+                }
+            });
+        } else if (executeType == ExecuteType.GE_SDK) {
+
+        } else {
+
+        }
+    }
+
+    public void Policy(Activity activity, SDKPolicyInfo sdkPolicyInfo) {
+        if (FastSdk.hlGameListener == null) {
+            Logger.e("Policy action Exception. hlGameListener is null.");
+            return;
+        }
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                FastSdk.hlGameListener.Policy(sdkPolicyInfo);
+            }
+        });
+    }
+
+    public void startGame(Activity activity, SelectZoneServer zs, List<UserZoneServer> list) {
+        if (FastSdk.hlGameListener == null) {
+            Logger.e("StartGame Exception. hlGameListener is null.");
+            return;
+        }
+        activity.runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                FastSdk.hlGameListener.StartGame(zs, list);
+            }
+        });
     }
 }
