@@ -11,7 +11,7 @@ android {
     defaultConfig {
 //        applicationId "com.hdll.ggplayen1"
 //        applicationId "com.hoolai.sdsxszycsgdt"
-        applicationId "com.hoolai.seiyaoversee.gg"
+        applicationId "com.hoolai.sdsxszycsds"
         minSdkVersion 21
         targetSdkVersion 31
         versionCode 24

@@ -34,7 +34,6 @@ import com.access.platform.library.model.AccountType;
 import com.access.platform.library.model.ActivityDataType;
 import com.access.platform.library.model.ActivityType;
 import com.access.platform.library.model.AdType;
-import com.access.platform.library.model.Announcement;
 import com.access.platform.library.model.AnnouncementData;
 import com.access.platform.library.model.AppInfoType;
 import com.access.platform.library.model.ChildAccount;
@@ -70,11 +69,7 @@ import com.access.platform.library.model.notify.CoreUINotify;
 import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
-import com.hoolai.access.open.R;
 import com.hoolai.access.open.crash.CrashSightUtils;
-import com.hoolai.access.open.fastaccess.announcement.AnnouncementDialog;
-import com.hoolai.access.open.fastaccess.announcement.AnnouncementThemeManager;
-import com.hoolai.access.open.fastaccess.announcement.PortraitAnnouncementDialog;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityDataInfo;
 import com.hoolai.access.open.fastaccess.channel.request.AccessActivityType;
 import com.hoolai.access.open.fastaccess.channel.request.EventType;
@@ -803,7 +798,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             @Override
             public void InitSuccess(InitInfo initInfo) {
                 Logger.i("JNI初始化成功，初始化结果：" + initInfo.toString());
-                AnnouncementThemeManager.getInstance().initializeThemes(activity);
+//                AnnouncementThemeManager.getInstance().initializeThemes(activity);
                 NotifyListener register = GlobalRegister.getInstance().getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
                 GlobalRegister.getInstance().status = true;
                 if (register != null) {
@@ -1027,6 +1022,7 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
             @Override
             public void Announcements(ExecuteType executeType, AnnouncementData announcementData) {
                 Logger.i("Announcements action type:" + executeType.name());
+                Logger.i("公告数据：\n" + announcementData.getAnnouncementInfo());
                 if (mTopActivity == null) {
                     mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
                 }
@@ -1038,43 +1034,45 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
                         }
                     });
                 } else if (executeType == ExecuteType.GE_SDK) {
-                    AnnouncementData data = new AnnouncementData();
-                    data.setAnnouncementCss(announcementData.getAnnouncementCss());
-                    data.setTemplateId(announcementData.getTemplateId());
-                    List<Announcement> infoList = new ArrayList<>();
-
-                    List<Announcement> list = announcementData.getAnnouncementInfo();
-                    if (list != null) {
-                        Logger.i("获取通知公告数量：" + list.size());
-                        for (Announcement a : announcementData.getAnnouncementInfo()) {
-                            String s = "<meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'>" +
-                                    "<style>" +
-                                    "img {max-width:95vw; height:auto;object-fit: contain; border-radius:6px;}" +
-                                    "</style>";
-                            a.setContent(s + a.getContent());
-                            infoList.add(a);
-                        }
-                    }
-                    data.setAnnouncementInfo(infoList);
-                    //SDK 公告弹窗实现
-                    activity.runOnUiThread(() -> {
-                        AnnouncementThemeManager.getInstance().switchTheme("1");
+                    Logger.i("SDK暂无实现此功能");
+//                    AnnouncementData data = new AnnouncementData();
+//                    data.setAnnouncementCss(announcementData.getAnnouncementCss());
+//                    data.setTemplateId(announcementData.getTemplateId());
+//                    List<Announcement> infoList = new ArrayList<>();
 //
-                        boolean isLandscape = activity.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-                        if (isLandscape) {
-                            AnnouncementDialog dialog = new AnnouncementDialog(activity, announcementData);
-                            dialog.show();
-                        } else {
-                            PortraitAnnouncementDialog dialog = new PortraitAnnouncementDialog(activity, announcementData);
-                            dialog.show();
-                        }
-                    });
+//                    List<Announcement> list = announcementData.getAnnouncementInfo();
+//                    if (list != null) {
+//                        Logger.i("获取通知公告数量：" + list.size());
+//                        for (Announcement a : announcementData.getAnnouncementInfo()) {
+//                            String s = "<meta name='viewport' content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no'>" +
+//                                    "<style>" +
+//                                    "img {max-width:95vw; height:auto;object-fit: contain; border-radius:6px;}" +
+//                                    "</style>";
+//                            a.setContent(s + a.getContent());
+//                            infoList.add(a);
+//                        }
+//                    }
+//                    data.setAnnouncementInfo(infoList);
+//                    //SDK 公告弹窗实现
+//                    activity.runOnUiThread(() -> {
+//                        AnnouncementThemeManager.getInstance().switchTheme("1");
+////
+//                        boolean isLandscape = activity.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+//                        if (isLandscape) {
+//                            AnnouncementDialog dialog = new AnnouncementDialog(activity, announcementData);
+//                            dialog.show();
+//                        } else {
+//                            PortraitAnnouncementDialog dialog = new PortraitAnnouncementDialog(activity, announcementData);
+//                            dialog.show();
+//                        }
+//                    });
                 }
             }
 
             @Override
             public void ZoneServers(ExecuteType executeType, ZoneServerData zoneServerData) {
                 Logger.i("ZoneServers action type:" + executeType.name());
+                Logger.i("ZoneServers Data：\n" + zoneServerData.toString());
                 if (mTopActivity == null) {
                     mTopActivity = AbsActivityManager.getInstance().getCurrentActivity();
                 }

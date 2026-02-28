@@ -36,8 +36,6 @@ import com.access.platform.library.model.UserInfo;
 import com.access.platform.library.model.UserZoneServer;
 import com.access.platform.library.model.ZoneServerData;
 import com.hoolai.access.open.crash.CrashSightUtils;
-import com.hoolai.access.open.fastaccess.announcement.AnnouncementDialog;
-import com.hoolai.access.open.fastaccess.announcement.PortraitAnnouncementDialog;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelDeepLinkListener;
@@ -625,6 +623,7 @@ public abstract class AbstractChannelInterfaceImpl {
      */
     public void Announcements(Activity activity, ExecuteType executeType, AnnouncementData announcementData) {
         Logger.i("Announcements action type:" + executeType.name());
+        Logger.i("公告数据：\n" + announcementData.getAnnouncementInfo());
         if (executeType == ExecuteType.GE_GAME) {
             if (FastSdk.hlGameListener == null) {
                 Logger.e("Announcements action Exception. hlGameListener is null.");
@@ -637,26 +636,28 @@ public abstract class AbstractChannelInterfaceImpl {
                 }
             });
         } else {
+            Logger.i("SDK暂无实现此功能");
             //SDK 公告弹窗实现
-            activity.runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-//                    AnnouncementThemeManager.getInstance().switchTheme(announcementData.getTemplateId());
-                    boolean isLandscape = activity.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-                    if (isLandscape) {
-                        AnnouncementDialog dialog = new AnnouncementDialog(activity, announcementData);
-                        dialog.show();
-                    } else {
-                        PortraitAnnouncementDialog dialog = new PortraitAnnouncementDialog(activity, announcementData);
-                        dialog.show();
-                    }
-                }
-            });
+//            activity.runOnUiThread(new Runnable() {
+//                @Override
+//                public void run() {
+////                    AnnouncementThemeManager.getInstance().switchTheme(announcementData.getTemplateId());
+//                    boolean isLandscape = activity.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+//                    if (isLandscape) {
+//                        AnnouncementDialog dialog = new AnnouncementDialog(activity, announcementData);
+//                        dialog.show();
+//                    } else {
+//                        PortraitAnnouncementDialog dialog = new PortraitAnnouncementDialog(activity, announcementData);
+//                        dialog.show();
+//                    }
+//                }
+//            });
         }
     }
 
     public void ZoneServers(Activity activity, ExecuteType executeType, ZoneServerData zoneServerData) {
         Logger.i("ZoneServers action type:" + executeType.name());
+        Logger.i("ZoneServers Data：\n" + zoneServerData.toString());
         if (executeType == ExecuteType.GE_GAME) {
             if (FastSdk.hlGameListener == null) {
                 Logger.e("ZoneServers action Exception. hlGameListener is null.");
