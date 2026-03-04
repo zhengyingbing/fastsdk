@@ -37,7 +37,6 @@ import com.access.platform.library.model.SDKCapabilityType;
 import com.access.platform.library.model.SDKPolicyType;
 import com.access.platform.library.model.SdkViewFlag;
 import com.access.platform.library.model.UserInfo;
-import com.access.platform.library.model.UserZoneServer;
 import com.access.platform.library.model.WebMode;
 import com.access.platform.library.model.notify.CoreDataNotify;
 import com.access.platform.library.model.notify.CorePayNotify;
@@ -47,7 +46,6 @@ import com.access.platform.library.model.notify.CoreUserNotify;
 import com.access.platform.library.model.notify.jni.NotifyData;
 import com.alibaba.fastjson.JSON;
 import com.hoolai.access.open.crash.CrashSightUtils;
-import com.hoolai.access.open.fastaccess.announcement.AnnouncementThemeManager;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAccountListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelAgreementListener;
 import com.hoolai.access.open.fastaccess.channel.interf.ChannelDeepLinkListener;
@@ -67,8 +65,8 @@ import com.hoolai.access.open.fastaccess.hotfix.ReportTask;
 import com.hoolai.access.open.fastaccess.hotfix.RobustCallBackLocal;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.listen.GlobalRegister;
-import com.hoolai.access.open.fastaccess.listen.PrivacyDialogNotify;
 import com.hoolai.access.open.fastaccess.listen.NotifyListener;
+import com.hoolai.access.open.fastaccess.listen.PrivacyDialogNotify;
 import com.hoolai.access.open.fastaccess.utils.AutoRunnerLogger;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.MetaUtil;
@@ -508,7 +506,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
             @Override
             public void InitSuccess(InitInfo initInfo) {
                 Logger.i("JNI初始化成功，初始化结果：" + initInfo.toString());
-                AnnouncementThemeManager.getInstance().initializeThemes(activity);
+//                AnnouncementThemeManager.getInstance().initializeThemes(activity);
                 NotifyListener register = GlobalRegister.getInstance().getRegister(GlobalRegister.RegisterType.PrivacyDialogNotify);
                 GlobalRegister.getInstance().status = true;
                 if (register != null) {

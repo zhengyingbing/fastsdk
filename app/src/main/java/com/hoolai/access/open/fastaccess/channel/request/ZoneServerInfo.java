@@ -35,4 +35,13 @@ public class ZoneServerInfo {
     public void setTagServerList(List<ServerInfo> tagServerList) {
         this.tagServerList = tagServerList;
     }
+
+    @Override
+    public String toString() {
+        return "ZoneServerInfo{" +
+                "zoneInfos=" + zoneInfos +
+                ", userZoneServers=" + userZoneServers +
+                ", tagServerList=" + tagServerList +
+                '}';
+    }
 }
