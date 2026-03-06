@@ -674,6 +674,9 @@ public class GameActivity extends Activity {
 
     public void customInfo(View view) {
         sendPlayRoleInfo(EventType.CustomerAction);
+        sendAdEvent(0.0015);
+        sendAdEvent(-0.0015);
+        sendAdEvent(100.0015);
     }
 
     public void policy(View view) {
@@ -800,6 +803,23 @@ public class GameActivity extends Activity {
         GameToast.show(this, text, Color.parseColor("#333333"));
 //        GameToast.showLong(this, text, Color.rgb(red, green, blue));
 //        GameToast.showLong(this, text);
+    }
+
+
+    private void sendAdEvent(double revenue) {
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows();
+        PlayerInfo playerInfo = new PlayerInfo();
+        playerInfo.setExtendAction("adRevenue");
+        //https://developers.google.com/admob/android/reference/com/google/android/gms/ads/AdValue#public-long-getvaluemicros
+        playerInfo.addExtra("revenue", revenue);// Double 收益金额 必传 注意Admob广告一般 adValue一般提供的price是微分，要除以 1000000价格传入，注意该值币种必须为USD类型
+        playerInfo.addExtra("ironsource", "Admob");// String 广告变现来源 必传
+        playerInfo.addExtra("adUnit", "adVauleKey");// String 广告单元 可选
+        playerInfo.addExtra("adType", "Banner");// String 广告类型，比如"Banner"（可选）
+        playerInfo.addExtra("place", "关卡结束");// String  场景，比如关卡结束（可选）
+
+        sb.append("adRevenue" + "：\n" + playerInfo);
+        refreshView();
+        FastSdk.report(EventType.CustomerAction, playerInfo);
     }
 
 }
