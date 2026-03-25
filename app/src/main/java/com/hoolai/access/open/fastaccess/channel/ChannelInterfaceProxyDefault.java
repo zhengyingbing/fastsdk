@@ -1265,6 +1265,11 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
         AccessOptionMgr.optionInstance().StartGame(serverInfo.getZoneId(), serverInfo.getServerId());
     }
 
+    @Override
+    public void showAd(String placementId) {
+        Logger.i("The advertising module has not been integrated in the domestic market.");
+    }
+
     protected void initCrashSight(Context context) {
         String areaUrl = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashServerUrl");
         String crashAppId = AccessFetchMgr.fetchInstance().LocalConfigVal("androidCrashSightId");

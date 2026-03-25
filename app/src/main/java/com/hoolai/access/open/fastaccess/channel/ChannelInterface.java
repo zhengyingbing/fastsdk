@@ -110,4 +110,6 @@ public interface ChannelInterface {
     void SDKPolicyCapability(SDKPolicyType policyType);
 
     void StartGame(HLServerInfo policyType);
+
+    void showAd(String placementId);
 }

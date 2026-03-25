@@ -42,6 +42,7 @@ import com.hoolai.access.open.fastaccess.channel.request.ZoneServerInfo;
 import com.hoolai.access.open.fastaccess.channel.result.InitResult;
 import com.hoolai.access.open.fastaccess.channel.result.LoginResult;
 import com.hoolai.access.open.fastaccess.interf.HLAccountListener;
+import com.hoolai.access.open.fastaccess.interf.HLAdListener;
 import com.hoolai.access.open.fastaccess.interf.HLGameListener;
 import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
@@ -175,7 +176,7 @@ public class GameActivity extends Activity {
         rootView.removeAllViews();
         // 加载新的布局
         LayoutInflater inflater = LayoutInflater.from(this);
-        View newLayout= inflater.inflate(R.layout.activity_main, rootView, false);
+        View newLayout = inflater.inflate(R.layout.activity_main, rootView, false);
         contentTv = newLayout.findViewById(R.id.main_tv);
         scrollView = newLayout.findViewById(R.id.main_scrollview);
         linearLayout = newLayout.findViewById(R.id.main_linearlayout);
@@ -345,6 +346,7 @@ public class GameActivity extends Activity {
 
             @Override
             public void ZoneServer(ZoneServerInfo zoneServerInfo) {
+
                 GameActivity.this.runOnUiThread(() -> {
                     Logger.i("=======================我的服务器===========================");
                     List<HLZoneInfo> list = new ArrayList<>();
@@ -447,6 +449,29 @@ public class GameActivity extends Activity {
             @Override
             public void Close() {
                 ToastUtils.showToast("游戏收到合规关闭通知", Toast.LENGTH_LONG);
+            }
+        };
+        FastSdk.hlAdListener = new HLAdListener() {
+            @Override
+            public void onAdShowed(String placementId, String adType) {
+                ToastUtils.showToast("展示广告回调 placementId:" + placementId + ", adType:" + adType, Toast.LENGTH_LONG);
+            }
+
+            @Override
+            public void onAdShowFailed(String placementId, String adType, String code, String message) {
+                ToastUtils.showToast("展示广告失败回调 placementId:" + placementId + ", adType:" + adType + ", code:" + code + ", message:" + message, Toast.LENGTH_LONG);
+
+            }
+
+            @Override
+            public void onAdClosed(String placementId, String adType) {
+                ToastUtils.showToast("广告关闭回调 placementId:" + placementId + ", adType:" + adType, Toast.LENGTH_LONG);
+
+            }
+
+            @Override
+            public void onUserEarnedReward(String placementId, String rewardType, int rewardAmount) {
+                ToastUtils.showToast("广告奖励回调 placementId:" + placementId + ", rewardType:" + rewardType + ",rewardAmount:" + rewardAmount, Toast.LENGTH_LONG);
             }
         };
         FastSdk.onCreate(GameActivity.this);
@@ -807,7 +832,6 @@ public class GameActivity extends Activity {
 
 
     private void sendAdEvent(double revenue) {
-        androidx.core.view.WindowCompat.setDecorFitsSystemWindows();
         PlayerInfo playerInfo = new PlayerInfo();
         playerInfo.setExtendAction("adRevenue");
         //https://developers.google.com/admob/android/reference/com/google/android/gms/ads/AdValue#public-long-getvaluemicros

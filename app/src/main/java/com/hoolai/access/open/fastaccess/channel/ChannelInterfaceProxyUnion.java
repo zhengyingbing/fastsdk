@@ -898,4 +898,9 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
     public void StartGame(HLServerInfo serverInfo) {
         AccessOptionMgr.optionInstance().StartGame(serverInfo.getZoneId(), serverInfo.getServerId());
     }
+
+    @Override
+    public void showAd(String placementId) {
+        mImpl.showAd(placementId);
+    }
 }

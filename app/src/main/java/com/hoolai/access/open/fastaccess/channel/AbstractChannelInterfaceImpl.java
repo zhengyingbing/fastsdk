@@ -705,4 +705,8 @@ public abstract class AbstractChannelInterfaceImpl {
             }
         });
     }
+
+    public void showAd(String placementId){
+
+    }
 }

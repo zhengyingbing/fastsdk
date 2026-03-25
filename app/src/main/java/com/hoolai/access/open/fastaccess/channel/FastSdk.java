@@ -20,6 +20,7 @@ import com.hoolai.access.open.fastaccess.channel.request.PlayerInfo;
 import com.hoolai.access.open.fastaccess.channel.request.ShareParams;
 import com.hoolai.access.open.fastaccess.channel.request.ShareType;
 import com.hoolai.access.open.fastaccess.interf.HLAccountListener;
+import com.hoolai.access.open.fastaccess.interf.HLAdListener;
 import com.hoolai.access.open.fastaccess.interf.HLDeepLinkListener;
 import com.hoolai.access.open.fastaccess.interf.HLGameListener;
 import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
@@ -46,6 +47,7 @@ public class FastSdk {
     public static HLShareListener hlShareListener;
     public static HLDeepLinkListener hlDeepLinkListener;
     public static HLGameListener hlGameListener;
+    public static HLAdListener hlAdListener;
 
     private static ChannelInterface channelInterface;
 
@@ -431,5 +433,10 @@ public class FastSdk {
 
     public static boolean supportStartGame() {
         return true;
+    }
+
+    public static void showAd(String placementId) {
+        Logger.data(TAG, "showAd - placementId: " + placementId);
+        getChannelInterface().showAd(placementId);
     }
 }
