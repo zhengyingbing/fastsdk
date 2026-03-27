@@ -350,6 +350,11 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                             Logger.i("云端包不显示隐私协议");
                             AccessDynamicMgr.dynamicInstance().FinishDialog();
                         } else {
+                            if (mImpl.showOverseaAgreement(dialog.getMap())) {
+                                //海外弹窗
+                                mImpl.showChannelAgreement(dialog.getMap(), agreementListener);
+                                return;
+                            }
                             //是否使用渠道隐私弹框
                             String channelPolicy = AccessFetchMgr.fetchInstance().LocalConfigVal("channelPolicyType");
                             Logger.i("隐私弹框开关：" + channelPolicy);
@@ -462,6 +467,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
                 });
 
             }
+
             @Override
             public void PopGameToast(String message) {
                 activity.runOnUiThread(() -> GameToast.show(activity, message, Color.parseColor("#af334c4c")));
@@ -606,7 +612,7 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
 
             @Override
             public void OpenConfig(String s, WebMode webMode) {
-                Logger.i("open config:" + s+" WebMode:"+JSON.toJSONString(webMode));
+                Logger.i("open config:" + s + " WebMode:" + JSON.toJSONString(webMode));
                 SystemNotifyBridge.getInstance().openConfig(activity, mImpl, s, webMode);
             }
         });

@@ -295,7 +295,9 @@ public abstract class AbstractChannelInterfaceImpl {
     protected void showChannelAgreement(Map<String, String> map, ChannelAgreementListener agreementListener) {
         agreementListener.noPolicy(map);
     }
-
+    protected boolean showOverseaAgreement(Map<String, String> map) {
+        return false;
+    }
     protected void onCreate(Activity activity) {
         if (null == mActivity) {
             mActivity = activity;

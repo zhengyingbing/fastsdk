@@ -528,8 +528,16 @@ public abstract class ChannelInterfaceProxy implements ChannelInterface {
             AccessConfigMgr.cfgInstance().SetContext(activity.getApplicationContext());
             register(activity);
             Logger.i("init setConfig ---" + Thread.currentThread().getName());
+            reportActiveApp();
             AccessConfigMgr.cfgInstance().SetCfg(sandboxPath, resPath, true);
         }
+    }
+
+    private void reportActiveApp(){
+        PlayerInfo playerInfo = new PlayerInfo();
+        playerInfo.setExtendAction("active_app");
+        playerInfo.setPhylum("0.1");
+        FastSdk.report(EventType.CustomerAction, playerInfo);
     }
 
     public static void initCrashSight(Context context) {
