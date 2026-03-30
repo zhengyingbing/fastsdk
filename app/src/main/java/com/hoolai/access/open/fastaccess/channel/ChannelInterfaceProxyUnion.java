@@ -70,6 +70,7 @@ import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.listen.GlobalRegister;
 import com.hoolai.access.open.fastaccess.listen.PrivacyDialogNotify;
 import com.hoolai.access.open.fastaccess.listen.NotifyListener;
+import com.hoolai.access.open.fastaccess.share.HLShareContentType;
 import com.hoolai.access.open.fastaccess.share.HLShareParams;
 import com.hoolai.access.open.fastaccess.share.HLShareType;
 import com.hoolai.access.open.fastaccess.utils.AutoRunnerLogger;
@@ -872,8 +873,8 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
     }
 
     @Override
-    public void share(HLShareType shareType, HLShareParams shareParams, HLShareListener shareListener) {
-        mImpl.share(shareType, shareParams, shareListener);
+    public void share(HLShareType shareType, HLShareContentType contentType,  HLShareParams shareParams, HLShareListener shareListener) {
+        mImpl.share(shareType, contentType, shareParams, shareListener);
     }
 
     @Override
