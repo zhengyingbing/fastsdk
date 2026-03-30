@@ -382,6 +382,27 @@ public class FastSdk {
 
     }
 
+    @Deprecated
+    public static void share(ShareType shareType, ShareType.ChildType childType, ShareParams shareParams) {
+        Logger.i("share params: " + shareType.getDesc() + "， " + shareParams.toString());
+        if (hlShareListener == null) {
+            Logger.i("客户端未创建分享回调");
+            hlShareListener = new HLShareListener() {
+                @Override
+                public void onShareSuccess() {
+
+                }
+
+                @Override
+                public void onShareFailed(String reason) {
+
+                }
+            };
+        }
+        getChannelInterface().share(shareType, childType, shareParams, hlShareListener);
+
+    }
+
     /**
      * 数据报送
      *
