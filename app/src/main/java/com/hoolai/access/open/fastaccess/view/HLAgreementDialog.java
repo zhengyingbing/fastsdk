@@ -5,8 +5,10 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.text.Spannable;
 import android.text.SpannableStringBuilder;
 import android.text.TextUtils;
+import android.text.style.ScaleXSpan;
 import android.view.KeyEvent;
 import android.view.View;
 import android.widget.Button;
@@ -14,6 +16,9 @@ import android.widget.TextView;
 
 import com.hoolai.access.open.fastaccess.utils.ColorUtils;
 import com.hoolai.access.open.fastaccess.utils.ResUtils;
+
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * @author: zhengyingbing
@@ -110,6 +115,14 @@ public class HLAgreementDialog extends Dialog {
 
     public HLAgreementDialog setContent(SpannableStringBuilder content){
         contentStr = content;
+        Pattern pattern = Pattern.compile("[《》]");
+        Matcher matcher = pattern.matcher(content);
+        while (matcher.find()) {
+            int start = matcher.start();
+            int end = matcher.end();
+            contentStr.setSpan(new ScaleXSpan(0.9f), start, end,
+                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
         return this;
     }
 

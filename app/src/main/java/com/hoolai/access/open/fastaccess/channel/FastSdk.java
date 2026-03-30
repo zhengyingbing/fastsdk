@@ -26,6 +26,9 @@ import com.hoolai.access.open.fastaccess.interf.HLGameListener;
 import com.hoolai.access.open.fastaccess.interf.HLPaymentListener;
 import com.hoolai.access.open.fastaccess.interf.HLShareListener;
 import com.hoolai.access.open.fastaccess.interf.HLSystemListener;
+import com.hoolai.access.open.fastaccess.share.HLShareContentType;
+import com.hoolai.access.open.fastaccess.share.HLShareParams;
+import com.hoolai.access.open.fastaccess.share.HLShareType;
 import com.hoolai.access.open.fastaccess.utils.Logger;
 import com.hoolai.access.open.fastaccess.utils.ToastUtils;
 import com.hoolai.access.open.fastaccess.utils.ViewUtils;
@@ -391,8 +394,7 @@ public class FastSdk {
     }
 
     //第三方分享
-    public static void share(ShareType shareType, ShareType.ChildType childType, ShareParams shareParams) {
-        Logger.i("share params: " + shareType.getDesc() + "， " + shareParams.toString());
+    public static void share(HLShareType shareType, HLShareContentType contentType, HLShareParams shareParams) {
         if (hlShareListener == null) {
             Logger.i("客户端未创建分享回调");
             hlShareListener = new HLShareListener() {
@@ -407,7 +409,7 @@ public class FastSdk {
                 }
             };
         }
-        getChannelInterface().share(shareType, childType, shareParams, hlShareListener);
+        getChannelInterface().share(shareType, contentType, shareParams, hlShareListener);
 
     }
 

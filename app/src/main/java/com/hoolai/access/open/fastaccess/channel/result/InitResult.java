@@ -34,12 +34,17 @@ public class InitResult {
         this.channelId = channelId;
     }
 
+    public Map<String, String> getOpt() {
+        return opt;
+    }
+
     @Override
     public String toString() {
         return "InitResult{" +
                 "gameId=" + gameId +
                 ", channel='" + channel + '\'' +
                 ", channelId=" + channelId +
+                ", opt=" + opt +
                 '}';
     }
 }
