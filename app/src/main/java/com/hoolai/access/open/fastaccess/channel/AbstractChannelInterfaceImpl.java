@@ -488,6 +488,10 @@ public abstract class AbstractChannelInterfaceImpl {
 
     }
 
+    protected void share(ShareType shareType, ShareType.ChildType childType, ShareParams shareParams, HLShareListener shareListener) {
+
+    }
+
     public void binding(AccountType accountType, boolean result) {
 
     }

@@ -879,6 +879,11 @@ public class ChannelInterfaceProxyUnion extends ChannelInterfaceProxy {
     }
 
     @Override
+    public void share(ShareType shareType, ShareType.ChildType childType, ShareParams shareParams, HLShareListener shareListener) {
+        mImpl.share(shareType, childType, shareParams, shareListener);
+    }
+
+    @Override
     public void openAccountCenter(Activity activity) {
         mImpl.openAccountCenter(activity);
     }

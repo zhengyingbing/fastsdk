@@ -90,6 +90,9 @@ import com.hoolai.access.open.fastaccess.interf.OaidHandler;
 import com.hoolai.access.open.fastaccess.listen.GlobalRegister;
 import com.hoolai.access.open.fastaccess.listen.NotifyListener;
 import com.hoolai.access.open.fastaccess.listen.PrivacyDialogNotify;
+import com.hoolai.access.open.fastaccess.share.HLShareContentType;
+import com.hoolai.access.open.fastaccess.share.HLShareParams;
+import com.hoolai.access.open.fastaccess.share.HLShareType;
 import com.hoolai.access.open.fastaccess.splash.HLSplashActivity;
 import com.hoolai.access.open.fastaccess.utils.AppUtils;
 import com.hoolai.access.open.fastaccess.utils.Logger;
@@ -583,6 +586,24 @@ public class ChannelInterfaceProxyDefault implements ChannelInterface {
     @Override
     public void share(Activity activity, ShareType shareType, ShareParams shareParams, HLShareListener shareListener) {
         if (null != activity && null != shareType && null != shareParams && null != shareParams.getShareUrl()) {
+            ToastUtils.toast("分享功能已正确接入，接入渠道包方可测试完整功能");
+        } else {
+            ToastUtils.toast("请检查参数是否为空");
+        }
+    }
+
+    @Override
+    public void share(ShareType shareType, ShareType.ChildType childType, ShareParams shareParams, HLShareListener shareListener) {
+        if (null != shareType && null != childType && null != shareParams && null != shareParams.getShareUrl()) {
+            ToastUtils.toast("分享功能已正确接入，接入渠道包方可测试完整功能");
+        } else {
+            ToastUtils.toast("请检查参数是否为空");
+        }
+    }
+
+    @Override
+    public void share(HLShareType shareType, HLShareContentType contentType, HLShareParams shareParams, HLShareListener shareListener) {
+        if (null != shareType && null != contentType && null != shareParams && null != shareParams.getShareUrl()) {
             ToastUtils.toast("分享功能已正确接入，接入渠道包方可测试完整功能");
         } else {
             ToastUtils.toast("请检查参数是否为空");
