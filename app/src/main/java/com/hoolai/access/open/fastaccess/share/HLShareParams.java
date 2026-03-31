@@ -1,7 +1,5 @@
 package com.hoolai.access.open.fastaccess.share;
 
-import android.util.Log;
-
 /**
  * @author: zyb
  * @desc: 分享实体类
@@ -12,7 +10,6 @@ public class HLShareParams {
 
     private String title;
     private String content;
-    private volatile int SHARE_TYPE = 0;//1 文字分享 2 图片分享 3 链接分享
     /**
      * 图片url(注意微信分享只能是本地图片链接)
      */
@@ -27,9 +24,6 @@ public class HLShareParams {
     }
 
     public void setTitle(String title) {
-        if (SHARE_TYPE == 0) {
-            SHARE_TYPE = 1;
-        }
         this.title = title;
     }
 
@@ -38,9 +32,6 @@ public class HLShareParams {
     }
 
     public void setContent(String content) {
-        if (SHARE_TYPE == 0) {
-            SHARE_TYPE = 1;
-        }
         this.content = content;
     }
 
@@ -49,13 +40,6 @@ public class HLShareParams {
     }
 
     public void setPicPath(String picPath) {
-        if (SHARE_TYPE == 0) {
-            SHARE_TYPE = 2;
-        }
-        if (SHARE_TYPE == 1) {
-            Log.e("HLShareParams", "分享文字时，图片参数不能同时传入，拦截参数设置");
-            return;
-        }
         this.picPath = picPath;
     }
 
@@ -64,20 +48,6 @@ public class HLShareParams {
     }
 
     public void setShareUrl(String shareUrl) {
-        if (SHARE_TYPE == 0) {
-            SHARE_TYPE = 3;
-        }
-
-        if (SHARE_TYPE == 1) {
-            Log.e("HLShareParams", "分享文字时，链接参数不能同时传入，拦截参数设置");
-            return;
-        }
-
-        if (SHARE_TYPE == 2) {
-            Log.e("HLShareParams", "分享图片时，链接参数不能同时传入，拦截参数设置");
-            return;
-        }
-
         this.shareUrl = shareUrl;
     }
 
