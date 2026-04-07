@@ -2,12 +2,12 @@ def ext = rootProject.ext
 
 if (ext.isLibrary) {
     apply plugin: 'com.android.library'
-    apply plugin: 'maven'
+    apply plugin: 'maven-publish'
 } else {
     apply plugin: 'com.android.application'
 //    apply plugin: 'auto-patch-plugin'
 //    apply plugin: 'robust'
-    apply plugin: 'maven'
+    apply plugin: 'maven-publish'
 }
 
 android {
@@ -76,31 +76,57 @@ dependencies {
     }
     api 'com.hoolai.hotfix:robust:0.1.4.rc1'
 }
-
-//上传到nexus
-uploadArchives {
-    doFirst {
-        if (ext.isUseLocalLibs) {
-            throw new Exception("无法上传,检查library引用")
-        }
+beforeEvaluate {
+    if (ext.isUseLocalLibs) {
+        throw new Exception("无法上传,检查library引用")
     }
-    if (ext.isLibrary && !ext.isUseLocalLibs) {
-        repositories.mavenDeployer {
-            def fastsdk = rootProject.ext.fastsdk
-            if (fastsdk.version.contains("-SNAPSHOT")) {
-                repository(url: PROJ_UPLOADE_URL_TEST) {
-                    authentication(userName: PROJ_UPLOADE_USERNAME, password: PROJ_UPLOADE_PASSWORD)
-                }
-            } else {
-                repository(url: PROJ_UPLOADE_URL) {
-                    authentication(userName: PROJ_UPLOADE_USERNAME, password: PROJ_UPLOADE_PASSWORD)
+}
+afterEvaluate {
+    if (ext.isLibrary) {
+        publishing {
+            publications {
+                // 定义发布任务
+                release(MavenPublication) {
+                    def fastsdk = rootProject.ext.fastsdk
+                    // 如果是 Android Library 使用这个
+                    from components.release
+
+                    // 这里的 ID 只是标识，JitPack 构建时会根据你的 GitHub 坐标自动处理
+                    groupId = fastsdk.groupId
+                    artifactId = fastsdk.name
+                    version = fastsdk.version
                 }
             }
-            pom.version = fastsdk.version
-            pom.artifactId = fastsdk.name
-            pom.groupId = fastsdk.groupId
         }
     } else {
         println("检查本地依赖库引入!!!")
     }
 }
+//上传到nexus
+//uploadArchives {
+//    doFirst {
+//        if (ext.isUseLocalLibs) {
+//            throw new Exception("无法上传,检查library引用")
+//        }
+//    }
+//    if (ext.isLibrary && !ext.isUseLocalLibs) {
+//
+//        repositories.mavenDeployer {
+//            def fastsdk = rootProject.ext.fastsdk
+//            if (fastsdk.version.contains("-SNAPSHOT")) {
+//                repository(url: PROJ_UPLOADE_URL_TEST) {
+//                    authentication(userName: PROJ_UPLOADE_USERNAME, password: PROJ_UPLOADE_PASSWORD)
+//                }
+//            } else {
+//                repository(url: PROJ_UPLOADE_URL) {
+//                    authentication(userName: PROJ_UPLOADE_USERNAME, password: PROJ_UPLOADE_PASSWORD)
+//                }
+//            }
+//            pom.version = fastsdk.version
+//            pom.artifactId = fastsdk.name
+//            pom.groupId = fastsdk.groupId
+//        }
+//    } else {
+//        println("检查本地依赖库引入!!!")
+//    }
+//}
